@@ -43,9 +43,10 @@ injected models, use inject_config_v3_flat.py.
 # below.  The mass that is actually injected follows from the grid node the
 # observables select, and the truth table records the true mass M_BE, which is
 # the only mass any later comparison should use.
-CMF_SLOPE         = 2.0
+CMF_SLOPE         = 1.0          # uniform in log M; 2.0 under-represented the
+                                 # massive targets of the corrected sub-field
 CMF_N_CORES       = 600
-CMF_MASS_RANGE    = (0.05, 6.0)      # M_sun; above 6 the grid has no node of
+CMF_MASS_RANGE    = (0.1, 6.0)       # M_sun; above 6 the grid has no node of
                                      # realistic observed size
 _REPO = '/Users/amenshch/Astronomy/+GITHUB/core-mass-correction'
 # Targets from the corrected extraction of this sub-field (122 sources), so that
