@@ -80,6 +80,7 @@ from astropy.io import fits
 _here    = os.path.dirname(os.path.abspath(__file__))
 _here_py = os.path.join(_here, 'Python')
 _cwd     = os.getcwd()
+sys.path.insert(0, os.path.join(_here, '..', 'method'))   # fit_mass.py in the repository
 sys.path.insert(0, _here)
 sys.path.insert(0, _here_py)
 sys.path.insert(0, _cwd)
