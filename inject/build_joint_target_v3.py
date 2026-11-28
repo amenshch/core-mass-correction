@@ -21,15 +21,24 @@ sky, so selecting and separating models by R_BE, as run_inject_v2.py did,
 both discarded usable models and gave the models that survived exclusion
 zones much larger than their apparent extent.
 
-Usage:
+Usage (defaults reproduce the original whole-field table):
     python build_joint_target_v3.py [output_file]
+        [--cat CATALOG --add ADD_CATALOG] [--size-column AFWHMnn] [--distance D]
+For the corrected Aquila sub-field extraction (surface density = band 03):
+    python inject/build_joint_target_v3.py inject/joint_target_Aquila_hicorrected.txt \
+        --cat data/subfield/Aquila/hicorrected/Aquila.s.sources.ok.cat \
+        --add data/subfield/Aquila/hicorrected/Aquila.s.sources.ok.add.cat \
+        --size-column AFWHM03
+The surface density band number differs between catalogs: check the
+wavelength list in the catalog header (the 161 entry).
 """
+import argparse
 import sys
 import os
 import numpy as np
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import mass_correction_pipeline_5 as mc          # noqa: E402
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'method'))
+import mass_correction_pipeline_7 as mc          # noqa: E402
 from getsf_columns import GetsfTable             # noqa: E402
 
 # The extraction of the whole Aquila field by G. Zhang.  Its sources define
@@ -39,8 +48,9 @@ from getsf_columns import GetsfTable             # noqa: E402
 # octave, so the larger sample may be used without importing a bias; only the
 # marginal distribution of the column differs between the two, and that
 # marginal is set by the map the cores are placed in, not by this table.
-CATALOGS = ['Aquila-Guoyin/Aquila.sw.sources.ok.cat',
-            'Aquila-Guoyin/Aquila.sw.sources.ok.add.cat']
+_REPO = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
+CATALOGS = [os.path.join(_REPO, 'data/clouds/Aquila/Aquila.sw.sources.ok.cat'),
+            os.path.join(_REPO, 'data/clouds/Aquila/Aquila.sw.sources.ok.add.cat')]
 MAIN_CATALOG = CATALOGS[0]
 SIZE_COLUMN = 'AFWHM02'        # waveband 02 = hi.surface.density.r13p5
 DISTANCE_PC = 260.0
@@ -108,4 +118,16 @@ def main(out_path=OUT_DEFAULT):
 
 
 if __name__ == '__main__':
-    main(sys.argv[1] if len(sys.argv) > 1 else OUT_DEFAULT)
+    ap = argparse.ArgumentParser()
+    ap.add_argument('out', nargs='?', default=OUT_DEFAULT)
+    ap.add_argument('--cat', default=None)
+    ap.add_argument('--add', default=None)
+    ap.add_argument('--size-column', default=SIZE_COLUMN)
+    ap.add_argument('--distance', type=float, default=DISTANCE_PC)
+    a = ap.parse_args()
+    if a.cat:
+        CATALOGS = [a.cat, a.add] if a.add else [a.cat]
+        MAIN_CATALOG = a.cat
+    SIZE_COLUMN = a.size_column
+    DISTANCE_PC = a.distance
+    main(a.out)
