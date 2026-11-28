@@ -12,7 +12,9 @@ Differences from inject_config_v3.py (the population-matched run of chats 13-14)
     field (SIGMA_PATH), closer to the true background surface density that each
     model was built for (SD_emb), and the footprints of the corrected Nov 2026
     extraction (FOOTS_PATH);
-  - waveband images of the 261127 copy of the field, as in that extraction.
+  - waveband images of the 261127 copy of the field, as in that extraction;
+  - target sources from the corrected extraction of the same sub-field
+    (JOINT_TARGET_FILE), not from the whole-field extraction.
 
 Copy this file into the folder where the run is made, then:
     python -B <repo>/inject/run_inject_v3.py inject_config_hires
@@ -46,8 +48,16 @@ CMF_N_CORES       = 600
 CMF_MASS_RANGE    = (0.05, 6.0)      # M_sun; above 6 the grid has no node of
                                      # realistic observed size
 _REPO = '/Users/amenshch/Astronomy/+GITHUB/core-mass-correction'
-JOINT_TARGET_FILE = _REPO + '/inject/joint_target_Aquila_v3.txt'
-JOINT_NEIGHBOURS  = 40
+# Targets from the corrected extraction of this sub-field (122 sources), so that
+# their background surface densities and contrasts are in the same (corrected)
+# units as the placement map SIGMA_PATH; built with
+#   python inject/build_joint_target_v3.py inject/joint_target_Aquila_hicorrected.txt \
+#       --cat data/subfield/Aquila/hicorrected/Aquila.s.sources.ok.cat \
+#       --add data/subfield/Aquila/hicorrected/Aquila.s.sources.ok.add.cat --size-column AFWHM03
+# With 122 targets, each draw picks among the 15 nearest in mass (40 for the
+# 1030-source whole-field table of inject_config_v3.py).
+JOINT_TARGET_FILE = _REPO + '/inject/joint_target_Aquila_hicorrected.txt'
+JOINT_NEIGHBOURS  = 15
 
 # ---------------------------------------------------------------------
 # Node score
