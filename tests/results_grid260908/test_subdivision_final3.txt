@@ -1,0 +1,18 @@
+Building correctors (3-axis, 4-axis, and diagnostic grids)...
+Building recovery samples from /home/claude/amenshch/core-mass-correction/data/grid/bes_model_grid_final3_catalog + /home/claude/amenshch/core-mass-correction/data/grid/bes_model_grid_final3_recovery_tables ...
+Recovery samples built: 30056 samples from 1599/1841 nodes, in 9.3s
+Correctors built (30056 training samples).
+Building recovery samples from /home/claude/amenshch/core-mass-correction/data/grid/bes_model_grid_final3_subdivision_catalog + /home/claude/amenshch/core-mass-correction/data/grid/bes_model_grid_final3_subdivision_recovery_tables ...
+Recovery samples built: 26766 samples from 1400/1605 nodes, in 8.0s
+=== test on model grid: bes_model_grid_final3_subdivision_catalog ===
+  correctors trained on 30056 samples of the main grid
+  test samples: 26766 usable, 26766 with both corrections, 1400 nodes
+  ratio = mass obtained / true M_BE;  scatter = 10**std(log10 ratio);  error = median |log10 ratio| (dex)
+  all samples (n = 26766):
+    uncorrected              median 0.824   scatter 1.328   error 0.084 dex   within 2x  91.8%
+    three observables        median 1.039   scatter 1.275   error 0.048 dex   within 2x  97.4%
+    four observables         median 1.009   scatter 1.123   error 0.026 dex   within 2x 100.0%
+  one sample per node (n = 1400):
+    uncorrected              median 0.871   scatter 1.405   error 0.060 dex   within 2x  89.5%
+    three observables        median 1.059   scatter 1.351   error 0.058 dex   within 2x  94.2%
+    four observables         median 1.008   scatter 1.111   error 0.026 dex   within 2x 100.0%

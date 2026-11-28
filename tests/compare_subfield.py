@@ -54,9 +54,11 @@ def pick(d, ncat):
 def coverage(d):
     """Function returning True for (ra, dec) inside the finite, positive area of the
     surface density image in d."""
-    f = glob.glob(os.path.join(d, '*.fits'))
-    if len(f) != 1:
-        sys.exit('expected one FITS image in %s, found %s' % (d, f))
+    # Several images may be present (e.g. variants of the same field); they cover
+    # the same area, so the one with the shortest name is used.
+    f = sorted(glob.glob(os.path.join(d, '*.fits')), key=len)
+    if not f:
+        sys.exit('no FITS image in %s' % d)
     h = fits.open(f[0])[0]
     img = np.asarray(h.data, float)
     good = np.isfinite(img) & (img > 0)
