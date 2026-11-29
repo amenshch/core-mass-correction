@@ -664,8 +664,8 @@ then
     then nwavehix=$i
     fi
   done
-  \cp -f $surfdenmask'.fits' $subdir'/hi.surface.density.r'${beam[nwavehix]/./p}'.omask.fits'; chk_rc
-  surfdenmaskshrunk=$subdir'/hi.surface.density.r'${beam[nwavehix]/./p}'.omask'
+  surfdenmaskshrunk=$subdir'/hi.surface.density.r'${beam[nwavehix]/./p}'.correct.omask.fits'
+  \cp -f $surfdenmask'.fits' $surfdenmaskshrunk; chk_rc
 
 # Shrink the mask image several pixels inside itself (for use in getsf). 
 
