@@ -141,11 +141,13 @@ def main():
     cat = read_catalog(cfg.BES_CATALOG)
     sfx = cfg.STAMP_SUFFIX
     fw = cat['FWHMSD' + sfx]; ic = cat['ICSD' + sfx]
-    use = np.isfinite(fw) & (fw >= cfg.FWHM_RANGE[0]) & (fw <= cfg.FWHM_RANGE[1]) & (ic > 0)
+    mrange = getattr(cfg, 'M_BE_RANGE', (0.0, np.inf))
+    use = (np.isfinite(fw) & (fw >= cfg.FWHM_RANGE[0]) & (fw <= cfg.FWHM_RANGE[1]) & (ic > 0)
+           & (cat['M_BE'] >= mrange[0]) & (cat['M_BE'] <= mrange[1]))
     nodes = np.where(use)[0]
     scale = np.array([np.argmin(np.abs(np.log(radii / r))) for r in cat['R_BE_as']])
-    print('grid: %d nodes, %d with FWHMSD%s in [%g, %g] arcsec'
-          % (len(cat['tag']), len(nodes), sfx, *cfg.FWHM_RANGE))
+    print('grid: %d nodes, %d with FWHMSD%s in [%g, %g] arcsec and M_BE in [%g, %g] Msun'
+          % (len(cat['tag']), len(nodes), sfx, *cfg.FWHM_RANGE, *mrange))
 
     half = {}                                      # stamp half-widths (pixels)
 

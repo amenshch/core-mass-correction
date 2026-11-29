@@ -42,6 +42,7 @@ MAX_TRIES = 300000               # random positions tried at most
 MIN_SEP_ARCSEC = 90.0            # minimum center separation; also >= FWHM_a + FWHM_b
 EDGE_MARGIN_ARCSEC = 60.0        # cores (and their stamps) kept this far from the edges
 FWHM_RANGE = (15.0, 80.0)        # observed model size FWHMSDbsl (arcsec)
+M_BE_RANGE = (0.1, 40.0)         # true mass of the models (Msun)
 PEAK_RATIO_RANGE = (0.5, 3.0)    # model peak ICSDbsl / local true background
 EMB_MATCH_FACTOR = 2 ** 0.5      # SD_emb within this factor of the local true background
 LOCAL_RADII_ARCSEC = (15.0, 30.0, 60.0, 120.0, 240.0)  # disks averaging the background;
