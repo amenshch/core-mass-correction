@@ -1,0 +1,129 @@
+Diagnostics of the injection test: /home/claude/amenshch/core-mass-correction/data/injections/261128_hires_s2030
+485 injected cores; 274 real sources in the hicorrected sub-field extraction
+true peak ratio = peak excess surface density of the model / local surface density of the real field at its position (0 nodes without a value)
+
+==============================================================================
+uncorrected: 338 extracted sources; 232 coincide with real sub-field sources; 86 detected injected cores
+==============================================================================
+1. Detection
+  detected fraction versus true mass M_BE (Msun)
+    bin                     cores  found  fraction
+    0 - 0.1                     4      0        0%
+    0.1 - 0.3                 149     13        9%
+    0.3 - 1                   205     52       25%
+    1 - 3                     119     19       16%
+    3 - 10                      8      2       25%
+  detected fraction versus true peak ratio
+    bin                     cores  found  fraction
+    0.2 - 0.5                 236     11        5%
+    0.5 - 1                   196     41       21%
+    1 - 2                      51     32       63%
+    2 - 5                       2      2      100%
+  detected fraction versus local surface density (cm^-2)
+    bin                     cores  found  fraction
+    5e+21 - 1e+22              45     20       44%
+    1e+22 - 2e+22             166     41       25%
+    2e+22 - 4e+22             203     22       11%
+    4e+22 - 8e+22              65      3        5%
+    8e+22 - 1e+24               6      0        0%
+  detected fraction versus true size FWHM_SD (arcsec)
+    bin                     cores  found  fraction
+    0 - 20                     44      1        2%
+    20 - 30                   162     36       22%
+    30 - 40                   138     25       18%
+    40 - 50                   116     15       13%
+    50 - 80                    25      9       36%
+  detected fraction versus distance to nearest other injected core (arcsec)
+    bin                     cores  found  fraction
+    0 - 30                      2      0        0%
+    30 - 45                    55      6       11%
+    45 - 60                   168     14        8%
+    60 - 90                   179     36       20%
+    90 - 10000                 81     30       37%
+  detected fraction versus distance to nearest real source (arcsec)
+    bin                     cores  found  fraction
+    30 - 45                    71      3        4%
+    45 - 60                   113     12       11%
+    60 - 90                   146     22       15%
+    90 - 10000                155     49       32%
+2. Selection of detected cores by the pipeline (source_mask)
+    86 detected cores in the catalog; 45 pass all criteria
+    fails mass > 0                       31
+    fails background > 0                  0
+    fails peak > 0                        0
+    fails concentration finite > 0        0
+    fails footprint factor finite > 0     0
+    fails SED QUALITY ok                 41
+    QUALITY values: bad 41, ok 45
+3. Mass error of cores with a corrected mass: Spearman rank correlation of log10(M_corr/M_BE) (four observables)
+    M_init/M_BE                                  median   0.614   rho +1.00  p 1.2e-65
+    measured/true size                           median    1.08   rho -0.11  p 0.48
+    measured background/SD_emb                   median   0.747   rho -0.13  p 0.41
+    measured background/local surface density    median   0.697   rho +0.19  p 0.2
+    true mass M_BE                               median   0.591   rho -0.41  p 0.0047
+    true peak ratio                              median    1.02   rho -0.12  p 0.44
+    true size FWHM_SD                            median    34.5   rho -0.09  p 0.58
+    footprint factor                             median    1.79   rho -0.14  p 0.34
+
+==============================================================================
+hicorrected: 341 extracted sources; 234 coincide with real sub-field sources; 93 detected injected cores
+==============================================================================
+1. Detection
+  detected fraction versus true mass M_BE (Msun)
+    bin                     cores  found  fraction
+    0 - 0.1                     4      0        0%
+    0.1 - 0.3                 149     16       11%
+    0.3 - 1                   205     54       26%
+    1 - 3                     119     21       18%
+    3 - 10                      8      2       25%
+  detected fraction versus true peak ratio
+    bin                     cores  found  fraction
+    0.2 - 0.5                 236     12        5%
+    0.5 - 1                   196     45       23%
+    1 - 2                      51     34       67%
+    2 - 5                       2      2      100%
+  detected fraction versus local surface density (cm^-2)
+    bin                     cores  found  fraction
+    5e+21 - 1e+22              45     22       49%
+    1e+22 - 2e+22             166     46       28%
+    2e+22 - 4e+22             203     23       11%
+    4e+22 - 8e+22              65      2        3%
+    8e+22 - 1e+24               6      0        0%
+  detected fraction versus true size FWHM_SD (arcsec)
+    bin                     cores  found  fraction
+    0 - 20                     44      2        5%
+    20 - 30                   162     35       22%
+    30 - 40                   138     28       20%
+    40 - 50                   116     18       16%
+    50 - 80                    25     10       40%
+  detected fraction versus distance to nearest other injected core (arcsec)
+    bin                     cores  found  fraction
+    0 - 30                      2      0        0%
+    30 - 45                    55      7       13%
+    45 - 60                   168     15        9%
+    60 - 90                   179     39       22%
+    90 - 10000                 81     32       40%
+  detected fraction versus distance to nearest real source (arcsec)
+    bin                     cores  found  fraction
+    30 - 45                    71      3        4%
+    45 - 60                   113     12       11%
+    60 - 90                   146     23       16%
+    90 - 10000                155     55       35%
+2. Selection of detected cores by the pipeline (source_mask)
+    93 detected cores in the catalog; 44 pass all criteria
+    fails mass > 0                       31
+    fails background > 0                  0
+    fails peak > 0                        0
+    fails concentration finite > 0        0
+    fails footprint factor finite > 0     0
+    fails SED QUALITY ok                 49
+    QUALITY values: bad 49, ok 44
+3. Mass error of cores with a corrected mass: Spearman rank correlation of log10(M_corr/M_BE) (four observables)
+    M_init/M_BE                                  median   0.731   rho +1.00  p 1.5e-63
+    measured/true size                           median    1.03   rho -0.13  p 0.4
+    measured background/SD_emb                   median     1.1   rho -0.10  p 0.5
+    measured background/local surface density    median    1.06   rho +0.31  p 0.044
+    true mass M_BE                               median   0.591   rho -0.43  p 0.0036
+    true peak ratio                              median    0.94   rho -0.22  p 0.15
+    true size FWHM_SD                            median    34.4   rho -0.13  p 0.41
+    footprint factor                             median    1.76   rho -0.19  p 0.21
