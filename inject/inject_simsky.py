@@ -114,6 +114,15 @@ def noise_level(img, faint=None):
     return 1.4826 * np.median(np.abs(v - np.median(v)))
 
 
+def write_fits(path, data, hdr):
+    """Write a float32 image keeping BSCALE = 1 and BZERO = 0, which getsf and
+    hires require; astropy drops them on writing, so they are added afterward."""
+    fits.writeto(path, data.astype(np.float32), hdr, overwrite=True)
+    with fits.open(path, mode='update') as f:
+        f[0].header['BSCALE'] = 1.0
+        f[0].header['BZERO'] = 0.0
+
+
 def make_noise(shape, level, corr_as, rng):
     n = gaussian_filter(rng.standard_normal(shape), corr_as / 2.3548 / PIX)
     return n * level / noise_level(n)
@@ -247,7 +256,7 @@ def main():
     for n, y, x, _, _ in P:
         add(sd, fits.getdata(stamp_path(cfg, cat['tag'][n], 'SD')).astype(float), y, x)
     sig_hdr['HISTORY'] = 'inject_simsky.py: %d models of %s added (seed %d)' % (len(P), sfx, cfg.RANDOM_SEED)
-    fits.writeto('%s.surfdens.r13p5.fits' % cfg.OUT_PREFIX, sd.astype(np.float32), sig_hdr, overwrite=True)
+    write_fits('%s.surfdens.r13p5.fits' % cfg.OUT_PREFIX, sd, sig_hdr)
 
     for b, path in cfg.FIELD_PATHS.items():
         img, hdr = fits.getdata(path, header=True)
@@ -267,8 +276,7 @@ def main():
                                               '%.4g' % level if level else 'none'))
         hdr['HISTORY'] = 'inject_simsky.py: %d models (seed %d)' % (len(P) if b in INJECTED else 0,
                                                                     cfg.RANDOM_SEED)
-        fits.writeto('%s.%s.%s.fits' % (cfg.OUT_PREFIX, b, RES[b]), img.astype(np.float32), hdr,
-                     overwrite=True)
+        write_fits('%s.%s.%s.fits' % (cfg.OUT_PREFIX, b, RES[b]), img, hdr)
     print('images written with prefix %s' % cfg.OUT_PREFIX)
 
 
