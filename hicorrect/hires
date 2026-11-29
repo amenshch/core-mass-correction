@@ -108,7 +108,7 @@ then
   printlh
   printlh ' '$scriptname' <cfgname> prepare'
   printlh ' '$scriptname' <cfgname> fitfluxes'
-  printlh ' '$scriptname' <cfgname> complete[-smooth]'
+  printlh ' '$scriptname' <cfgname> complete -g0=30'
   printlh
   if [[ $configname == '' || \
        ($action != '' && $action != "prepare" && $action != "fitfluxes" && $action != "complete" && $action != "complete-smooth") ]]
@@ -635,10 +635,10 @@ then
 # Correct surface densities that are underestimated wherever the dust temperature
 # varies along the line of sight by more than a factor of 2 in the densest structures.
 
-    if [[ $g0opt == '' ]]
-    then printlh ' HICORRECT: radiation field G0 to be estimated from the images'
-    else printlh ' HICORRECT: radiation field G0 = '${g0opt#-g0=}' (given on the command line)'
-    fi
+##    if [[ $g0opt == '' ]]
+##    then printlh ' HICORRECT: radiation field G0 to be estimated from the images'
+##    else printlh ' HICORRECT: radiation field G0 = '${g0opt#-g0=}' (given on the command line)'
+##    fi
     ('hicorrect' $hiresdenx $hirestemx $g0opt $verb; echo $? > .rc) | 'tehi'
 
     printlh ' ______________________________________________________________________________'
@@ -669,9 +669,8 @@ then
 
 # Shrink the mask image several pixels inside itself (for use in getsf). 
 
-  for (( n=1; n <= 2; n++ ))
+  for (( n=1; n <= 4; n++ ))
   do
-    ('modfits' contract $surfdenmaskshrunk -o $surfdenmaskshrunk $verb; echo $? > .rc) | 'tehi'
     ('modfits' contract $surfdenmaskshrunk -o $surfdenmaskshrunk $verb; echo $? > .rc) | 'tehi'
   done
 

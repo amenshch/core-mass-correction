@@ -934,7 +934,7 @@
          endif
        endif
 
-       if (cverbose .gt. '-verb1') then
+       if (cverbose .ge. '-verb1') then
          write (iotty,'(a,1pe9.2,a)') '   Radiation field G_0 =', g0, ' '//g0src(1:len_trim(g0src))
          if (g0 .lt. gfld(1) .or. g0 .gt. gfld(ngf)) then
            write (iotty,'(a,1pe9.2,a)') '   HICORRECT: WARNING: G_0 =', g0, ' is outside the grid;'
