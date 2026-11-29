@@ -20,7 +20,21 @@ executing="$0"; export top_pid=$$; installpath=${executing%/*}; source $installp
 nparams=${#*}; commandline="$*"; scriptname=`basename "$executing"`; script=`printf "%s\n" $scriptname | tr a-z A-Z`
 scriptnameup=`printf "%s\n" $scriptname | tr a-z A-Z`; scriptnamelo=`printf "%s\n" $scriptname | tr A-Z a-z`
 verb='-verb1'; exponent='0'; funo=$fun; fun=$scriptnameup; logfile='+log.'$script; outsameline='no'
-configname=$1; action=$2; kernmode=''; if [[ "$3" == 'kern' ]]; then kernmode='kern'; fi
+configname=''; action=''; kernmode=''; g0opt=''
+# Positional parameters <cfgname> [<action>] [kern]; the option -g0=<G0> may appear
+# anywhere among them and is passed to HICORRECT (radiation field in Habing units).
+npos=0
+for arg in "$@"
+do
+  case "$arg" in
+    -g0=*) g0opt="$arg" ;;
+    *)     npos=$(( npos + 1 ))
+           if   [[ $npos -eq 1 ]]; then configname="$arg"
+           elif [[ $npos -eq 2 ]]; then action="$arg"
+           elif [[ "$arg" == 'kern' ]]; then kernmode='kern'
+           fi ;;
+  esac
+done
 ##trap 'killhandler' SIGINT; trap 'errorhandler' SIGTERM; trapfirst='yes'
 #___________________________________________________________________________________________________________________________________
 
@@ -66,10 +80,12 @@ if [[ ! -e "$configname" || \
       ($action != "prepare" && $action != "fitfluxes" && $action != "complete" && $action != "complete-smooth") ]]
 then
   printlh
-  printlh ' USAGE: '$scriptname' <cfgname> [<action>] [kern]'
+  printlh ' USAGE: '$scriptname' <cfgname> [<action>] [kern] [-g0=<G0>]'
   printlh
   printlh '    <action> ... {prepare|fitfluxes|complete|complete-smooth}'
   printlh '        kern ... to use external convolution kernels (prepare)'
+  printlh '    -g0=<G0> ... radiation field (Habing units) for HICORRECT (complete);'
+  printlh '                 without it, HICORRECT estimates the field from the images'
   printlh
   printlh ' This is a script that processes a multi-waveband set of images for deriving'
   printlh ' surface density and temperature images: prepares them by cross-convolving to'
@@ -619,7 +635,11 @@ then
 # Correct surface densities that are underestimated wherever the dust temperature
 # varies along the line of sight by more than a factor of 2 in the densest structures.
 
-    ('hicorrect' $hiresdenx $hirestemx $verb; echo $? > .rc) | 'tehi'
+    if [[ $g0opt == '' ]]
+    then printlh ' HICORRECT: radiation field G0 to be estimated from the images'
+    else printlh ' HICORRECT: radiation field G0 = '${g0opt#-g0=}' (given on the command line)'
+    fi
+    ('hicorrect' $hiresdenx $hirestemx $g0opt $verb; echo $? > .rc) | 'tehi'
 
     printlh ' ______________________________________________________________________________'
     printlh
