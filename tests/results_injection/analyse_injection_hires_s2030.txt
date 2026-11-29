@@ -1,0 +1,45 @@
+Injection test of the surface density correction: /home/claude/amenshch/core-mass-correction/data/injections/261128_hires_s2030
+truth table inj_cmf1.00_n600_s2030_truth.txt (485 cores); real target sources 122
+==============================================================================
+uncorrected: 485 cores injected; 86 detected (within 5 pixels); 45 with a corrected mass
+==============================================================================
+Recovered injected cores against the real target sources (medians; KS statistic D):
+  background Sigma (cm^-2)       injected 8.201e+21   real 2.705e+22   D 0.731  p 1e-17
+  contrast                       injected     1.471   real     1.608   D 0.279  p 0.0093
+  reported mass M_INIT (Msun)    injected    0.4063   real    0.8674   D 0.388  p 5.9e-05
+  size AFWHM (arcsec)            injected     35.39   real     30.38   D 0.385  p 6.9e-05
+  measured background / true envelope surface density SD_emb: median 0.747 (10th 0.549, 90th 0.956)
+Ratio of mass to the true mass M_BE (scatter = 10**std(log10 ratio)):
+  all with a corrected mass (n = 45)
+    uncorrected          n   45  median  0.614  10th  0.215  90th  1.662  scatter  2.25  within 2x   62%  median|log| 0.237
+    three observables    n   45  median  0.890  10th  0.278  90th  2.172  scatter  2.25  within 2x   69%  median|log| 0.169
+    four observables     n   45  median  0.685  10th  0.237  90th  1.865  scatter  2.26  within 2x   64%  median|log| 0.202
+  inside the domain (n = 45)
+    uncorrected          n   45  median  0.614  10th  0.215  90th  1.662  scatter  2.25  within 2x   62%  median|log| 0.237
+    three observables    n   45  median  0.890  10th  0.278  90th  2.172  scatter  2.25  within 2x   69%  median|log| 0.169
+    four observables     n   45  median  0.685  10th  0.237  90th  1.865  scatter  2.26  within 2x   64%  median|log| 0.202
+==============================================================================
+hicorrected: 485 cores injected; 93 detected (within 5 pixels); 44 with a corrected mass
+==============================================================================
+Recovered injected cores against the real target sources (medians; KS statistic D):
+  background Sigma (cm^-2)       injected 1.222e+22   real 2.705e+22   D 0.488  p 1.5e-07
+  contrast                       injected     1.641   real     1.608   D 0.173  p 0.25
+  reported mass M_INIT (Msun)    injected     0.373   real    0.8674   D 0.382  p 9.7e-05
+  size AFWHM (arcsec)            injected      34.9   real     30.38   D 0.379  p 0.00011
+  measured background / true envelope surface density SD_emb: median 1.101 (10th 0.945, 90th 1.404)
+Ratio of mass to the true mass M_BE (scatter = 10**std(log10 ratio)):
+  all with a corrected mass (n = 44)
+    uncorrected          n   44  median  0.731  10th  0.208  90th  1.891  scatter  2.34  within 2x   64%  median|log| 0.246
+    three observables    n   44  median  1.023  10th  0.267  90th  2.570  scatter  2.39  within 2x   61%  median|log| 0.170
+    four observables     n   44  median  0.831  10th  0.228  90th  2.080  scatter  2.36  within 2x   64%  median|log| 0.230
+  inside the domain (n = 44)
+    uncorrected          n   44  median  0.731  10th  0.208  90th  1.891  scatter  2.34  within 2x   64%  median|log| 0.246
+    three observables    n   44  median  1.023  10th  0.267  90th  2.570  scatter  2.39  within 2x   61%  median|log| 0.170
+    four observables     n   44  median  0.831  10th  0.228  90th  2.080  scatter  2.36  within 2x   64%  median|log| 0.230
+==============================================================================
+Cores with a corrected mass in BOTH extractions: 41
+==============================================================================
+  uncorrected M_INIT   M/M_BE median: uncorrected SD 0.688, hicorrected SD 0.713;  scatter 2.31 -> 2.39;  median|log| 0.246 -> 0.264;  closer to truth with hicorrected: 32%  (p 0.071)
+  four observables     M/M_BE median: uncorrected SD 0.800, hicorrected SD 0.788;  scatter 2.32 -> 2.40;  median|log| 0.203 -> 0.236;  closer to truth with hicorrected: 32%  (p 0.0049)
+  three observables    M/M_BE median: uncorrected SD 0.930, hicorrected SD 0.944;  scatter 2.31 -> 2.43;  median|log| 0.169 -> 0.189;  closer to truth with hicorrected: 41%  (p 0.017)
+  ratio hicorrected/uncorrected: C_M median 0.983 (10th 0.969, 90th 1.007); M_INIT median 0.998 (10th 0.934, 90th 1.095)
