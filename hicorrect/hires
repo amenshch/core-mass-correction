@@ -1,0 +1,672 @@
+#!/bin/bash
+#___________________________________________________________________________________________________________________________________
+#
+# GETSF • Multi-Scale Multi-Wavelength Source & Filament Extraction • Alexander Men'shchikov, DAp IRFU CEA Saclay
+#___________________________________________________________________________________________________________________________________
+#
+unset LC_ALL; export LC_NUMERIC=C #<-- decimal points (not commas) in numbers, for this script and the programs it starts
+echo -n $'\e%G' #<-- enforce UTF-8 terminal character encoding to display '·' and '•'
+# Development of HIRES initiated on 2019/07/08 by A.M. (alexander.menshchikov@cea.fr)
+banner[1]='_______________________________________________________________________________'
+banner[2]='                                                                               '
+banner[3]='                                     HIRES                                     '
+banner[4]='                       • Compute High-Resolution Images •                      '
+banner[5]='              Alexander Men’shchikov, DAp IRFU CEA Saclay, France              '
+banner[6]='                                                                               '
+banner[7]='_______________________________________________________________________________'
+#___________________________________________________________________________________________________________________________________
+#
+executing="$0"; export top_pid=$$; installpath=${executing%/*}; source $installpath'/comfun'
+nparams=${#*}; commandline="$*"; scriptname=`basename "$executing"`; script=`printf "%s\n" $scriptname | tr a-z A-Z`
+scriptnameup=`printf "%s\n" $scriptname | tr a-z A-Z`; scriptnamelo=`printf "%s\n" $scriptname | tr A-Z a-z`
+verb='-verb1'; exponent='0'; funo=$fun; fun=$scriptnameup; logfile='+log.'$script; outsameline='no'
+configname=$1; action=$2; kernmode=''; if [[ "$3" == 'kern' ]]; then kernmode='kern'; fi
+##trap 'killhandler' SIGINT; trap 'errorhandler' SIGTERM; trapfirst='yes'
+#___________________________________________________________________________________________________________________________________
+
+prefix='thin'
+
+l=0; versnum=''
+{
+while read -r line
+do
+  l=$(( l + 1 ))
+  'POSITION' ' VERSION' "$line" ncv
+  if [[ $ncv -gt 0 || $l -eq 100 ]]; then versnum=${line:ncv:14}; break; fi
+done
+} < $installpath'/comfun'
+versnum=${versnum/VERSION/Version}
+banner[6]='                                 '$versnum
+
+header[1]='#  ___________________________________________________________________________________________________________________________________'
+header[2]='# |                                                                                                                                   '
+header[3]='# | HIRES • Compute High-Resolution Images • '$versnum' • Alexander Men'\''shchikov, DAp IRFU CEA Saclay        '
+header[4]='# |___________________________________________________________________________________________________________________________________'
+
+if [[ "$*" == ":" ]]
+then
+  printlh "${header[3]:3:126}"
+  exit 0
+fi
+
+'AGREEMENT' > '+log.AGREE'
+
+if [[ $verb == "" ]]; then verb='-verb2'; fi
+
+for (( b=1; b <= 7; b++ ))
+do printlh "${banner[b]}"
+done
+printlh
+if [[ $commandline == '' ]]
+then printlh ' Executing: '$executing
+else printlh ' Executing: '$scriptnamelo $commandline
+fi
+
+if [[ ! -e "$configname" || \
+      ($action != "prepare" && $action != "fitfluxes" && $action != "complete" && $action != "complete-smooth") ]]
+then
+  printlh
+  printlh ' USAGE: '$scriptname' <cfgname> [<action>] [kern]'
+  printlh
+  printlh '    <action> ... {prepare|fitfluxes|complete|complete-smooth}'
+  printlh '        kern ... to use external convolution kernels (prepare)'
+  printlh
+  printlh ' This is a script that processes a multi-waveband set of images for deriving'
+  printlh ' surface density and temperature images: prepares them by cross-convolving to'
+  printlh ' the resolutions of each waveband, creates catalogs of the images, shows command'
+  printlh ' lines to be used for fitting with FITFLUXES, and creates high-resolution surface'
+  printlh ' density images from the surface densities obtained with different resolutions'
+  printlh ' using an algorithm described by Men’shchikov (2021), a generalization of that'
+  printlh ' presented by Palmeirim et al. (2013).'
+  printlh
+  printlh ' The action "complete-smooth" enables the median and mean filtering'
+  printlh ' (smoothing) of the derived temperature images.'
+  printlh
+  printlh ' By default, Gaussian kernels are used with <action> = prepare for convolutions'
+  printlh ' to smooth observed images to lower resolutions of the longer-wavelength images.'
+  printlh ' With the "kern" option, however, external kernel images are used. The environment'
+  printlh ' variables k160160, k160250, k160350, k160500, k250250, k250350, k250500, k350350,'
+  printlh ' k350500, k500500 must contain the full paths to the kernel images (see CONVOLVE).'
+  printlh
+  printlh ' An example of a usual set of commands to derive high-resolution surface density:'
+  printlh
+  printlh ' '$scriptname' <cfgname> prepare'
+  printlh ' '$scriptname' <cfgname> fitfluxes'
+  printlh ' '$scriptname' <cfgname> complete[-smooth]'
+  printlh
+  if [[ $configname == '' || \
+       ($action != '' && $action != "prepare" && $action != "fitfluxes" && $action != "complete" && $action != "complete-smooth") ]]
+  then exit
+  fi
+  if [[ ! -e $configname ]]
+  then
+    print "#"                                                      > $configname
+    print "# $scriptnameup: CONFIGURATION PARAMETERS"             >> $configname
+    print "#"                                                     >> $configname
+    print '# PM  WAVE  BEAM  OFFSET  IMAGE      MASKIMAGE'        >> $configname
+    print '# +/- (um)   (")  MJy/sr  file       file'             >> $configname
+    print "#"                                                     >> $configname
+    print "   -   070   8.4   0.00   image_070  image_070.omask"  >> $configname
+    print "   -   100   9.4   0.00   image_100  image_100.omask"  >> $configname
+    print "   +   160  13.5   0.00   image_160  image_160.omask"  >> $configname
+    print "   +   250  18.2   0.00   image_250  image_250.omask"  >> $configname
+    print "   +   350  24.9   0.00   image_350  image_350.omask"  >> $configname
+    print "   +   500  36.3   0.00   image_500  image_500.omask"  >> $configname
+    
+    printlh ' Default configuration file '\'$configname\'' has been saved.'
+    printlh
+  else
+    printlh ' Configuration file '\'$configname\'' already exists: choose an <action>.'; printlh
+  fi
+  exit 0
+fi
+
+
+# Read configuration file
+
+if [[ $action != '' ]]
+then
+  nwaves=0
+  beam[nwaves]='0.0'
+  {
+  while read -r param1 param2 param3 param4 param5 param6 alltherest <&3     # fd 3: the programs below must not read the config
+  do
+    if [[ -n "$param1" && ${param1:0:1} != "#" && ${param1:0:1} != "!" ]]
+    then
+      nwaves=$(( nwaves + 1 ))
+      nwavesm1=$(( nwaves - 1 ))
+      sign[nwaves]=$param1; wave[nwaves]=$param2; beam[nwaves]=$param3; offset[nwaves]=$param4; image[nwaves]=$param5; maskimage[nwaves]=$param6
+      oimage[nwaves]=`basename "${image[nwaves]}"`; image[nwaves]=${image[nwaves]%.fits}; oimage[nwaves]=${oimage[nwaves]%.fits}
+      maskimage[nwaves]=${maskimage[nwaves]%.fits}
+      if [[ ${sign[nwaves]} != '+' && ${sign[nwaves]} != '-' ]]
+      then printlh
+        printlh ' '$scriptnameup': ERROR: 1st parameter in '\'$configname\'' (image #'$nwaves') is not '\'+\'' nor '\'-\''.'
+        printlh; exit 99
+      fi
+      if [[ ! -e "${image[nwaves]}.fits" && $action != "complete" && $action != "complete-smooth" ]]
+      then printlh
+        printlh ' '$scriptnameup': ERROR: File '\'${image[nwaves]}'.fits'\'' not found.'
+        printlh; exit 99
+      fi
+      if [[ ${maskimage[nwaves]} != '' && ! -e "${maskimage[nwaves]}.fits" && $action != "fitfluxes" ]]
+      then printlh
+        printlh ' '$scriptnameup': ERROR: File '\'${maskimage[nwaves]}'.fits'\'' not found.'
+        printlh; exit 99
+      fi
+      'COMPARE_FLOATS' ${beam[nwaves]} '<=' ${beam[nwavesm1]} rslt
+      if [[ $rslt -eq 1 ]]
+      then printlh
+        printlh ' '$scriptnameup': ERROR: Beams in '\'$configname\'' not increasing monotonically.'
+        printlh; exit 99
+      fi 
+      ('readhead' save WAVE ${image[nwaves]} $verb; echo $? > .rc) | 'tehi'
+      read wave headwave[nwaves] < '.+readhead'; chk_rc; \rm '.+readhead' 2>&1; chk_rc
+
+      'SCIENTIFIC2FIXED' ${headwave[nwaves]} headwave[nwaves]
+
+      headwave[nwaves]=${headwave[nwaves]:0:5}
+
+      'COMPARE_FLOATS' ${wave[nwaves]} '!=' ${headwave[nwaves]} rslt
+      if [[ $rslt -eq 1 ]]
+      then printlh
+        printlh ' '$scriptnameup': ERROR: Waveband in '\'$configname\'' ('${wave[nwaves]}'µm)' \
+                'differs from the image header ('${headwave[nwaves]}'µm)...'
+        printlh ' '$scriptnameup':  HINT: Use MODFITS or a text editor to make the wavelengths match.'
+        printlh; exit 99
+      fi
+    fi
+  done
+  } 3< "$configname"
+fi
+
+# ||||||||||||||||||||||||||||||||||| PREPARE: Add offsets, cross-convolve to various resolutions, and create config files for FITFLUXES.
+
+if [[ $action == 'prepare' ]]
+then
+  nwavesm1=$(( nwaves - 1 ))
+  surfdenmask=${configname/.cfg/}'.omask'
+
+  if [[ ! -e $surfdenmask'.fits' ]]
+  then
+    ('modfits' multiply 0 ${image[1]} -o $surfdenmask $verb; echo $? > .rc) | 'tehi'
+    ('modfits' add 1 $surfdenmask -o $surfdenmask $verb; echo $? > .rc) | 'tehi'
+    for (( i=1; i <= $nwaves; i++ ))
+    do
+      if [[ -e ${maskimage[i]}'.fits' ]]
+      then ('operate' $surfdenmask x ${maskimage[i]} -o $surfdenmask $verb; echo $? > .rc) | 'tehi'
+      fi
+    done
+    ('modfits' keyword WAVE 0 $surfdenmask -o $surfdenmask $verb; echo $? > .rc) | 'tehi'
+  fi
+  ('modfits' border -2 $surfdenmask -o $surfdenmask $verb; echo $? > .rc) | 'tehi'
+  ('modfits' border  2 $surfdenmask -o $surfdenmask $verb; echo $? > .rc) | 'tehi'
+  ('modfits' keyword BUNIT 'H2/cm^2' $surfdenmask -o $surfdenmask $verb; echo $? > .rc) | 'tehi'
+  
+  for (( i=1; i <= $nwaves; i++ ))
+  do
+
+# Check the image for correctness of the keyword BUNIT.
+
+    ('readhead' save BUNIT ${image[i]} $verb; echo $? > .rc) | 'tehi'
+    read -r bunitc bunit < '.+readhead'; chk_rc; \rm '.+readhead' 2>&1; chk_rc
+
+    if [[ ${bunit:0:1} == "'" ]]; then bunit=${bunit:1}; fi
+    lenbu=${#bunit}; lenbu=$(( lenbu - 1 ))
+    if [[ ${bunit:lenbu:1} == "'" ]]; then bunit=${bunit:0:lenbu}; fi
+    bunits=`print $bunit | tr a-z A-Z`
+    
+    if [[ ${bunits:0:7} == '       ' || ${bunits:0:7} == 'UNKNOWN' ]]
+    then
+      'ERROR' "Missing/blank/bad value $bunit of BUNIT in '${image[i]}.fits'" \
+              'Use MODFITS to correct the BUNIT keyword and then run '$script
+    fi
+    
+    if [[ ${bunit:0:6} != "MJy/sr" ]]
+    then
+      'ERROR' "Invalid BUNIT = '$bunit' in the header of '${image[i]}.fits'" \
+              'Use MODFITS to set BUNIT to "MJy/sr" and then run '$script
+    fi
+
+# Check the image for correctness of the keyword BZERO.
+
+    ('readhead' save BZERO ${image[i]} $verb; echo $? > .rc) | 'tehi'
+    read -r bzeroc bzero < '.+readhead'; chk_rc; \rm '.+readhead' 2>&1; chk_rc
+
+    'SCIENTIFIC2FIXED' $bzero bzero
+    'COMPARE_FLOATS' $bzero '=' '0.0' rsltx
+    if [[ $rsltx -eq 0 ]]
+    then
+      'ERROR' "Invalid BZERO = '$bzero' of in the header of '${image[i]}.fits'" \
+              'Use MODFITS to set BZERO to 0.0 and then run '$script
+    fi
+
+# Check the image for correctness of the keyword BSCALE.
+
+    ('readhead' save BSCALE ${image[i]} $verb; echo $? > .rc) | 'tehi'
+    read -r bscalec bscale < '.+readhead'; chk_rc; \rm '.+readhead' 2>&1; chk_rc
+
+    'SCIENTIFIC2FIXED' $bscale bscale
+    'COMPARE_FLOATS' $bscale '=' '1.0' rsltx
+    if [[ $rsltx -eq 0 ]]
+    then
+      'ERROR' "Invalid BSCALE = '$bscale' in the header of '${image[i]}.fits'" \
+              'Use MODFITS to set BSCALE to 1.0 and then run '$script
+    fi
+
+    'COMPARE_FLOATS' ${offset[i]} '=' '0.0' rslt
+    if [[ $rslt -eq 1 ]]
+    then \cp ${image[i]}'.fits' ${oimage[i]}'.r'${wave[i]}'.fits' 2>&1; chk_rc
+    else ('modfits' add ${offset[i]} ${image[i]} -o ${oimage[i]}'.r'${wave[i]}'.fits' $verb; echo $? > .rc) | 'tehi'
+    fi
+    ('operate' ${oimage[i]}'.r'${wave[i]} x $surfdenmask -o ${oimage[i]}'.r'${wave[i]} $verb; echo $? > .rc) | 'tehi'
+  done
+  
+  for (( i=$nwaves; i >= 1; i-- ))
+  do
+    for (( j=1; j <= $i; j++ ))
+    do
+      if [[ $i -ne $j ]]
+      then \cp ${oimage[j]}'.r'${wave[j]}'.fits' ${oimage[j]}'.r'${wave[i]}'.fits' 2>&1; chk_rc
+      fi
+
+      if [[ $i -ne $j ]]     # equal beams: nothing to convolve
+      then
+        if [[ $kernmode == 'kern' ]]
+        then
+          kname=k${wave[j]}${wave[i]}; exponent=${!kname}
+          if [[ -z "$exponent" ]]
+          then 'ERROR' "Environment variable $kname with the path to the kernel image is not set" \
+                       'Set it (and export it) or run without the "kern" option'
+          fi
+          printlh; printlh ' ~> CONVOLVING TO THE '${wave[i]}' MICRON IMAGE RESOLUTION... ('`basename "$exponent"`')'
+        else
+          printlh; printlh ' ~> CONVOLVING TO THE '${wave[i]}' MICRON IMAGE RESOLUTION...'
+        fi
+        'convolve' ${beam[j]} ${beam[i]} "$exponent" ${oimage[j]}'.r'${wave[i]} $surfdenmask -o ${oimage[j]}'.r'${wave[i]} '-verb1'; chk_rc
+        ('operate' ${oimage[j]}'.r'${wave[i]} x $surfdenmask -o ${oimage[j]}'.r'${wave[i]} $verb; echo $? > .rc) | 'tehi'
+      fi
+    done
+  done
+  
+  for (( i=$nwaves; i >= 2; i-- ))
+  do
+    im1=$(( i - 1 ))
+    if [[ ${sign[i]} == "+" &&  ${sign[im1]} == "+" ]]
+    then
+      config=${configname/.cfg/}'.r'${wave[i]}'.cfg'
+      print "#"                                                         > $config
+      print "# CONFIGURATION FOR FITFLUXES (CREATED BY $scriptnameup)" >> $config
+      print "#"                                                        >> $config
+      print "#  WAVE  BEAM  OFFSET  IMAGE (WITH OFFSET ADDED)   {+/-, microns, arcsecs, MJy/sr, files}" >> $config
+      print "#"                                                        >> $config
+      for (( j=1; j <= $i; j++ ))
+      do
+        lenw=`expr "${wave[j]}" : '.*'`
+        if [[ $lenw -lt 4 ]]; then wavex='0'${wave[j]}; else wavex=${wave[j]}; fi
+        lenb=`expr "${beam[i]}" : '.*'`
+        if [[ $lenb -lt 4 ]]; then beamx=' '${beam[i]}; else beamx=${beam[i]}; fi
+        print "   "$wavex"  "$beamx"  "${offset[j]}"  "${oimage[j]}'.r'${wave[i]}'.fits' >> $config
+      done
+    fi
+  done
+fi
+
+# ||||||||||||||||||||||||||||||||||| FITFLUXES: Proceed to the pixel-by-pixel fitting of images.
+  
+if [[ $action == 'fitfluxes' ]]
+then
+  printlh
+  printlh ' Here are the commands fitting the spectral shapes of pixels in observed images'
+  printlh ' to compute the high-resolution surface density and temperature images using the'
+  printlh ' HIRES algorithm, described by Men''shchikov (2021) A&A, 649, A89:'
+  for (( i=$nwaves; i >= 1; i-- ))
+  do
+    config=${configname/.cfg/}'.r'${wave[i]}'.cfg'
+    im1=$(( i - 1 ))
+    if [[ ${sign[i]} == "+" && ${sign[im1]} == "+" ]]
+    then
+      printlh
+      printlh ' FITTING PIXEL SPECTRAL SHAPES IN IMAGES AT '${wave[i]}' µm RESOLUTION:'
+      printlh
+      im=$i
+      for (( k=1; k <= $im1; k++ ))
+      do
+        if [[ ${sign[k]} == "+" ]]
+        then
+          im=$(( im - 1 ))
+          allwaves=''
+          allerrs=''
+          for (( j=1; j <= $i; j++ ))
+          do
+            if [[ $j -lt $im ]]
+            then allwaves=$allwaves',-'$j':'${wave[j]}
+            else allwaves=$allwaves','$j':'${wave[j]}
+            fi
+            if [[ ${wave[j]} == '070' || ${wave[j]} == '075' ]]
+            then allerrs=$allerrs'1:0.2,'
+            elif [[ ${wave[j]} == '100' || ${wave[j]} == '110' ]]
+            then allerrs=$allerrs'1:0.2,'
+            elif [[ ${wave[j]} == '160' || ${wave[j]} == '170' ]]
+            then allerrs=$allerrs'1:0.2,'
+            else allerrs=$allerrs'1:0.1,'
+            fi
+          done
+          allwaves=${allwaves:1}
+          len=`expr "$allerrs" : '.*'`
+          lenm1=$(( len - 1 ))
+          allerrs=${allerrs:0:lenm1}
+          if [[ $prefix == 'thin' ]]
+          then printlh ' fitfluxes 0 0 0' $allwaves $allerrs 'thinbody 0:1,0:1,2:0 1 10 0.01' $config '-verb0'
+          else printlh ' fitfluxes 0 0 0' $allwaves $allerrs 'modbody 0:1,0:1,2:0,0:1 1 10 0.01' $config '-verb0'
+          fi
+        fi
+      done
+    fi
+  done
+  config=${configname/.cfg/}'.r'${wave[nwaves]}'.cfg'
+  printlh
+  printlh ' FITTING PIXEL SPECTRAL SHAPES IN IMAGES AT '${wave[nwaves]}' µm RESOLUTION (OFFSETS CONSISTENCY CHECKS):'
+  printlh
+  if [[ $prefix == 'thin' ]]
+  then
+  printlh ' fitfluxes 0 0 0 -1:'${wave[nwaves-3]}',2:250,3:350,-4:500 1:0.2,1:0.1,1:0.1,1:0.1 thinbody 0:1,0:1,2:0 1 10 0.01 '$config' -verb0'
+  printlh ' fitfluxes 0 0 0 1:'${wave[nwaves-3]}',2:250,-3:350,-4:500 1:0.2,1:0.1,1:0.1,1:0.1 thinbody 0:1,0:1,2:0 1 10 0.01 '$config' -verb0'
+  else
+  printlh ' fitfluxes 0 0 0 -1:'${wave[nwaves-3]}',2:250,3:350,-4:500 1:0.2,1:0.1,1:0.1,1:0.1 modbody 0:1,0:1,2:0,0:1 1 10 0.01 '$config' -verb0'
+  printlh ' fitfluxes 0 0 0 1:'${wave[nwaves-3]}',2:250,-3:350,-4:500 1:0.2,1:0.1,1:0.1,1:0.1 modbody 0:1,0:1,2:0,0:1 1 10 0.01 '$config' -verb0'
+  fi
+  printlh
+  printlh ' Start the commands (in the sequence shown above) on different processors, in parallel.'
+  printlh ' Finally, create three versions of high-resolution surface densities'
+  printlh ' (at 250 µm resolution) by executing:'
+  printlh
+  printlh ' '$scriptname' '$configname' complete[-smooth]'
+fi
+
+# ||||||||||||||||||||||||||||||||||| COMPLETE: Create high-resolution surface density image.
+
+if [[ $action == 'complete' || $action == 'complete-smooth' ]]
+then
+  nskip=0
+  for (( i=1; i <= $nwaves; i++ ))
+  do
+    if [[ ${sign[i]} == "-" ]]
+    then nskip=$(( nskip + 1 ))
+    fi
+  done
+  nwavefin=$(( 2 + nskip ))
+  namepref=${configname/+/}
+  namepref=${namepref/.cfg/}
+  surfdenmask=${configname/.cfg/}'.omask'
+  ('readhead' save CDELT1 CDELT2 $surfdenmask $verb; echo $? > .rc) | 'tehi'
+  read cdelt1 dx cdelt2 dy < '.+readhead'; chk_rc; \rm '.+readhead' 2>&1; chk_rc
+  if [[ ${dx:0:1} == "-" ]]; then dx=${dx:1}; fi                        
+  'SCIENTIFIC2FIXED' $dx dx; 'SCIENTIFIC2FIXED' $dy dy
+  'CALCULATE' dxas "$dx*3600" 5
+
+# Shrink the mask image several pixels inside itself. 
+
+  surfdenmaskshrunk=${configname/.cfg/}'.fin.omask'
+  \cp -f $surfdenmask'.fits' $surfdenmaskshrunk'.fits'; chk_rc
+
+  for (( n=1; n <= 2; n++ ))
+  do
+    ('modfits' contract $surfdenmaskshrunk -o $surfdenmaskshrunk $verb; echo $? > .rc) | 'tehi'
+    ('modfits' contract $surfdenmaskshrunk -o $surfdenmaskshrunk $verb; echo $? > .rc) | 'tehi'
+  done
+  surfdenmask=$surfdenmaskshrunk
+
+  printlh
+  printlh ' COMPARING TEMPERATURES FROM DIFFERENT PAIRS OF IMAGES AT '${beam[nwaves]}' RESOLUTION'
+  printlh ' ______________________________________________________________________________'
+  printlh
+  printlh ' Temperatures obtained for different pairs of waves with the same resolution'
+  printlh ' must be very similar. If this is not the case, the constant offsets adopted'
+  printlh ' for the wavebands are inconsistent (incorrect). It may be necessary to adjust'
+  printlh ' the offsets to ensure that the resulting temperatures for different pairs of'
+  printlh ' wavelengths are similar. Assuming that the 350~500 µm temperature is accurate,'
+  printlh ' it may be necessary to slightly adjust one or two offsets (for 160 and 250 µm'
+  printlh ' bands) for consistency and derive surface densities and temperatures again.'
+  printlh ' Such adjustments must be continued until the temperatures are consistent.'
+  printlh ' ______________________________________________________________________________'
+
+  consistent='yes'; relmax='0.05'
+
+  for (( i=$nwavefin; i <= $nwaves; i++ ))
+  do
+    nn=$(( nwaves - i + nwavefin - nskip ))
+    if [[ $i -eq $nwaves ]]
+    then nn=0
+    fi
+    'LEADZEROS' 1 $nn znn
+
+    if [[ $nn -ne 2 ]]
+    then idelt=1
+    else idelt=3
+    fi
+
+    tempers=$prefix'.'${configname/.cfg/}'.r'${wave[nwaves]}'.cfg.'$znn'.tempers'
+    if [[ ! -e $tempers'.fits' ]]
+    then printlh
+      printlh ' '$scriptnameup': ERROR: File '$tempers'.fits not found...'
+      printlh; exit 99
+    fi
+    
+# Make (and use) masks of only those areas of temperature maps that have "normal" range of values.
+
+    ('modfits' maximum 30 n $tempers -o $tempers'.m1' '-verb0'; echo $? > .rc) | 'tehi' >> $hell
+    ('modfits' minimum 29.999 y $tempers'.m1' -o $tempers'.m1' '-verb0'; echo $? > .rc) | 'tehi' >> $hell
+    ('modfits' divide 29.999 $tempers'.m1' -o $tempers'.m1' '-verb0'; echo $? > .rc) | 'tehi' >> $hell
+    ('modfits' minimum 6 n $tempers -o $tempers'.m2' '-verb0'; echo $? > .rc) | 'tehi' >> $hell
+    ('modfits' maximum 6.001 y $tempers'.m2' -o $tempers'.m2' '-verb0'; echo $? > .rc) | 'tehi' >> $hell
+    ('modfits' divide 6 $tempers'.m2' -o $tempers'.m2' '-verb0'; echo $? > .rc) | 'tehi' >> $hell
+    ('operate' $tempers'.m1' + $tempers'.m2' -o $tempers'.mask' '-verb0'; echo $? > .rc) | 'tehi' >> $hell
+    ('operate' $surfdenmask - $tempers'.mask' -o $tempers'.mask' '-verb0'; echo $? > .rc) | 'tehi' >> $hell
+    ('imgstat' savein $tempers $tempers'.mask' '-verb0'; echo $? > .rc) | 'tehi' >> $hell
+    read -r min max mea median[i] tots sig skew kurt edgemean < '.+imgstat2'; chk_rc
+    \rm -f '.+imgstat2' 2>$hell; \rm -f $tempers'.m'*'.fits'; chk_rc
+
+    printlh
+    printlh ' From fitting '${wave[i-idelt]}'-'${wave[i]}' µm images at '${beam[nwaves]}' arcsec resolution:'
+    printlh
+    printlh ' '$tempers'.fits ~> median value: '${median[i]:0:6}' (T=6-30K pixels)'
+
+    if [[ $i -gt $nwavefin ]]
+    then
+      'CALCULATE' reldifmed "2*(${median[i]}-${median[i-idelt]})/(${median[i]}+${median[i-idelt]})" 3
+      if [[ ${reldifmed:0:1} == '-' ]]; then reldifmed=${reldifmed:1}; fi
+      if [[ ${reldifmed:0:1} == '.' ]]; then reldifmed='0.'${reldifmed:1}; fi
+      'COMPARE_FLOATS' $reldifmed '>' $relmax resmed
+      if [[ $resmed -eq 1 ]]
+      then printlh; printlh ' !!! Large relative differences of the two medians: '$reldifmed' > '$relmax; consistent='no'
+      else printlh; printlh ' Acceptable relative differences of the two medians: '$reldifmed' < '$relmax
+      fi
+    fi    
+  done
+
+  printlh
+  if [[ $consistent == 'yes' ]]
+  then 
+    printlh ' GOOD NEWS: Derived temperatures are consistent (reldiffs < '$relmax')'
+  else 
+    printlh ' WARNING: DERIVED TEMPERATURES ARE NOT CONSISTENT (reldiff >= '$relmax')'
+    printlh
+    printlh ' For the Herschel images, this might be a sign of inconsistent offsets.'
+    printlh ' In that case, it might be necessary to adjust the 160 and 250 µm offsets'
+    printlh ' in '\'$configname\'', then run:'
+    printlh
+    printlh ' '$scriptname' '$configname' prepare'
+    printlh ' '$scriptname' '$configname' fitfluxes'
+    printlh ' '$scriptname' '$configname' complete[-smooth]'
+    printlh ##; exit
+    waitingforinput='yes'
+    printf "%b" ' '$dgra'[20s]'$gra' Press '$lred'Enter'$gra' to acknowledge...'
+    printf "%b" ' [20s] Press Enter to acknowledge...' >> $logfile
+    read -r -s -t 20 answer; printlh ' OK'
+    waitingforinput='no'
+  fi
+  printlh ' ______________________________________________________________________________'
+
+  subdir='+results'
+  subdirc=$subdir'/+compare'
+  \mkdir -p $subdirc
+  printlh; printlh ' ~> DERIVING HIGH-RESOLUTION SURFACE DENSITIES...'
+  if [[ $verb != '-verb2' ]]; then printlh; fi
+  
+  for (( j=$nwaves; j >= $nwavefin; j-- ))
+  do
+    nn=$(( j - nwavefin ))
+    'LEADZEROS' 1 $nn znn
+    tempers=$prefix'.'${configname/.cfg/}'.r'${wave[j]}'.cfg.'$znn'.tempers'
+    tempermf[j]=$prefix'.'${configname/.cfg/}'.r'${wave[j]}'.cfg.'$znn'.tempers.mf'
+
+    if [[ $action == 'complete-smooth' ]]
+    then
+      'CALCULATE' radmed "1/2*${beam[j]}/$dxas" 2
+      'CALCULATE' radmea "1/2*${beam[j]}/$dxas" 2
+      ('imgstat' median $radmed $tempers $surfdenmask -o ${tempermf[j]} $verb; echo $? > .rc) | 'tehi'
+      ('imgstat' mean $radmea ${tempermf[j]} $surfdenmask -o ${tempermf[j]} $verb; echo $? > .rc) | 'tehi'
+      \rm -f '.+imgstat2' 2>$hell
+    else
+      \cp -f $tempers'.fits' ${tempermf[j]}'.fits'; chk_rc
+    fi
+  done
+
+  hiresden=$subdir'/hi.surface.density.accum'      # accumulators, removed at the end
+  hiresdhc=$subdir'/hi.c.surface.density.accum'
+  imgr=${oimage[nwaves]}'.r'${wave[nwaves]}
+  loresden=$subdir'/surface.density.r'${beam[nwaves]/./p}'.t'${wave[nwaves]/./p}
+  ('operate' $imgr d${wave[nwaves]} ${tempermf[nwaves]} -o $loresden $verb; echo $? > .rc) | 'tehi'
+  ('modfits' keyword BUNIT 'H2/cm^2' $loresden -o $loresden $verb; echo $? > .rc) | 'tehi'
+##  ('operate' $loresden x $surfdenmask -o $loresden $verb; echo $? > .rc) | 'tehi'
+  \cp -f $loresden'.fits' $hiresden'.fits'; chk_rc
+  \cp -f $loresden'.fits' $hiresdhc'.fits'; chk_rc
+  ip1=$(( nwaves + 1 )); beam[$ip1]=${beam[nwaves]}
+  
+  for (( i=$nwaves; i >= 1; i-- ))
+  do
+    ip1=$(( i + 1 ))
+    imgr=${oimage[i]}'.r'${wave[i]}
+    monosdav=$subdir'/surface.density.r'${beam[i]/./p}'.delta'
+    monosdhc=$subdir'/surface.density.r'${beam[i]/./p}'.delta.c'
+    ('modfits' multiply 0 $loresden -o $monosdav $verb; echo $? > .rc) | 'tehi'
+    ('modfits' multiply 0 $loresden -o $monosdhc $verb; echo $? > .rc) | 'tehi'
+    ('modfits' add -1e33 $monosdav -o $monosdav $verb; echo $? > .rc) | 'tehi'
+
+    for (( j=$nwaves; j >= $i; j-- ))
+    do
+      if [[ $j -ge $nwavefin ]]
+      then
+        monosden=$subdir'/surface.density.r'${beam[i]/./p}'.t'${wave[j]/./p}
+
+        ('operate' $imgr d${wave[i]} ${tempermf[j]} -o $monosden $verb; echo $? > .rc) | 'tehi'
+        ('modfits' keyword BUNIT 'H2/cm^2' $monosden -o $monosden $verb; echo $? > .rc) | 'tehi'
+      
+        if [[ $i -eq $nwaves ]]
+        then 
+##          ('operate' $monosden x $surfdenmask -o $monosden $verb; echo $? > .rc) | 'tehi'
+          \cp -f $monosden'.fits' $monosden'.r'${beam[ip1]/./p}'.fits'; chk_rc
+        else 
+          'convolve' ${beam[i]} ${beam[ip1]} "$exponent" $monosden $surfdenmask -o $monosden'.r'${beam[ip1]/./p} $verb; chk_rc
+        fi
+        ('operate' $monosden - $monosden'.r'${beam[ip1]/./p} -o $monosden'.delta' $verb; echo $? > .rc) | 'tehi'
+
+# Use only positive delta at short wavelengths, otherwise there may be deep negatives around strong peaks.
+
+        if [[ $i -lt $nwavefin ]]
+        then ('modfits' minimum 0 y $monosden'.delta' -o $monosden'.delta' $verb; echo $? > .rc) | 'tehi'
+        fi
+        ('modfits' minimum 0 y $monosden'.delta' -o $monosden'.delta.c' $verb; echo $? > .rc) | 'tehi'
+        
+# High-resolution density image.
+
+        ('operate' $monosdav g $monosden'.delta' -o $monosdav $verb; echo $? > .rc) | 'tehi'
+
+# Special hires density image with artificially increased contrast of structures.
+
+        ('operate' $monosdhc + $monosden'.delta.c' -o $monosdhc $verb; echo $? > .rc) | 'tehi'
+
+        printlh
+        printlh ' ~> SURFACE DENSITY WITH A RESOLUTION OF '${beam[i]}'”'
+        printlh
+        printlh ' ••> '\'$monosden'.fits'\'' using '${tempermf[j]}
+        if [[ $verb != '-verb2' ]]; then printlh; fi
+      fi
+    done
+
+    ('operate' $hiresden + $monosdav -o $hiresden $verb; echo $? > .rc) | 'tehi'
+    ('operate' $hiresdhc + $monosdav -o $hiresdhc $verb; echo $? > .rc) | 'tehi'
+    ('operate' $hiresdhc + $monosdhc -o $hiresdhc $verb; echo $? > .rc) | 'tehi'
+
+    hiresdenx=$subdir'/hi.surface.density.r'${beam[i]/./p}
+    hiresdhcx=$subdir'/hi.c.surface.density.r'${beam[i]/./p}
+    \cp -f $hiresden'.fits' $hiresdenx'.fits' 2>&1; chk_rc
+    \cp -f $hiresdhc'.fits' $hiresdhcx'.fits' 2>&1; chk_rc
+    ('operate' $hiresdenx \~ $loresden -o $subdirc'/hi.surface.density.r'${beam[i]/./p}'~'${beam[nwaves]/./p} $verb; echo $? > .rc) | 'tehi'
+    ('operate' $subdirc'/hi.surface.density.r'${beam[i]/./p}'~'${beam[nwaves]/./p} x $surfdenmask \
+            -o $subdirc'/hi.surface.density.r'${beam[i]/./p}'~'${beam[nwaves]/./p} $verb; echo $? > .rc) | 'tehi'
+    
+    hirestemx=$subdir'/hi.temperature.r'${beam[i]/./p}
+    hiresthcx=$subdir'/hi.c.temperature.r'${beam[i]/./p}
+    ('operate' $imgr t${wave[i]} $hiresdenx -o $hirestemx $verb; echo $? > .rc) | 'tehi'
+    ('operate' $imgr t${wave[i]} $hiresdhcx -o $hiresthcx $verb; echo $? > .rc) | 'tehi'
+
+    ('operate' $hiresdenx x $surfdenmask -o $hiresdenx $verb; echo $? > .rc) | 'tehi'
+    ('operate' $hiresdhcx x $surfdenmask -o $hiresdhcx $verb; echo $? > .rc) | 'tehi'
+    ('operate' $hirestemx x $surfdenmask -o $hirestemx $verb; echo $? > .rc) | 'tehi'
+    ('operate' $hiresthcx x $surfdenmask -o $hiresthcx $verb; echo $? > .rc) | 'tehi'
+
+# Correct surface densities that are underestimated wherever the dust temperature
+# varies along the line of sight by more than a factor of 2 in the densest structures.
+
+    ('hicorrect' $hiresdenx $hirestemx $verb; echo $? > .rc) | 'tehi'
+
+    printlh ' ______________________________________________________________________________'
+    printlh
+    printlh ' ~> HIGH-RESOLUTION SURFACE DENSITY AND TEMPERATURE ('${beam[i]}'”)'
+    printlh
+    printlh ' ••> '\'$hiresdenx'.fits'\'
+    printlh ' ••> '\'$hiresdenx'.correct.fits'\'
+    printlh ' ••> '\'$hirestemx'.fits'\'
+    printlh ' ••> '\'$hirestemx'.correct.fits'\'
+    printlh ' ______________________________________________________________________________'
+    if [[ $verb != '-verb2' ]]; then printlh; fi
+  done
+
+  ('modfits' keyword BUNIT 'H2/cm^2' $surfdenmask -o $surfdenmask $verb; echo $? > .rc) | 'tehi'
+
+  \rm -f $hiresden'.fits' $hiresdhc'.fits'
+
+  nwavehix=$nwaves
+  for (( i=$nwaves; i >= 1; i-- ))
+  do
+    if [[ ${sign[i]} != "-" ]]
+    then nwavehix=$i
+    fi
+  done
+  \cp -f $surfdenmask'.fits' $subdir'/hi.surface.density.r'${beam[nwavehix]/./p}'.omask.fits'; chk_rc
+  surfdenmaskshrunk=$subdir'/hi.surface.density.r'${beam[nwavehix]/./p}'.omask'
+
+# Shrink the mask image several pixels inside itself (for use in getsf). 
+
+  for (( n=1; n <= 2; n++ ))
+  do
+    ('modfits' contract $surfdenmaskshrunk -o $surfdenmaskshrunk $verb; echo $? > .rc) | 'tehi'
+    ('modfits' contract $surfdenmaskshrunk -o $surfdenmaskshrunk $verb; echo $? > .rc) | 'tehi'
+  done
+
+  printlh
+  printlh ' Done.'
+
+  \rm -f '.rc'; chk_rc
+  \rm -f $subdir'/surface.density.r'*'.fits'; chk_rc
+fi
+
+cdate=`date +%d\ %b\ %Y\ %a\ %H:%M:%S\ %Z`
+printlh
+printlh ' '$scriptnameup' DONE.'
+printlh
+printlh ' '$cdate
+\rm .rc 2>$hell
+exit 0
+#_________________________________________________________________________________________________________________________________
