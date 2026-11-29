@@ -1,0 +1,274 @@
+#!/usr/bin/env python3
+"""
+inject_simsky.py -- inject radiative transfer models of Bonnor-Ebert spheres
+(grid 260908) into the simulated star-forming region of the surface density
+correction paper, whose true surface density is known everywhere.
+
+Placement.  Random positions are tried, kept at least MIN_SEP_ARCSEC (and the
+sum of the two model sizes) from every core already placed and away from the
+image edges.  At each position the true background is the mean true surface
+density of the field (cloud and filaments, convolved to 13.5") over disks of
+several radii; each model uses the disk whose radius is closest to its radius
+R_BE.  A model is eligible if its embedding surface density SD_emb agrees with
+that background within EMB_MATCH_FACTOR (so that it is shielded as at this
+position, as in the paper) and if its peak ratio, the central surface density
+ICSDbsl of its background-subtracted image divided by the background, lies in
+PEAK_RATIO_RANGE.  A target peak ratio is drawn uniformly in its logarithm,
+and the model is chosen at random among the eligible ones within
+RATIO_WINDOW_DEX of it, so that the injected cores span the whole range of
+detectability.
+
+Injection.  The model stamps (background-subtracted with the true crater
+background, convolved, 3" pixels) are added to the waveband images at
+160-500 um and to the true surface density; 70 um is not injected.  Gaussian
+noise is then added to every waveband image.
+
+Outputs (current directory):
+    <OUT_PREFIX>.<band>.<res>.fits          injected waveband images with noise
+    <OUT_PREFIX>.surfdens.r13p5.fits        true surface density of the injected field
+    <OUT_PREFIX>_s<seed>_truth.txt          truth table
+With --dryrun only the truth table and a summary are written; the stamps are
+not read, only their headers.
+
+Usage:
+    python3 inject_simsky.py [--config inject_config_simsky] [--dryrun]
+"""
+import argparse
+import importlib
+import os
+import sys
+
+import numpy as np
+from astropy.io import fits
+from scipy.ndimage import gaussian_filter, median_filter
+from scipy.signal import fftconvolve
+
+PIX = 3.0
+RES = {'070': 'r8p4', '160': 'r13p5', '250': 'r18p2', '350': 'r24p9', '500': 'r36p3'}
+INJECTED = ('160', '250', '350', '500')
+
+
+# ----------------------------------------------------------------------------
+def read_catalog(path):
+    """Columns of the grid catalog, keyed by the names of its header line."""
+    hdr = None
+    rows = []
+    for ln in open(path):
+        if ln.startswith('#'):
+            t = ln[1:].split()
+            if t[:4] == ['n', 'i', 'j', 'k']:
+                hdr = t
+            continue
+        if ln.strip():
+            rows.append(ln.split())
+    if hdr is None:
+        raise SystemExit('no column header found in %s' % path)
+    cat = {}
+    for c, name in enumerate(hdr):
+        v = [r[c] for r in rows]
+        try:
+            cat[name] = np.array(v, float)
+        except ValueError:
+            cat[name] = np.array(v)
+    cat['tag'] = np.array(['i%02dj%02dk%02d' % (int(a), int(b), int(c))
+                           for a, b, c in zip(cat['i'], cat['j'], cat['k'])])
+    return cat
+
+
+def stamp_path(cfg, tag, band):
+    i, j, k = int(tag[1:3]), int(tag[4:6]), int(tag[7:9])
+    d = os.path.join(cfg.STAMP_ROOT, 'cSD_%02d' % i, '%s%02d' % (cfg.STAMP_J_PREFIX, j), '%02d' % k)
+    if band == 'SD':
+        return os.path.join(d, 'nc.surfdens.%s.r13p5x0.rs3p0as.fits' % cfg.STAMP_SUFFIX)
+    return os.path.join(d, 'nc.%sum.%s.%sx0.rs3p0as.fits' % (band, cfg.STAMP_SUFFIX, RES[band]))
+
+
+def disk_means(img, radii_as):
+    """Mean of img over disks of the given radii, centered on every pixel."""
+    good = np.isfinite(img)
+    a = np.where(good, img, 0.0)
+    out = []
+    for r in radii_as:
+        rp = r / PIX
+        n = int(np.ceil(rp))
+        yy, xx = np.mgrid[-n:n + 1, -n:n + 1]
+        k = (xx ** 2 + yy ** 2 <= rp ** 2).astype(float)
+        s = fftconvolve(a, k, mode='same')
+        w = fftconvolve(good.astype(float), k, mode='same')
+        out.append(np.where(w > 0.5, s / np.maximum(w, 1e-9), np.nan))
+    return np.array(out)
+
+
+def noise_level(img, faint=None):
+    """Robust level of the small-scale fluctuations: 1.4826 MAD of the image
+    minus its 7x7 median filter, over the faintest fraction 'faint' of the
+    image smoothed over 20 pixels (all pixels if faint is None)."""
+    ok = np.isfinite(img)
+    a = np.where(ok, img, np.nanmedian(img))
+    r = a - median_filter(a, size=7)
+    sel = ok.copy()
+    if faint is not None:
+        sm = gaussian_filter(a, 20.0)
+        sel &= sm <= np.percentile(sm[ok], 100 * faint)
+    v = r[sel]
+    return 1.4826 * np.median(np.abs(v - np.median(v)))
+
+
+def make_noise(shape, level, corr_as, rng):
+    n = gaussian_filter(rng.standard_normal(shape), corr_as / 2.3548 / PIX)
+    return n * level / noise_level(n)
+
+
+# ----------------------------------------------------------------------------
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--config', default='inject_config_simsky')
+    ap.add_argument('--dryrun', action='store_true')
+    a = ap.parse_args()
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    cfg = importlib.import_module(a.config)
+    rng = np.random.default_rng(cfg.RANDOM_SEED)
+    out_truth = '%s_s%d_truth.txt' % (cfg.OUT_PREFIX, cfg.RANDOM_SEED)
+
+    sig, sig_hdr = fits.getdata(cfg.TRUE_SIGMA_PATH, header=True)
+    sig = sig.astype(float)
+    ny, nx = sig.shape
+    print('true surface density %s: %d x %d pixels, median %.3g cm^-2'
+          % (os.path.basename(cfg.TRUE_SIGMA_PATH), nx, ny, np.nanmedian(sig)))
+    radii = np.array(cfg.LOCAL_RADII_ARCSEC, float)
+    loc = disk_means(sig, radii)
+
+    cat = read_catalog(cfg.BES_CATALOG)
+    sfx = cfg.STAMP_SUFFIX
+    fw = cat['FWHMSD' + sfx]; ic = cat['ICSD' + sfx]
+    use = np.isfinite(fw) & (fw >= cfg.FWHM_RANGE[0]) & (fw <= cfg.FWHM_RANGE[1]) & (ic > 0)
+    nodes = np.where(use)[0]
+    scale = np.array([np.argmin(np.abs(np.log(radii / r))) for r in cat['R_BE_as']])
+    print('grid: %d nodes, %d with FWHMSD%s in [%g, %g] arcsec'
+          % (len(cat['tag']), len(nodes), sfx, *cfg.FWHM_RANGE))
+
+    half = {}                                      # stamp half-widths (pixels)
+
+    def halfwidth(n):
+        if n not in half:
+            p = stamp_path(cfg, cat['tag'][n], 'SD')
+            try:
+                half[n] = (fits.getheader(p)['NAXIS1'] - 1) // 2
+            except Exception:
+                half[n] = -1
+        return half[n]
+
+    edge = int(round(cfg.EDGE_MARGIN_ARCSEC / PIX))
+    lo_r, hi_r = np.log10(cfg.PEAK_RATIO_RANGE)
+    lnmatch = np.log(cfg.EMB_MATCH_FACTOR)
+    uses = np.zeros(len(cat['tag']), int)
+    placed = []                                    # (n, y, x, local Sigma, ratio)
+    px, py, pf = [], [], []
+    tries = 0
+    while len(placed) < cfg.N_CORES and tries < cfg.MAX_TRIES:
+        tries += 1
+        y, x = int(rng.integers(edge, ny - edge)), int(rng.integers(edge, nx - edge))
+        if px:
+            d = np.hypot(np.array(px) - x, np.array(py) - y) * PIX
+            if d.min() < cfg.MIN_SEP_ARCSEC:
+                continue
+        s_loc = loc[:, y, x][scale[nodes]]
+        if not np.all(np.isfinite(s_loc)):
+            continue
+        ratio = ic[nodes] / s_loc
+        ok = ((np.abs(np.log(cat['SD_emb'][nodes] / s_loc)) <= lnmatch)
+              & (ratio >= cfg.PEAK_RATIO_RANGE[0]) & (ratio <= cfg.PEAK_RATIO_RANGE[1])
+              & (uses[nodes] < cfg.MAX_USES_PER_NODE))
+        if not ok.any():
+            continue
+        target = rng.uniform(lo_r, hi_r)
+        dl = np.abs(np.log10(ratio) - target)
+        win = ok & (dl <= cfg.RATIO_WINDOW_DEX)
+        cand = np.where(win)[0] if win.any() else np.where(ok & (dl == dl[ok].min()))[0]
+        rng.shuffle(cand)
+        for c in cand:
+            n = nodes[c]
+            h = halfwidth(n)
+            if h < 0 or y - h < 0 or x - h < 0 or y + h >= ny or x + h >= nx:
+                continue
+            if px:
+                d = np.hypot(np.array(px) - x, np.array(py) - y) * PIX
+                if np.any(d < fw[n] + np.array(pf)):
+                    continue
+            placed.append((n, y, x, s_loc[c], ratio[c]))
+            px.append(x); py.append(y); pf.append(fw[n]); uses[n] += 1
+            break
+    print('placed %d cores after %d tries' % (len(placed), tries))
+    if not placed:
+        raise SystemExit('nothing placed')
+
+    # ------------------------------------------------------------------ truth
+    P = placed
+    nn = np.array([p[0] for p in P])
+    sl = np.array([p[3] for p in P]); rr = np.array([p[4] for p in P])
+    with open(out_truth, 'w') as f:
+        f.write('# Injection truth table -- simulated region %s  seed=%d\n'
+                % (os.path.basename(os.path.dirname(cfg.TRUE_SIGMA_PATH)), cfg.RANDOM_SEED))
+        f.write('# grid %s, stamps %s; %d cores placed after %d tries\n'
+                % (cfg.STAMP_ROOT, sfx, len(P), tries))
+        f.write('# minimum separation %.0f" (and >= FWHM_a + FWHM_b); SD_emb within a factor %.3f'
+                ' of the local true background; peak ratio in [%g, %g]\n'
+                % (cfg.MIN_SEP_ARCSEC, cfg.EMB_MATCH_FACTOR, *cfg.PEAK_RATIO_RANGE))
+        f.write('# local_Sigma = mean true surface density of the field (13.5") over the disk of radius'
+                ' r_loc_as; peak_ratio = ICSD%s / local_Sigma; x_pix, y_pix 1-based\n' % sfx)
+        f.write('# id    model         x_pix  y_pix  local_Sigma  SD_emb       T_BE   rho_BE       M_BE'
+                '    R_BE_as  FWHM_SD  scale  peak_ratio  r_loc_as  M_SED4%s\n' % sfx)
+        f.write('#' + '-' * 140 + '\n')
+        for k, (n, y, x, s, r) in enumerate(P, 1):
+            f.write('  %03d  %s  %5d  %5d    %.3e    %.3e    %5.2f  %.3e  %7.4f  %7.2f  %6.2f  1'
+                    '     %6.3f    %6.1f  %.4e\n'
+                    % (k, cat['tag'][n], x + 1, y + 1, s, cat['SD_emb'][n], cat['T_BE'][n],
+                       cat['rho_BE'][n], cat['M_BE'][n], cat['R_BE_as'][n], fw[n], r,
+                       radii[scale[n]], cat['M_SED4' + sfx][n]))
+    pc = lambda v: '%.3g (10th %.3g, 90th %.3g)' % (np.median(v), *np.percentile(v, [10, 90]))
+    print('  true mass M_BE (Msun):          ' + pc(cat['M_BE'][nn]))
+    print('  reported mass M_SED4%s (Msun): ' % sfx + pc(cat['M_SED4' + sfx][nn]))
+    print('  local true background (cm^-2):  ' + pc(sl))
+    print('  peak ratio:                     ' + pc(rr))
+    print('  size FWHM_SD (arcsec):          ' + pc(fw[nn]))
+    print('  distinct grid nodes: %d' % len(set(nn)))
+    print('truth table written: %s' % out_truth)
+    if a.dryrun:
+        return
+
+    # ------------------------------------------------------------- injection
+    def add(img, stamp, y, x):
+        h = (stamp.shape[0] - 1) // 2
+        img[y - h:y + h + 1, x - h:x + h + 1] += np.nan_to_num(stamp)
+
+    sd = sig.copy()
+    for n, y, x, _, _ in P:
+        add(sd, fits.getdata(stamp_path(cfg, cat['tag'][n], 'SD')).astype(float), y, x)
+    sig_hdr['HISTORY'] = 'inject_simsky.py: %d models of %s added (seed %d)' % (len(P), sfx, cfg.RANDOM_SEED)
+    fits.writeto('%s.surfdens.r13p5.fits' % cfg.OUT_PREFIX, sd.astype(np.float32), sig_hdr, overwrite=True)
+
+    for b, path in cfg.FIELD_PATHS.items():
+        img, hdr = fits.getdata(path, header=True)
+        img = img.astype(float)
+        if b in INJECTED:
+            for n, y, x, _, _ in P:
+                add(img, fits.getdata(stamp_path(cfg, cat['tag'][n], b)).astype(float), y, x)
+        level = None
+        if getattr(cfg, 'NOISE_REF_PATHS', None) and b in cfg.NOISE_REF_PATHS:
+            level = noise_level(fits.getdata(cfg.NOISE_REF_PATHS[b]).astype(float), faint=0.2)
+        elif getattr(cfg, 'NOISE_SIGMA', None) and b in cfg.NOISE_SIGMA:
+            level = cfg.NOISE_SIGMA[b]
+        if level:
+            img += make_noise(img.shape, level, cfg.NOISE_CORR_ARCSEC, rng)
+            hdr['NOISE'] = (level, 'added noise level (MJy/sr), inject_simsky.py')
+        print('  %s um: %s, noise %s MJy/sr' % (b, 'injected' if b in INJECTED else 'not injected',
+                                              '%.4g' % level if level else 'none'))
+        hdr['HISTORY'] = 'inject_simsky.py: %d models (seed %d)' % (len(P) if b in INJECTED else 0,
+                                                                    cfg.RANDOM_SEED)
+        fits.writeto('%s.%s.%s.fits' % (cfg.OUT_PREFIX, b, RES[b]), img.astype(np.float32), hdr,
+                     overwrite=True)
+    print('images written with prefix %s' % cfg.OUT_PREFIX)
+
+
+if __name__ == '__main__':
+    main()
