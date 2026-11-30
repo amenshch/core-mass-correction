@@ -31,7 +31,8 @@ With --dryrun only the truth table and a summary are written; the stamps are
 not read, only their headers.
 
 Usage:
-    python3 inject_simsky.py [--config inject_config_simsky] [--dryrun]
+    python3 inject_simsky.py [--config inject_config_simsky] [--dryrun] [--measure-noise]
+                             [--noise-scale S]
 """
 import argparse
 import importlib
@@ -99,19 +100,33 @@ def disk_means(img, radii_as):
     return np.array(out)
 
 
-def noise_level(img, faint=None):
+def noise_level(img, faint=None, size=3):
     """Robust level of the small-scale fluctuations: 1.4826 MAD of the image
-    minus its 7x7 median filter, over the faintest fraction 'faint' of the
-    image smoothed over 20 pixels (all pixels if faint is None)."""
+    minus its size x size median filter, over the faintest fraction 'faint' of
+    the image smoothed over 20 pixels (all pixels if faint is None).  A 3 x 3
+    filter removes most of the sky structure, smoothed by the beam."""
     ok = np.isfinite(img)
     a = np.where(ok, img, np.nanmedian(img))
-    r = a - median_filter(a, size=7)
+    r = a - median_filter(a, size=size)
     sel = ok.copy()
     if faint is not None:
         sm = gaussian_filter(a, 20.0)
         sel &= sm <= np.percentile(sm[ok], 100 * faint)
     v = r[sel]
     return 1.4826 * np.median(np.abs(v - np.median(v)))
+
+
+def unit_noise(shape, corr_as, rng):
+    """Gaussian noise correlated over corr_as (FWHM), with unit pixel standard deviation."""
+    n = gaussian_filter(rng.standard_normal(shape), corr_as / 2.3548 / PIX)
+    return n / n.std()
+
+
+def pixel_sigma_from_ref(ref, corr_as, size):
+    """Pixel standard deviation of correlated noise whose estimator level equals
+    that of the reference image (estimator of noise_level with the same filter)."""
+    t = unit_noise((512, 512), corr_as, np.random.default_rng(12345))
+    return noise_level(ref, faint=0.2, size=size) / noise_level(t, size=size)
 
 
 def write_fits(path, data, hdr):
@@ -123,21 +138,45 @@ def write_fits(path, data, hdr):
         f[0].header['BZERO'] = 0.0
 
 
-def make_noise(shape, level, corr_as, rng):
-    n = gaussian_filter(rng.standard_normal(shape), corr_as / 2.3548 / PIX)
-    return n * level / noise_level(n)
-
-
 # ----------------------------------------------------------------------------
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--config', default='inject_config_simsky')
     ap.add_argument('--dryrun', action='store_true')
+    ap.add_argument('--measure-noise', action='store_true',
+                    help='only print the noise levels of the reference images and the noise to be added')
+    ap.add_argument('--noise-scale', type=float, default=None,
+                    help='override NOISE_SCALE of the configuration (0 for noiseless images)')
     a = ap.parse_args()
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     cfg = importlib.import_module(a.config)
     rng = np.random.default_rng(cfg.RANDOM_SEED)
     out_truth = '%s_s%d_truth.txt' % (cfg.OUT_PREFIX, cfg.RANDOM_SEED)
+    nscale = getattr(cfg, 'NOISE_SCALE', 1.0) if a.noise_scale is None else a.noise_scale
+    nfilt = getattr(cfg, 'NOISE_FILTER', 3)
+
+    def added_sigma(b):
+        """Pixel standard deviation (MJy/sr) of the noise added to band b."""
+        if not nscale:
+            return 0.0
+        if getattr(cfg, 'NOISE_SIGMA', None) and b in cfg.NOISE_SIGMA:
+            return nscale * cfg.NOISE_SIGMA[b]
+        if getattr(cfg, 'NOISE_REF_PATHS', None) and b in cfg.NOISE_REF_PATHS:
+            ref = fits.getdata(cfg.NOISE_REF_PATHS[b]).astype(float)
+            return nscale * pixel_sigma_from_ref(ref, cfg.NOISE_CORR_ARCSEC, nfilt)
+        return 0.0
+
+    if a.measure_noise:
+        print('noise correlated over %g arcsec; NOISE_SCALE %g; filter %d x %d'
+              % (cfg.NOISE_CORR_ARCSEC, nscale, nfilt, nfilt))
+        print('band  ref level 7x7  ref level 3x3  pixel sigma added (MJy/sr)')
+        for b in cfg.FIELD_PATHS:
+            r7 = r3 = np.nan
+            if getattr(cfg, 'NOISE_REF_PATHS', None) and b in cfg.NOISE_REF_PATHS:
+                ref = fits.getdata(cfg.NOISE_REF_PATHS[b]).astype(float)
+                r7, r3 = noise_level(ref, 0.2, 7), noise_level(ref, 0.2, 3)
+            print(' %s   %11.4g   %11.4g   %11.4g' % (b, r7, r3, added_sigma(b)))
+        return
 
     sig, sig_hdr = fits.getdata(cfg.TRUE_SIGMA_PATH, header=True)
     sig = sig.astype(float)
@@ -264,14 +303,10 @@ def main():
         if b in INJECTED:
             for n, y, x, _, _ in P:
                 add(img, fits.getdata(stamp_path(cfg, cat['tag'][n], b)).astype(float), y, x)
-        level = None
-        if getattr(cfg, 'NOISE_REF_PATHS', None) and b in cfg.NOISE_REF_PATHS:
-            level = noise_level(fits.getdata(cfg.NOISE_REF_PATHS[b]).astype(float), faint=0.2)
-        elif getattr(cfg, 'NOISE_SIGMA', None) and b in cfg.NOISE_SIGMA:
-            level = cfg.NOISE_SIGMA[b]
-        if level:
-            img += make_noise(img.shape, level, cfg.NOISE_CORR_ARCSEC, rng)
-            hdr['NOISE'] = (level, 'added noise level (MJy/sr), inject_simsky.py')
+        level = added_sigma(b)
+        if level > 0:
+            img += level * unit_noise(img.shape, cfg.NOISE_CORR_ARCSEC, rng)
+            hdr['NOISE'] = (level, 'pixel std of added noise (MJy/sr)')
         print('  %s um: %s, noise %s MJy/sr' % (b, 'injected' if b in INJECTED else 'not injected',
                                               '%.4g' % level if level else 'none'))
         hdr['HISTORY'] = 'inject_simsky.py: %d models (seed %d)' % (len(P) if b in INJECTED else 0,

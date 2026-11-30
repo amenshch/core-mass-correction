@@ -52,10 +52,12 @@ MAX_USES_PER_NODE = 3            # a grid node is injected at most this many tim
 
 # ---------------------------------------------------------------------
 # Noise: independent Gaussian noise in every band, correlated over
-# NOISE_CORR_ARCSEC, scaled to the level measured in the reference images
-# (the faintest 20% of the Aquila sub-field).  Set NOISE_REF_PATHS = None
-# and give NOISE_SIGMA (MJy/sr, as measured by the same estimator) instead,
-# or NOISE_SIGMA = None and NOISE_REF_PATHS = None for no noise.
+# NOISE_CORR_ARCSEC, with the pixel standard deviation NOISE_SIGMA[band]
+# (MJy/sr) if given, otherwise derived from the reference images: the level
+# of the residuals from a NOISE_FILTER x NOISE_FILTER median filter in their
+# faintest 20% is matched by the added noise.  All levels are multiplied by
+# NOISE_SCALE; NOISE_SCALE = 0 gives noiseless images.  Check the levels with
+#     python3 inject_simsky.py --measure-noise
 # ---------------------------------------------------------------------
 _AQ = ('/Users/amenshch/Astronomy/+HERSCHEL_EXTRACTIONS/+AQUILA~260pc'
        '/+Images/261127_Herschel-zoom2')
@@ -66,7 +68,9 @@ NOISE_REF_PATHS = {
     '350': _AQ + '/aquilaM2-350.image.resamp.zoom2+93p0.fits',
     '500': _AQ + '/aquilaM2-500.image.resamp.zoom2+37p0.fits',
 }
-NOISE_SIGMA = None
+NOISE_SIGMA = None               # e.g. {'070': 6.0, '160': 5.5, '250': 2.5, '350': 1.2, '500': 0.5}
 NOISE_CORR_ARCSEC = 6.0
+NOISE_FILTER = 3                 # 7 reproduces the noise of the first run (seed 3001) up to the factor 1.17
+NOISE_SCALE = 1.0
 
 OUT_PREFIX = 'simsky6.inj'       # output files are written into the current directory
