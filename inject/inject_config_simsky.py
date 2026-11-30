@@ -69,7 +69,8 @@ NOISE_REF_PATHS = {
     '500': _AQ + '/aquilaM2-500.image.resamp.zoom2+37p0.fits',
 }
 NOISE_SIGMA = None               # e.g. {'070': 6.0, '160': 5.5, '250': 2.5, '350': 1.2, '500': 0.5}
-NOISE_CORR_ARCSEC = 6.0          # FWHM of the convolution of white pixel noise: a number,
+NOISE_CORR_ARCSEC = {'070': 3.2, '160': 3.2, '250': 6.0, '350': 10.0, '500': 14.0}
+                                 # native map pixels of PACS and SPIRE; FWHM of the convolution of white pixel noise: a number,
                                  # a dictionary by band, or 'beam' (the band resolution,
                                  # as in the getsf benchmark of Men'shchikov 2021)
 NOISE_FILTER = 3                 # 7 reproduces the noise of the first run (seed 3001) up to the factor 1.17
