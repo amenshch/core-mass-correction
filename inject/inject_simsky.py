@@ -45,6 +45,7 @@ from scipy.ndimage import gaussian_filter, median_filter
 from scipy.signal import fftconvolve
 
 PIX = 3.0
+BEAM = {'070': 8.4, '160': 13.5, '250': 18.2, '350': 24.9, '500': 36.3}
 RES = {'070': 'r8p4', '160': 'r13p5', '250': 'r18p2', '350': 'r24p9', '500': 'r36p3'}
 INJECTED = ('160', '250', '350', '500')
 
@@ -116,8 +117,20 @@ def noise_level(img, faint=None, size=3):
     return 1.4826 * np.median(np.abs(v - np.median(v)))
 
 
+def corr_fwhm(cfg, b):
+    """Correlation FWHM (arcsec) of the noise of band b: NOISE_CORR_ARCSEC is a
+    number, a dictionary by band, or 'beam' (the angular resolution of the band)."""
+    c = cfg.NOISE_CORR_ARCSEC
+    if isinstance(c, str) and c == 'beam':
+        return BEAM[b]
+    if isinstance(c, dict):
+        return c[b]
+    return float(c)
+
+
 def unit_noise(shape, corr_as, rng):
-    """Gaussian noise correlated over corr_as (FWHM), with unit pixel standard deviation."""
+    """White pixel noise convolved with a Gaussian of FWHM corr_as, normalized
+    to a unit pixel standard deviation."""
     n = gaussian_filter(rng.standard_normal(shape), corr_as / 2.3548 / PIX)
     return n / n.std()
 
@@ -163,19 +176,19 @@ def main():
             return nscale * cfg.NOISE_SIGMA[b]
         if getattr(cfg, 'NOISE_REF_PATHS', None) and b in cfg.NOISE_REF_PATHS:
             ref = fits.getdata(cfg.NOISE_REF_PATHS[b]).astype(float)
-            return nscale * pixel_sigma_from_ref(ref, cfg.NOISE_CORR_ARCSEC, nfilt)
+            return nscale * pixel_sigma_from_ref(ref, corr_fwhm(cfg, b), nfilt)
         return 0.0
 
     if a.measure_noise:
-        print('noise correlated over %g arcsec; NOISE_SCALE %g; filter %d x %d'
-              % (cfg.NOISE_CORR_ARCSEC, nscale, nfilt, nfilt))
-        print('band  ref level 7x7  ref level 3x3  pixel sigma added (MJy/sr)')
+        print('NOISE_SCALE %g; filter %d x %d' % (nscale, nfilt, nfilt))
+        print('band  ref level 7x7  ref level 3x3  correlation FWHM (arcsec)  pixel sigma added (MJy/sr)')
         for b in cfg.FIELD_PATHS:
             r7 = r3 = np.nan
             if getattr(cfg, 'NOISE_REF_PATHS', None) and b in cfg.NOISE_REF_PATHS:
                 ref = fits.getdata(cfg.NOISE_REF_PATHS[b]).astype(float)
                 r7, r3 = noise_level(ref, 0.2, 7), noise_level(ref, 0.2, 3)
-            print(' %s   %11.4g   %11.4g   %11.4g' % (b, r7, r3, added_sigma(b)))
+            print(' %s   %11.4g   %11.4g   %11.1f                %11.4g'
+                  % (b, r7, r3, corr_fwhm(cfg, b), added_sigma(b)))
         return
 
     sig, sig_hdr = fits.getdata(cfg.TRUE_SIGMA_PATH, header=True)
@@ -305,7 +318,7 @@ def main():
                 add(img, fits.getdata(stamp_path(cfg, cat['tag'][n], b)).astype(float), y, x)
         level = added_sigma(b)
         if level > 0:
-            img += level * unit_noise(img.shape, cfg.NOISE_CORR_ARCSEC, rng)
+            img += level * unit_noise(img.shape, corr_fwhm(cfg, b), rng)
             hdr['NOISE'] = (level, 'pixel std of added noise (MJy/sr)')
         print('  %s um: %s, noise %s MJy/sr' % (b, 'injected' if b in INJECTED else 'not injected',
                                               '%.4g' % level if level else 'none'))
