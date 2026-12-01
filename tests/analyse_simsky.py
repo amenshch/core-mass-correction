@@ -9,7 +9,8 @@ For each extraction:
      MATCH_PIX pixels, against the true mass, the true peak ratio, the true local
      background, and the true size.
   2. Selection: which criterion of the pipeline rejects the detected cores.
-  3. Masses: the ratios of the reported mass and of the masses corrected by
+  3. Masses: the ratio of the mass integrated in the surface density image
+     (FXT_ALT03, all detected cores) to the true mass M_BE, and the ratios of the reported mass and of the masses corrected by
      pipeline version 7 (three and four observables) to the true mass M_BE and to
      the reported mass M_SED4bsl of the noiseless isolated model, and the measured
      background against the true local background.
@@ -125,6 +126,10 @@ def analyse(run_dir, label, T):
     for nm, m in tests:
         say('    fails %-28s %4d' % (nm, (~m).sum()))
 
+    msd = col(t, 'FXT_ALT03')                  # mass from the 13.5" surface density image (Msun)
+    sdm = np.array([msd[jsrc[j]] for j in np.where(det)[0]]) / g('mbe')[det]
+    say('3. Mass from the surface density image (FXT_ALT03) / M_BE, all %d detected cores:' % det.sum())
+    say('    ' + stats(sdm))
     tab, _ = mc.correct_cloud(cats, DIST)
     tno = {int(n): i for i, n in enumerate(tab['NO'])}
     aw = {int(n): v for n, v in zip(no, col(t, 'AFWHM03'))}
@@ -133,12 +138,12 @@ def analyse(run_dir, label, T):
         n = int(no[jsrc[j]])
         if n in tno:
             i = tno[n]
-            rows[j] = dict(mbe=T[j]['mbe'], msed=T[j]['msed'], m_init=tab['M_init'][i],
+            rows[j] = dict(msd=msd[jsrc[j]], mbe=T[j]['mbe'], msed=T[j]['msed'], m_init=tab['M_init'][i],
                            m4=tab['M_corr'][i], m3=tab['M_corr_3D'][i], c4=tab['C_M'][i],
                            bg=tab['sigma'][i], sigma=T[j]['sigma'], ratio=T[j]['ratio'],
                            fwhm=T[j]['fwhm'], afwhm=aw[n], rfoot=tab['rfoot'][i],
                            dom=bool(tab['IN_DOMAIN'][i]))
-    say('3. Masses of the %d cores with a corrected mass (%d inside the domain)'
+    say('   Masses of the %d cores with a corrected mass (%d inside the domain)'
         % (len(rows), sum(r['dom'] for r in rows.values())))
     if not rows:
         return rows
@@ -147,7 +152,8 @@ def analyse(run_dir, label, T):
     say('  measured background / true local background: ' + stats(a('bg') / a('sigma')))
     say('  measured size AFWHM / true size FWHM_SD:     ' + stats(a('afwhm') / a('fwhm')))
     say('  noiseless model mass M_SED4bsl / M_BE:       ' + stats(a('msed') / a('mbe')))
-    for nm, kk in (('reported M_INIT', 'm_init'), ('three observables', 'm3'), ('four observables', 'm4')):
+    for nm, kk in (('surface density mass', 'msd'), ('reported M_INIT', 'm_init'),
+                   ('three observables', 'm3'), ('four observables', 'm4')):
         say('  %-20s / M_BE:      %s' % (nm, stats(a(kk) / a('mbe'))))
     for nm, kk in (('reported M_INIT', 'm_init'), ('four observables', 'm4')):
         say('  %-20s / M_SED4bsl: %s' % (nm, stats(a(kk) / a('msed'))))
@@ -193,7 +199,8 @@ def main():
         both = sorted(set(U) & set(H))
         say('=' * 78)
         say('Cores with a corrected mass in both extractions: %d' % len(both))
-        for nm, kk in (('reported M_INIT', 'm_init'), ('three observables', 'm3'), ('four observables', 'm4')):
+        for nm, kk in (('surface density mass', 'msd'), ('reported M_INIT', 'm_init'),
+                       ('three observables', 'm3'), ('four observables', 'm4')):
             ru = np.array([U[j][kk] / U[j]['mbe'] for j in both])
             rh = np.array([H[j][kk] / H[j]['mbe'] for j in both])
             better = np.mean(np.abs(np.log10(rh)) < np.abs(np.log10(ru)))

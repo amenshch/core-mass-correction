@@ -38,10 +38,13 @@ uncorrected: 633 extracted sources, 298 of them within 5 pixels of an injected c
     fails concentration finite > 0        0
     fails footprint factor finite > 0     0
     fails SED QUALITY ok                 61
-3. Masses of the 223 cores with a corrected mass (222 inside the domain)
+3. Mass from the surface density image (FXT_ALT03) / M_BE, all 284 detected cores:
+    n  284  median  0.536  10th  0.107  90th  0.799  scatter  2.28  within 2x   54%  median|log| 0.271
+   Masses of the 223 cores with a corrected mass (222 inside the domain)
   measured background / true local background: n  223  median  0.844  10th  0.728  90th  0.963  scatter  1.16  within 2x  100%  median|log| 0.082
   measured size AFWHM / true size FWHM_SD:     n  223  median  1.040  10th  0.910  90th  1.302  scatter  1.18  within 2x  100%  median|log| 0.032
   noiseless model mass M_SED4bsl / M_BE:       n  223  median  1.012  10th  0.964  90th  1.132  scatter  1.16  within 2x   98%  median|log| 0.008
+  surface density mass / M_BE:      n  223  median  0.596  10th  0.212  90th  0.815  scatter  2.02  within 2x   64%  median|log| 0.225
   reported M_INIT      / M_BE:      n  223  median  0.722  10th  0.298  90th  1.154  scatter  2.04  within 2x   78%  median|log| 0.161
   three observables    / M_BE:      n  223  median  0.949  10th  0.430  90th  1.566  scatter  2.07  within 2x   83%  median|log| 0.107
   four observables     / M_BE:      n  223  median  0.826  10th  0.345  90th  1.336  scatter  2.06  within 2x   82%  median|log| 0.127
@@ -100,10 +103,13 @@ hicorrected: 747 extracted sources, 304 of them within 5 pixels of an injected c
     fails concentration finite > 0        0
     fails footprint factor finite > 0     0
     fails SED QUALITY ok                 72
-3. Masses of the 212 cores with a corrected mass (211 inside the domain)
+3. Mass from the surface density image (FXT_ALT03) / M_BE, all 284 detected cores:
+    n  284  median  0.824  10th  0.158  90th  1.089  scatter  2.41  within 2x   76%  median|log| 0.089
+   Masses of the 212 cores with a corrected mass (211 inside the domain)
   measured background / true local background: n  212  median  1.018  10th  0.934  90th  1.207  scatter  1.18  within 2x   98%  median|log| 0.021
   measured size AFWHM / true size FWHM_SD:     n  212  median  1.008  10th  0.851  90th  1.264  scatter  1.19  within 2x  100%  median|log| 0.029
   noiseless model mass M_SED4bsl / M_BE:       n  212  median  1.012  10th  0.963  90th  1.144  scatter  1.17  within 2x   98%  median|log| 0.008
+  surface density mass / M_BE:      n  212  median  0.886  10th  0.357  90th  1.108  scatter  1.85  within 2x   86%  median|log| 0.065
   reported M_INIT      / M_BE:      n  212  median  0.707  10th  0.301  90th  1.145  scatter  2.04  within 2x   78%  median|log| 0.164
   three observables    / M_BE:      n  212  median  0.948  10th  0.442  90th  1.532  scatter  2.06  within 2x   82%  median|log| 0.107
   four observables     / M_BE:      n  212  median  0.798  10th  0.343  90th  1.300  scatter  2.04  within 2x   81%  median|log| 0.134
@@ -125,6 +131,7 @@ hicorrected: 747 extracted sources, 304 of them within 5 pixels of an injected c
      2.0 -  3.0: n   61  median  0.952  10th  0.391  90th  1.392  scatter  1.64  within 2x   85%  median|log| 0.100
 ==============================================================================
 Cores with a corrected mass in both extractions: 198
+  surface density mass M/M_BE median 0.606 -> 0.889; scatter 1.78 -> 1.74; closer with hicorrected 94% (p 5e-29)
   reported M_INIT    M/M_BE median 0.725 -> 0.709; scatter 1.92 -> 1.95; closer with hicorrected 39% (p 0.16)
   three observables  M/M_BE median 0.967 -> 0.950; scatter 1.94 -> 1.98; closer with hicorrected 51% (p 0.56)
   four observables   M/M_BE median 0.835 -> 0.810; scatter 1.92 -> 1.96; closer with hicorrected 45% (p 0.1)
