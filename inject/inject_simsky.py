@@ -166,7 +166,16 @@ def main():
     rng = np.random.default_rng(cfg.RANDOM_SEED)
     out_truth = '%s_s%d_truth.txt' % (cfg.OUT_PREFIX, cfg.RANDOM_SEED)
     nscale = getattr(cfg, 'NOISE_SCALE', 1.0) if a.noise_scale is None else a.noise_scale
-    nfilt = getattr(cfg, 'NOISE_FILTER', 3)
+    nfilt_cfg = getattr(cfg, 'NOISE_FILTER', 'auto')
+
+    def nfilt_of(b):
+        """Median-filter size of the noise estimator for band b: 'auto' adapts it
+        to the correlation length of the noise (2 round(FWHM/PIX) + 1, at least 3),
+        because images resampled from coarser pixels have no fluctuations between
+        neighboring pixels, and a 3 x 3 filter then measures no noise at all."""
+        if nfilt_cfg == 'auto':
+            return max(3, 2 * int(round(corr_fwhm(cfg, b) / PIX)) + 1)
+        return int(nfilt_cfg)
 
     def added_sigma(b):
         """Pixel standard deviation (MJy/sr) of the noise added to band b."""
@@ -176,19 +185,24 @@ def main():
             return nscale * cfg.NOISE_SIGMA[b]
         if getattr(cfg, 'NOISE_REF_PATHS', None) and b in cfg.NOISE_REF_PATHS:
             ref = fits.getdata(cfg.NOISE_REF_PATHS[b]).astype(float)
-            return nscale * pixel_sigma_from_ref(ref, corr_fwhm(cfg, b), nfilt)
+            sig = pixel_sigma_from_ref(ref, corr_fwhm(cfg, b), nfilt_of(b))
+            if not sig > 0:
+                raise SystemExit('noise level of the reference image of band %s is zero: '
+                                 'use a larger NOISE_FILTER or give NOISE_SIGMA' % b)
+            return nscale * sig
         return 0.0
 
     if a.measure_noise:
-        print('NOISE_SCALE %g; filter %d x %d' % (nscale, nfilt, nfilt))
-        print('band  ref level 7x7  ref level 3x3  correlation FWHM (arcsec)  pixel sigma added (MJy/sr)')
+        print('NOISE_SCALE %g; NOISE_FILTER %s' % (nscale, nfilt_cfg))
+        print('band  ref level 3x3  ref level (filter)  filter  correlation FWHM (arcsec)'
+              '  pixel sigma added (MJy/sr)')
         for b in cfg.FIELD_PATHS:
-            r7 = r3 = np.nan
+            r3 = rf = np.nan
             if getattr(cfg, 'NOISE_REF_PATHS', None) and b in cfg.NOISE_REF_PATHS:
                 ref = fits.getdata(cfg.NOISE_REF_PATHS[b]).astype(float)
-                r7, r3 = noise_level(ref, 0.2, 7), noise_level(ref, 0.2, 3)
-            print(' %s   %11.4g   %11.4g   %11.1f                %11.4g'
-                  % (b, r7, r3, corr_fwhm(cfg, b), added_sigma(b)))
+                r3, rf = noise_level(ref, 0.2, 3), noise_level(ref, 0.2, nfilt_of(b))
+            print(' %s   %11.4g   %13.4g     %3d     %11.1f                %11.4g'
+                  % (b, r3, rf, nfilt_of(b), corr_fwhm(cfg, b), added_sigma(b)))
         return
 
     sig, sig_hdr = fits.getdata(cfg.TRUE_SIGMA_PATH, header=True)

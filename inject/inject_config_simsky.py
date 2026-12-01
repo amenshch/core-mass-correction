@@ -73,7 +73,8 @@ NOISE_CORR_ARCSEC = {'070': 3.2, '160': 3.2, '250': 6.0, '350': 10.0, '500': 14.
                                  # native map pixels of PACS and SPIRE; FWHM of the convolution of white pixel noise: a number,
                                  # a dictionary by band, or 'beam' (the band resolution,
                                  # as in the getsf benchmark of Men'shchikov 2021)
-NOISE_FILTER = 3                 # 7 reproduces the noise of the first run (seed 3001) up to the factor 1.17
+NOISE_FILTER = 'auto'            # median-filter size of the estimator; 'auto' adapts it to the
+                                 # correlation length (3, 3, 5, 7, 11 pixels for 70-500 um)
 NOISE_SCALE = 1.0
 
 OUT_PREFIX = 'simsky6.inj'       # output files are written into the current directory
