@@ -10,7 +10,9 @@ For each extraction:
      background, and the true size.
   2. Selection: which criterion of the pipeline rejects the detected cores.
   3. Masses: the ratio of the mass integrated in the surface density image
-     (FXT_ALT03, all detected cores) to the true mass M_BE, and the ratios of the reported mass and of the masses corrected by
+     (FXT_ALT03, all detected cores) to the true mass M_BE; the masses of SED fits
+     to the four bands 160-500 um and to the three SPIRE bands 250-500 um only
+     (all detected cores, fitted as in the pipeline); and the ratios of the reported mass and of the masses corrected by
      pipeline version 7 (three and four observables) to the true mass M_BE and to
      the reported mass M_SED4bsl of the noiseless isolated model, and the measured
      background against the true local background.
@@ -130,6 +132,21 @@ def analyse(run_dir, label, T):
     sdm = np.array([msd[jsrc[j]] for j in np.where(det)[0]]) / g('mbe')[det]
     say('3. Mass from the surface density image (FXT_ALT03) / M_BE, all %d detected cores:' % det.sum())
     say('    ' + stats(sdm))
+    jd = jsrc[det]
+    FB = [('FXT_BST', 'F'), ('FXT_ERR', 'E'), ('FXP_BST', 'FP'), ('FXP_ERR', 'FPE'), ('SIGNM', 'S')]
+    arr = {k: np.array([col(t, '%s%02d' % (c, b))[jd] for b in (2, 4, 5, 6)]).T for c, k in FB}
+    fit4 = mc.sed_fit(arr['F'], arr['E'], arr['FP'], arr['FPE'], arr['S'], DIST)
+    fp3 = arr['FP'].copy(); fp3[:, 0] = 0.0          # 160 um excluded: SPIRE bands only
+    fit3 = mc.sed_fit(arr['F'], arr['E'], fp3, arr['FPE'], arr['S'], DIST)
+    tmod = {r['tag']: None for r in T}
+    for nm, ft in (('four bands 160-500 um', fit4), ('three SPIRE bands 250-500 um', fit3)):
+        m = ft['mass'] / g('mbe')[det]
+        ok = np.isfinite(m) & (ft['quality'] == 'ok')
+        say('   SED mass / M_BE, %-30s fitted %3d, quality ok %3d:' % (nm, np.isfinite(m).sum(), ok.sum()))
+        say('    all fitted: ' + stats(m))
+        say('    quality ok: ' + stats(m[ok]))
+        say('    fitted temperature (K): median %.2f (10th %.2f, 90th %.2f)'
+            % (np.nanmedian(ft['temp']), *np.nanpercentile(ft['temp'], [10, 90])))
     tab, _ = mc.correct_cloud(cats, DIST)
     tno = {int(n): i for i, n in enumerate(tab['NO'])}
     aw = {int(n): v for n, v in zip(no, col(t, 'AFWHM03'))}

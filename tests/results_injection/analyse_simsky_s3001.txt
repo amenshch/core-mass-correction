@@ -40,6 +40,14 @@ uncorrected: 633 extracted sources, 298 of them within 5 pixels of an injected c
     fails SED QUALITY ok                 61
 3. Mass from the surface density image (FXT_ALT03) / M_BE, all 284 detected cores:
     n  284  median  0.536  10th  0.107  90th  0.799  scatter  2.28  within 2x   54%  median|log| 0.271
+   SED mass / M_BE, four bands 160-500 um          fitted 256, quality ok 223:
+    all fitted: n  256  median  0.721  10th  0.263  90th  1.171  scatter  2.10  within 2x   76%  median|log| 0.163
+    quality ok: n  223  median  0.722  10th  0.298  90th  1.154  scatter  2.04  within 2x   78%  median|log| 0.161
+    fitted temperature (K): median 10.70 (10th 8.30, 90th 12.85)
+   SED mass / M_BE, three SPIRE bands 250-500 um   fitted 250, quality ok 232:
+    all fitted: n  250  median  0.721  10th  0.348  90th  1.154  scatter  2.00  within 2x   78%  median|log| 0.156
+    quality ok: n  232  median  0.718  10th  0.391  90th  1.112  scatter  1.94  within 2x   79%  median|log| 0.156
+    fitted temperature (K): median 10.60 (10th 8.30, 90th 12.91)
    Masses of the 223 cores with a corrected mass (222 inside the domain)
   measured background / true local background: n  223  median  0.844  10th  0.728  90th  0.963  scatter  1.16  within 2x  100%  median|log| 0.082
   measured size AFWHM / true size FWHM_SD:     n  223  median  1.040  10th  0.910  90th  1.302  scatter  1.18  within 2x  100%  median|log| 0.032
@@ -105,6 +113,14 @@ hicorrected: 747 extracted sources, 304 of them within 5 pixels of an injected c
     fails SED QUALITY ok                 72
 3. Mass from the surface density image (FXT_ALT03) / M_BE, all 284 detected cores:
     n  284  median  0.824  10th  0.158  90th  1.089  scatter  2.41  within 2x   76%  median|log| 0.089
+   SED mass / M_BE, four bands 160-500 um          fitted 252, quality ok 212:
+    all fitted: n  252  median  0.696  10th  0.273  90th  1.257  scatter  2.12  within 2x   75%  median|log| 0.180
+    quality ok: n  212  median  0.707  10th  0.301  90th  1.145  scatter  2.04  within 2x   78%  median|log| 0.164
+    fitted temperature (K): median 10.60 (10th 7.80, 90th 13.10)
+   SED mass / M_BE, three SPIRE bands 250-500 um   fitted 247, quality ok 224:
+    all fitted: n  247  median  0.730  10th  0.328  90th  1.204  scatter  2.04  within 2x   77%  median|log| 0.168
+    quality ok: n  224  median  0.729  10th  0.410  90th  1.126  scatter  1.95  within 2x   79%  median|log| 0.154
+    fitted temperature (K): median 10.40 (10th 7.70, 90th 13.50)
    Masses of the 212 cores with a corrected mass (211 inside the domain)
   measured background / true local background: n  212  median  1.018  10th  0.934  90th  1.207  scatter  1.18  within 2x   98%  median|log| 0.021
   measured size AFWHM / true size FWHM_SD:     n  212  median  1.008  10th  0.851  90th  1.264  scatter  1.19  within 2x  100%  median|log| 0.029
