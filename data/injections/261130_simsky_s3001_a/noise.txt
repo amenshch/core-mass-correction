@@ -1,0 +1,7 @@
+NOISE_SCALE 1; NOISE_FILTER auto
+band  ref level 3x3  ref level (filter)  filter  correlation FWHM (arcsec)  pixel sigma added (MJy/sr)
+ 070         4.847           4.847       3             3.2                      6.138
+ 160         1.921           1.921       3             3.2                      2.433
+ 250        0.1755          0.6376       5             6.0                     0.9052
+ 350             0          0.2674       7            10.0                     0.4388
+ 500             0          0.1872      11            14.0                     0.2771
