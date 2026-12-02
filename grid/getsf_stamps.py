@@ -20,7 +20,7 @@ For every node and realization r:
      copied to +images under the names of both images (.omask.fits and
      .correct.omask.fits); hicorrect <that image> -g0=G0 in +images, giving
      hi.surface.density.r13p5.correct.fits;
-  3. getsf in <work>/<node>/r<r>/<version>/+runs for the versions uncorrected and
+  3. getsf in <work>/<node>/r<r>/<version>/runs for the versions uncorrected and
      hicorrected, with the configuration written from the template below (one
      image, wavelength code 161; its single-wavelength extraction goes to
      r<r>/<version>/161);
@@ -34,7 +34,7 @@ are skipped, so the script can be interrupted and restarted.
 Usage:
     python3 getsf_stamps.py <grid_root> --work <dir> [--harvest <dir>] [--catalog FILE]
             [--nodes all|pilot|FILE] [--npilot 40] [--realizations 1]
-            [--max-mb 1.0] [--maxsize auto|80] [--clean] [--dry] [--quiet]
+            [--max-mb 1.0] [--maxsize auto|80] [--clean] [--dry] [--quiet] [--enter]
 """
 import argparse
 import glob
@@ -181,15 +181,17 @@ ANSI = re.compile(r'\x1b\[[0-9;?]*[ -/]*[@-~]|\x1b[()][0-9A-Za-z]|\x1b[=>]|\r')
 
 
 SCREEN = True
+ENTER = False         # --enter: press Enter at prompts (getsf has its own timeouts)
 IDLE_ENTER = 1.5      # seconds without output after a partial line (a prompt): press Enter
 IDLE_FALLBACK = 60.0  # seconds without any output: press Enter once more
 
 
 def run(cmd, cwd, log):
     """Run cmd in cwd on a pseudo-terminal, so that its stty calls and keyboard
-    reads work as in an interactive shell, and press Enter whenever it waits at
-    a prompt: after IDLE_ENTER seconds without output following an unfinished
-    line, and after IDLE_FALLBACK seconds without any output.  The output is
+    reads work as in an interactive shell; its prompts time out by themselves.
+    With ENTER (--enter), Enter is pressed whenever it waits at a prompt: after
+    IDLE_ENTER seconds without output following an unfinished line, and after
+    IDLE_FALLBACK seconds without any output.  The output is
     shown on the screen as it comes (unless --quiet), and appended to log with
     the terminal control sequences of the highlighting removed."""
     import pty
@@ -228,7 +230,7 @@ def run(cmd, cwd, log):
             if done:
                 break
             pending = ANSI.sub('', partial.decode('utf-8', 'replace')).strip()
-            if (pending and not answered and idle > IDLE_ENTER) or idle > IDLE_FALLBACK:
+            if ENTER and ((pending and not answered and idle > IDLE_ENTER) or idle > IDLE_FALLBACK):
                 try:
                     os.write(fd, b'\r')
                 except (OSError, BlockingIOError):
@@ -262,10 +264,11 @@ def main():
     ap.add_argument('--clean', action='store_true')
     ap.add_argument('--dry', action='store_true', help='only list the nodes and image sizes')
     ap.add_argument('--quiet', action='store_true', help='do not show the output of hicorrect and getsf')
+    ap.add_argument('--enter', action='store_true', help='press Enter at the prompts of getsf')
     a = ap.parse_args()
     sys.stdout.reconfigure(line_buffering=True)      # immediate output also through a pipe (tee)
-    global SCREEN
-    SCREEN = not a.quiet
+    global SCREEN, ENTER
+    SCREEN, ENTER = not a.quiet, a.enter
     root = os.path.abspath(a.root)
     work = os.path.abspath(a.work)
     if work == root or work.startswith(root + os.sep):
@@ -373,7 +376,7 @@ def main():
                     not os.path.exists(os.path.join(idir, IMAGE + '.correct.fits')):
                 print('  %s r%d: hicorrect failed, see %s' % (tag, r, log)); continue
             for ver, name in (('uncorrected', IMAGE), ('hicorrected', IMAGE + '.correct')):
-                wdir = os.path.join(rdir, ver, '+runs')      # '../161' is then rdir/<ver>/161
+                wdir = os.path.join(rdir, ver, 'runs')       # '../161' is then rdir/<ver>/161
                 os.makedirs(wdir, exist_ok=True)
                 open(os.path.join(wdir, '+getsf.cfg'), 'w').write(
                     CFG.format(maxsize='%.0f' % ms, imgdir=idir, image=name))
