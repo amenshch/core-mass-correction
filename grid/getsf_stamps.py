@@ -116,13 +116,28 @@ def scale_free(shape, rng):
 
 
 def envelope_level(img, r_be_pix):
+    """Envelope level of a model image: the median of the finite pixels in the
+    annulus 1.2-1.5 R_BE (limited to the image); if that annulus holds fewer than
+    20 finite pixels (large models, or blank image margins), the median of the
+    finite pixels in the outer 30% of the radius that still has finite pixels;
+    failing that, the 20th percentile of all finite pixels.  Returns the level
+    and the rule used."""
     ny, nx = img.shape
     y, x = np.mgrid[:ny, :nx]
     r = np.hypot(x - (nx - 1) / 2, y - (ny - 1) / 2)
+    fin = np.isfinite(img)
+    if not fin.any():
+        return np.nan, 'no finite pixels'
     rmax = min(nx, ny) / 2 - 1
     lo, hi = min(1.2 * r_be_pix, 0.7 * rmax), min(1.5 * r_be_pix, rmax)
-    m = (r >= lo) & (r <= hi) & np.isfinite(img)
-    return float(np.median(img[m]))
+    m = (r >= lo) & (r <= hi) & fin
+    if m.sum() >= 20:
+        return float(np.median(img[m])), 'annulus 1.2-1.5 R_BE'
+    rf = r[fin].max()
+    m = fin & (r >= 0.7 * rf)
+    if m.sum() >= 20:
+        return float(np.median(img[m])), 'outer 30% of the finite area'
+    return float(np.percentile(img[fin], 20)), '20th percentile'
 
 
 def write_fits(path, data, hdr):
@@ -192,7 +207,7 @@ def main():
         want = set(tuple(int(v) for v in ln.split()[:3]) for ln in open(a.nodes)
                    if ln.strip() and ln[0] != '#')
         sel = [n for n in have if (n['i'], n['j'], n['k']) in want]
-    mb = np.array([n['mb'] for n in nodes])
+    mb = np.array([n['mb'] for n in nodes], float)
     print('%d nodes; %d with a hires image; %d of them <= %.1f MB; %d selected'
           % (len(nodes), np.isfinite(mb).sum(), len(have), a.max_mb, len(sel)))
     print('hires image sizes (MB): median %.2f, 90th %.2f, max %.2f'
@@ -216,7 +231,15 @@ def main():
             os.makedirs(idir, exist_ok=True)
             img, hdr = fits.getdata(n['img'], header=True)
             img = img.astype(float)
-            level = envelope_level(img, n['R_BE_as'] / PIX)
+            level, rule = envelope_level(img, n['R_BE_as'] / PIX)
+            if not np.isfinite(level) or level <= 0:
+                print('  %s r%d: no envelope level (%s, %d of %d pixels finite); skipped'
+                      % (tag, r, rule, np.isfinite(img).sum(), img.size), flush=True)
+                continue
+            if rule != 'annulus 1.2-1.5 R_BE':
+                print('  %s: envelope level from the %s (image %dx%d, R_BE %.1f pixels, %d NaN)'
+                      % (tag, rule, img.shape[1], img.shape[0], n['R_BE_as'] / PIX,
+                         (~np.isfinite(img)).sum()), flush=True)
             fl = a.fluct * level * scale_free(img.shape, rng)
             nz = gaussian_filter(rng.standard_normal(img.shape), NOISE_CORR_AS / 2.3548 / PIX)
             nz *= a.noise / nz.std()
