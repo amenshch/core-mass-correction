@@ -1,0 +1,241 @@
+#!/usr/bin/env python3
+"""
+getsf_stamps.py -- extraction of every grid model by getsf in its own stamp,
+on the hires surface density at 13.5" (single image), with a fluctuating
+background and noise added, without and with the hicorrect correction.
+
+For every node and realization r:
+  1. <node>/+getsf/+runs/r<r>/+images/hi.surface.density.r13p5.fits =
+     the model's hires image <node>/+hires/+results/hi.surface.density.r13p5.fits
+     + a scale-free fluctuating background of zero mean (power spectrum k^-3,
+       convolved with the 13.5" beam, standard deviation FLUCT_REL times the
+       envelope level of the image, measured in the annulus 1.2-1.5 R_BE)
+     + Gaussian noise correlated over NOISE_CORR_AS, pixel standard deviation
+       NOISE_SIGMA (cm^-2; 1.1e20 was measured in the hires surface density of
+       the injection run 261130_a2);
+     the model's own hires image is not modified;
+  2. hicorrect <that image> -g0=G0 in +images, giving
+     hi.surface.density.r13p5.correct.fits;
+  3. getsf in r<r>/<version>/+runs for the versions uncorrected and
+     hicorrected, with the configuration written from the template below (one
+     image, wavelength code 161; its single-wavelength extraction goes to
+     r<r>/<version>/161);
+  4. the catalogs *.ok.cat and *.ok.add.cat of each run are copied to
+     <harvest>/<i>_<j>_<k>_r<r>_<version>.<suffix>, and the run folders are
+     deleted with --clean.
+The original files of the node are never written.  Nodes already harvested
+are skipped, so the script can be interrupted and restarted.
+
+Usage:
+    python3 getsf_stamps.py <grid_root> --harvest <dir> [--catalog FILE]
+            [--nodes all|pilot|FILE] [--npilot 40] [--realizations 1]
+            [--max-mb 1.0] [--maxsize auto|80] [--clean] [--dry]
+"""
+import argparse
+import glob
+import os
+import shutil
+import subprocess
+import sys
+import time
+
+import numpy as np
+from astropy.io import fits
+from scipy.ndimage import gaussian_filter
+
+PIX = 3.0
+BEAM = 13.5
+FLUCT_REL = 0.25
+NOISE_SIGMA = 1.1e20
+NOISE_CORR_AS = 6.0
+G0 = 10
+SEED = 4001
+IMAGE = 'hi.surface.density.r13p5'
+
+CFG = """#______________________________________________________________________________________________________________________________________
+#
+# GETSF • Multi-Scale Multi-Wavelength Source & Filament Extraction • Alexander Men’shchikov, DAp IRFU CEA Saclay
+#______________________________________________________________________________________________________________________________________
+#                    |                                   !
+# VALUES             | PARAMETERS                        ! COMMENT  NB: default beams are for Herschel fast (60"/s) parallel mode
+#____________________|___________________________________!_____________________________________________________________________________
+#                    |                                   !
+ besphere 260        | prefix distance ................. ! prefix for naming files (never use ~=.?), distance (pc) to objects
+ 1                   | nwmax ............{{ nwmax < 100 }} ! maximum number of wavelengths specified in this configuration file
+ 1 1                 | nwaves nw[i] .................... ! number of waveblengths and their indices to process
+ 161 13.5 {maxsize} {maxsize} n ora | ................................ ! [-]wave, beam, [+]maxsize("FWHM), skmax, weight, apcorr, [+]aprad(")
+ {imgdir} ../161 | ... ! paths to prepared images and to single-wavelength extractions
+ {image} | .................... ! name of the observed image  (only used for measurements)
+ y n        | sources filaments ............. ! extract sources and/or filaments {{y|n}}
+ y 1 1 50   | separate its1 itf1 niter ...... ! separate components and backgrounds; restart iterations, niter
+ y 1 1      | flatten itsd1 itfd1 ........... ! flatten background-subtracted components; restart iterations
+ y          | complete ...................... ! complete separation and flattening
+ y          | combine ....................... ! combine decomposed structures over wavelengths
+ y 2        | detect skelsig ................ ! detect structures; minimum detection significance for skeletons
+ y 1 1 50 n | measure goodmin itn itx sproima ! measure structures; minimum goodness; iterations numbers; profile sources
+ y          | visualize ..................... ! visualize sources
+ 5          | nsigmacombos (!expert) ........ ! number of sigmas for combining sources in single scales
+ 2          | nsigmacombof (!expert) ........ ! number of sigmas for combining filaments in single scales
+ 1          | nwavesdetect .................. ! required minimum number of wavelengths for source detection
+ 2 y        | savespace delete .............. ! space saving level {{0|1|2}}: clean up more files; auto delete {{?|n|y}}
+ 0          | verbosity ..................... ! verbosity level {{0|1|2}} for the screen and log file output
+#______________________________________________________________________________________________________________________________________
+"""
+
+
+def read_catalog(path):
+    hdr, rows = None, []
+    for ln in open(path):
+        if ln.startswith('#'):
+            t = ln[1:].split()
+            if t[:4] == ['n', 'i', 'j', 'k']:
+                hdr = t
+            continue
+        if ln.strip():
+            rows.append(ln.split())
+    c = {n: i for i, n in enumerate(hdr)}
+    out = []
+    for r in rows:
+        out.append(dict(i=int(r[c['i']]), j=int(r[c['j']]), k=int(r[c['k']]),
+                        R_BE_as=float(r[c['R_BE_as']]), SD_emb=float(r[c['SD_emb']]),
+                        fwhm=float(r[c['FWHMSDbsl']])))
+    return out
+
+
+def scale_free(shape, rng):
+    """Gaussian random field with power spectrum k^-3, convolved with the beam, unit std."""
+    ny, nx = shape
+    ky = np.fft.fftfreq(ny)[:, None]; kx = np.fft.fftfreq(nx)[None, :]
+    k = np.hypot(kx, ky); k[0, 0] = np.inf
+    amp = k ** -1.5
+    f = np.fft.ifft2(amp * (rng.standard_normal(shape) + 1j * rng.standard_normal(shape))).real
+    f = gaussian_filter(f, BEAM / 2.3548 / PIX)
+    f -= f.mean()
+    return f / f.std()
+
+
+def envelope_level(img, r_be_pix):
+    ny, nx = img.shape
+    y, x = np.mgrid[:ny, :nx]
+    r = np.hypot(x - (nx - 1) / 2, y - (ny - 1) / 2)
+    rmax = min(nx, ny) / 2 - 1
+    lo, hi = min(1.2 * r_be_pix, 0.7 * rmax), min(1.5 * r_be_pix, rmax)
+    m = (r >= lo) & (r <= hi) & np.isfinite(img)
+    return float(np.median(img[m]))
+
+
+def write_fits(path, data, hdr):
+    fits.writeto(path, data.astype(np.float32), hdr, overwrite=True)
+    with fits.open(path, mode='update') as f:
+        f[0].header['BSCALE'] = 1.0
+        f[0].header['BZERO'] = 0.0
+
+
+def run(cmd, cwd, log):
+    with open(log, 'a') as f:
+        f.write('\n$ %s   (in %s)\n' % (' '.join(cmd), cwd)); f.flush()
+        return subprocess.call(cmd, cwd=cwd, stdout=f, stderr=subprocess.STDOUT)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('root')
+    ap.add_argument('--harvest', required=True)
+    ap.add_argument('--catalog', default=None)
+    ap.add_argument('--jprefix', default='M_')
+    ap.add_argument('--nodes', default='pilot', help="'all', 'pilot', or a file of 'i j k' lines")
+    ap.add_argument('--npilot', type=int, default=40)
+    ap.add_argument('--realizations', type=int, default=1)
+    ap.add_argument('--max-mb', type=float, default=1.0, help='skip nodes whose hires image is larger')
+    ap.add_argument('--maxsize', default='auto', help="getsf maxsize (arcsec), or 'auto' = max(80, 3 FWHM)")
+    ap.add_argument('--fluct', type=float, default=FLUCT_REL)
+    ap.add_argument('--noise', type=float, default=NOISE_SIGMA)
+    ap.add_argument('--clean', action='store_true')
+    ap.add_argument('--dry', action='store_true', help='only list the nodes and image sizes')
+    a = ap.parse_args()
+    root = os.path.abspath(a.root)
+    harvest = os.path.abspath(a.harvest)
+    os.makedirs(harvest, exist_ok=True)
+    log = os.path.join(harvest, 'getsf_stamps.log')
+    nodes = read_catalog(a.catalog or os.path.join(root, 'bes_model_grid_final3_catalog'))
+
+    def ndir(n):
+        return os.path.join(root, 'cSD_%02d' % n['i'], '%s%02d' % (a.jprefix, n['j']), '%02d' % n['k'])
+
+    for n in nodes:
+        p = os.path.join(ndir(n), '+hires', '+results', IMAGE + '.fits')
+        n['img'] = p
+        n['mb'] = os.path.getsize(p) / 1e6 if os.path.exists(p) else np.nan
+    have = [n for n in nodes if np.isfinite(n['mb']) and n['mb'] <= a.max_mb]
+    if a.nodes == 'all':
+        sel = have
+    elif a.nodes == 'pilot':
+        rng = np.random.default_rng(SEED)
+        # stratified: equal numbers per envelope level, spread in size
+        sel = []
+        levels = sorted(set(n['i'] for n in have))
+        per = max(1, a.npilot // len(levels))
+        for lv in levels:
+            c = sorted([n for n in have if n['i'] == lv], key=lambda n: n['fwhm'])
+            if c:
+                idx = np.unique(np.linspace(0, len(c) - 1, per).round().astype(int))
+                sel += [c[i] for i in idx]
+    else:
+        want = set(tuple(int(v) for v in ln.split()[:3]) for ln in open(a.nodes)
+                   if ln.strip() and ln[0] != '#')
+        sel = [n for n in have if (n['i'], n['j'], n['k']) in want]
+    mb = np.array([n['mb'] for n in nodes])
+    print('%d nodes; %d with a hires image; %d of them <= %.1f MB; %d selected'
+          % (len(nodes), np.isfinite(mb).sum(), len(have), a.max_mb, len(sel)))
+    print('hires image sizes (MB): median %.2f, 90th %.2f, max %.2f'
+          % (np.nanmedian(mb), np.nanpercentile(mb, 90), np.nanmax(mb)))
+    if a.dry:
+        for n in sel:
+            print('  %02d %02d %02d  %.2f MB  FWHM %.1f"  R_BE %.1f"' % (n['i'], n['j'], n['k'], n['mb'],
+                                                                   n['fwhm'], n['R_BE_as']))
+        return
+
+    rng = np.random.default_rng(SEED + 1)
+    for c, n in enumerate(sel, 1):
+        tag = '%02d_%02d_%02d' % (n['i'], n['j'], n['k'])
+        for r in range(1, a.realizations + 1):
+            done = os.path.join(harvest, '%s_r%d_hicorrected.ok.cat' % (tag, r))
+            if os.path.exists(done):
+                continue
+            t0 = time.time()
+            rdir = os.path.join(ndir(n), '+getsf', '+runs', 'r%d' % r)
+            idir = os.path.join(rdir, '+images')
+            os.makedirs(idir, exist_ok=True)
+            img, hdr = fits.getdata(n['img'], header=True)
+            img = img.astype(float)
+            level = envelope_level(img, n['R_BE_as'] / PIX)
+            fl = a.fluct * level * scale_free(img.shape, rng)
+            nz = gaussian_filter(rng.standard_normal(img.shape), NOISE_CORR_AS / 2.3548 / PIX)
+            nz *= a.noise / nz.std()
+            hdr['FLUCTREL'] = (a.fluct, 'relative std of added fluctuations')
+            hdr['ENVLEVEL'] = (level, 'envelope level (cm^-2)')
+            hdr['NOISE'] = (a.noise, 'pixel std of added noise (cm^-2)')
+            write_fits(os.path.join(idir, IMAGE + '.fits'), img + fl + nz, hdr)
+            if run(['hicorrect', IMAGE + '.fits', '-g0=%g' % G0], idir, log) != 0 or \
+                    not os.path.exists(os.path.join(idir, IMAGE + '.correct.fits')):
+                print('  %s r%d: hicorrect failed, see %s' % (tag, r, log)); continue
+            ms = max(80.0, 3 * n['fwhm']) if a.maxsize == 'auto' else float(a.maxsize)
+            for ver, name in (('uncorrected', IMAGE), ('hicorrected', IMAGE + '.correct')):
+                wdir = os.path.join(rdir, ver, '+runs')      # '../161' is then rdir/<ver>/161
+                os.makedirs(wdir, exist_ok=True)
+                open(os.path.join(wdir, '+getsf.cfg'), 'w').write(
+                    CFG.format(maxsize='%.0f' % ms, imgdir=idir, image=name))
+                run(['getsf'], wdir, log)
+                cats = glob.glob(os.path.join(wdir, '**', '+catalogs', '*.s.sources.ok*.cat'), recursive=True)
+                for cp in cats:
+                    suf = 'ok.add.cat' if cp.endswith('.ok.add.cat') else 'ok.cat'
+                    shutil.copy(cp, os.path.join(harvest, '%s_r%d_%s.%s' % (tag, r, ver, suf)))
+                if not cats:
+                    print('  %s r%d %s: no catalog, see %s' % (tag, r, ver, log))
+            if a.clean:
+                shutil.rmtree(rdir, ignore_errors=True)
+            print('[%d/%d] %s r%d done in %.1f min' % (c, len(sel), tag, r, (time.time() - t0) / 60), flush=True)
+
+
+if __name__ == '__main__':
+    main()
