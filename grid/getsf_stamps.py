@@ -331,7 +331,7 @@ def main():
                     help="getsf maxsize (arcsec), or 'auto' = the footprint radius of the model"
                          " (from its true footprint mask, at least %g)" % MAXSIZE_MIN)
     ap.add_argument('--fluct', type=float, default=FLUCT_REL)
-    ap.add_argument('--min-peak-noise', type=float, default=5.0,
+    ap.add_argument('--min-peak-noise', type=float, default=10.0,
                     help='skip models whose central surface density ICSDbsl is below this many noise sigmas')
     ap.add_argument('--min-ratio', type=float, default=0.2,
                     help='skip models whose ICSDbsl is below this fraction of the envelope SD_emb')
