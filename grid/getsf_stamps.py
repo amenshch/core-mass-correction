@@ -32,7 +32,7 @@ are skipped, so the script can be interrupted and restarted.
 Usage:
     python3 getsf_stamps.py <grid_root> --work <dir> [--harvest <dir>] [--catalog FILE]
             [--nodes all|pilot|FILE] [--npilot 40] [--realizations 1]
-            [--max-mb 1.0] [--maxsize auto|80] [--clean] [--dry]
+            [--max-mb 1.0] [--maxsize auto|80] [--clean] [--dry] [--quiet]
 """
 import argparse
 import glob
@@ -154,12 +154,15 @@ def write_fits(path, data, hdr):
 ANSI = re.compile(r'\x1b\[[0-9;?]*[ -/]*[@-~]|\x1b[()][0-9A-Za-z]|\x1b[=>]|\r')
 
 
+SCREEN = True
+
+
 def run(cmd, cwd, log):
     """Run cmd in cwd, answering every prompt with Enter (an endless stream of
-    empty lines from 'yes ""' on its standard input), and append its output to
-    log with the terminal control sequences of the highlighting removed
-    (TERM=dumb and NO_COLOR are also set)."""
-    env = dict(os.environ, TERM='dumb', NO_COLOR='1')
+    empty lines from 'yes ""' on its standard input).  Its output is shown on
+    the screen as it comes (unless --quiet), and appended to log with the
+    terminal control sequences of the highlighting removed."""
+    env = dict(os.environ)
     with open(log, 'a') as f:
         f.write('\n$ %s   (in %s)\n' % (' '.join(cmd), cwd)); f.flush()
         enter = subprocess.Popen(['yes', ''], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
@@ -167,7 +170,10 @@ def run(cmd, cwd, log):
                              stderr=subprocess.STDOUT, stdin=enter.stdout)
         enter.stdout.close()
         for line in p.stdout:
-            f.write(ANSI.sub('', line.decode('utf-8', 'replace'))); f.flush()
+            text = line.decode('utf-8', 'replace')
+            if SCREEN:
+                sys.stdout.write(text); sys.stdout.flush()
+            f.write(ANSI.sub('', text)); f.flush()
         rc = p.wait()
         enter.kill(); enter.wait()
         return rc
@@ -189,8 +195,11 @@ def main():
     ap.add_argument('--noise', type=float, default=NOISE_SIGMA)
     ap.add_argument('--clean', action='store_true')
     ap.add_argument('--dry', action='store_true', help='only list the nodes and image sizes')
+    ap.add_argument('--quiet', action='store_true', help='do not show the output of hicorrect and getsf')
     a = ap.parse_args()
     sys.stdout.reconfigure(line_buffering=True)      # immediate output also through a pipe (tee)
+    global SCREEN
+    SCREEN = not a.quiet
     root = os.path.abspath(a.root)
     work = os.path.abspath(a.work)
     if work == root or work.startswith(root + os.sep):
