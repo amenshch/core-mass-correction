@@ -5,7 +5,7 @@ on the hires surface density at 13.5" (single image), with a fluctuating
 background and noise added, without and with the hicorrect correction.
 
 For every node and realization r:
-  1. <node>/+getsf/+runs/r<r>/+images/hi.surface.density.r13p5.fits =
+  1. <work>/<node>/r<r>/+images/hi.surface.density.r13p5.fits =
      the model's hires image <node>/+hires/+results/hi.surface.density.r13p5.fits
      + a scale-free fluctuating background of zero mean (power spectrum k^-3,
        convolved with the 13.5" beam, standard deviation FLUCT_REL times the
@@ -16,18 +16,19 @@ For every node and realization r:
      the model's own hires image is not modified;
   2. hicorrect <that image> -g0=G0 in +images, giving
      hi.surface.density.r13p5.correct.fits;
-  3. getsf in r<r>/<version>/+runs for the versions uncorrected and
+  3. getsf in <work>/<node>/r<r>/<version>/+runs for the versions uncorrected and
      hicorrected, with the configuration written from the template below (one
      image, wavelength code 161; its single-wavelength extraction goes to
      r<r>/<version>/161);
   4. the catalogs *.ok.cat and *.ok.add.cat of each run are copied to
-     <harvest>/<i>_<j>_<k>_r<r>_<version>.<suffix>, and the run folders are
-     deleted with --clean.
-The original files of the node are never written.  Nodes already harvested
+     <harvest>/<i>_<j>_<k>_r<r>_<version>.<suffix> (default <work>/+harvest),
+     and the run folders are deleted with --clean.
+<work> is a separate folder with the same structure as the grid,
+<work>/cSD_<i>/<jprefix><j>/<k>; nothing is written in the grid itself.  Nodes already harvested
 are skipped, so the script can be interrupted and restarted.
 
 Usage:
-    python3 getsf_stamps.py <grid_root> --harvest <dir> [--catalog FILE]
+    python3 getsf_stamps.py <grid_root> --work <dir> [--harvest <dir>] [--catalog FILE]
             [--nodes all|pilot|FILE] [--npilot 40] [--realizations 1]
             [--max-mb 1.0] [--maxsize auto|80] [--clean] [--dry]
 """
@@ -140,7 +141,8 @@ def run(cmd, cwd, log):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('root')
-    ap.add_argument('--harvest', required=True)
+    ap.add_argument('--work', required=True, help='separate folder mirroring the grid structure')
+    ap.add_argument('--harvest', default=None, help='default <work>/+harvest')
     ap.add_argument('--catalog', default=None)
     ap.add_argument('--jprefix', default='M_')
     ap.add_argument('--nodes', default='pilot', help="'all', 'pilot', or a file of 'i j k' lines")
@@ -154,13 +156,19 @@ def main():
     ap.add_argument('--dry', action='store_true', help='only list the nodes and image sizes')
     a = ap.parse_args()
     root = os.path.abspath(a.root)
-    harvest = os.path.abspath(a.harvest)
+    work = os.path.abspath(a.work)
+    if work == root or work.startswith(root + os.sep):
+        raise SystemExit('the work folder must be outside the grid')
+    harvest = os.path.abspath(a.harvest or os.path.join(work, '+harvest'))
     os.makedirs(harvest, exist_ok=True)
     log = os.path.join(harvest, 'getsf_stamps.log')
     nodes = read_catalog(a.catalog or os.path.join(root, 'bes_model_grid_final3_catalog'))
 
+    def rel(n):
+        return os.path.join('cSD_%02d' % n['i'], '%s%02d' % (a.jprefix, n['j']), '%02d' % n['k'])
+
     def ndir(n):
-        return os.path.join(root, 'cSD_%02d' % n['i'], '%s%02d' % (a.jprefix, n['j']), '%02d' % n['k'])
+        return os.path.join(root, rel(n))
 
     for n in nodes:
         p = os.path.join(ndir(n), '+hires', '+results', IMAGE + '.fits')
@@ -203,7 +211,7 @@ def main():
             if os.path.exists(done):
                 continue
             t0 = time.time()
-            rdir = os.path.join(ndir(n), '+getsf', '+runs', 'r%d' % r)
+            rdir = os.path.join(work, rel(n), 'r%d' % r)
             idir = os.path.join(rdir, '+images')
             os.makedirs(idir, exist_ok=True)
             img, hdr = fits.getdata(n['img'], header=True)
