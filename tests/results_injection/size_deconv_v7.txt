@@ -1,0 +1,79 @@
+Grid (opacity-corrected tables): 30056 samples on 1599 nodes; true h median 35.5", R_BE median 37.3"
+
+1. Grid test, one node withheld at a time
+   volume density width h (true median 35.5"):
+     measured width, undeconvolved          n=30056  median  0.907  scatter  1.72  within 1.5x  63%  typical error  0.124 dex
+     Gaussian deconvolution                 n=30051  median  0.755  scatter  1.62  within 1.5x  56%  typical error  0.151 dex
+     grid inversion                         n=30056  median  0.980  scatter  1.30  within 1.5x  89%  typical error  0.049 dex
+   truncation radius R_BE (true median 37.3"):
+     footprint radius                       n=30056  median  0.736  scatter  2.08  within 1.5x  37%  typical error  0.238 dex
+     half the measured width                n=30056  median  0.440  scatter  2.07  within 1.5x  27%  typical error  0.356 dex
+     half the Gaussian-deconvolved width    n=30051  median  0.329  scatter  2.04  within 1.5x   7%  typical error  0.483 dex
+     grid inversion                         n=30056  median  1.013  scatter  1.63  within 1.5x  65%  typical error  0.116 dex
+   by resolvedness w/O (h: Gaussian deconvolution | grid inversion):
+      1.0-1.3   n= 7001  Gaussian  0.622  0.285 dex | grid  0.942  0.132 dex
+      1.3-2.0   n= 8369  Gaussian  0.771  0.139 dex | grid  0.982  0.041 dex
+      2.0-4.0   n= 7568  Gaussian  0.785  0.105 dex | grid  0.986  0.040 dex
+      4.0-inf   n= 7118  Gaussian  0.768  0.114 dex | grid  0.981  0.036 dex
+
+2. Injections into the simulated star-forming region (getsf extractions)
+
+  261129_simsky_s3001 (strong noise), uncorrected: 227 sources
+   volume density width h (true median 45.4"):
+     measured width, undeconvolved          n=  227  median  1.017  scatter  1.57  within 1.5x  81%  typical error  0.039 dex
+     Gaussian deconvolution                 n=  227  median  0.944  scatter  1.54  within 1.5x  83%  typical error  0.052 dex
+     grid inversion                         n=  227  median  1.219  scatter  1.58  within 1.5x  70%  typical error  0.100 dex
+   truncation radius R_BE (true median 33.9"):
+     footprint radius                       n=  227  median  1.195  scatter  1.90  within 1.5x  59%  typical error  0.136 dex
+     half the measured width                n=  227  median  0.737  scatter  1.85  within 1.5x  65%  typical error  0.134 dex
+     half the Gaussian-deconvolved width    n=  227  median  0.688  scatter  1.82  within 1.5x  56%  typical error  0.163 dex
+     grid inversion                         n=  227  median  1.993  scatter  1.86  within 1.5x  19%  typical error  0.313 dex
+   by resolvedness w/O (h: Gaussian deconvolution | grid inversion):
+      1.3-2.0   n=   35  Gaussian  1.027  0.096 dex | grid  1.014  0.107 dex
+      2.0-4.0   n=  134  Gaussian  0.934  0.059 dex | grid  1.132  0.063 dex
+      4.0-inf   n=   58  Gaussian  0.952  0.031 dex | grid  1.367  0.136 dex
+
+  261129_simsky_s3001 (strong noise), hicorrected: 219 sources
+   volume density width h (true median 35.5"):
+     measured width, undeconvolved          n=  219  median  0.972  scatter  1.56  within 1.5x  81%  typical error  0.048 dex
+     Gaussian deconvolution                 n=  219  median  0.908  scatter  1.53  within 1.5x  82%  typical error  0.066 dex
+     grid inversion                         n=  219  median  1.134  scatter  1.65  within 1.5x  73%  typical error  0.096 dex
+   truncation radius R_BE (true median 30.6"):
+     footprint radius                       n=  219  median  1.203  scatter  1.94  within 1.5x  59%  typical error  0.139 dex
+     half the measured width                n=  219  median  0.709  scatter  1.90  within 1.5x  60%  typical error  0.149 dex
+     half the Gaussian-deconvolved width    n=  219  median  0.642  scatter  1.86  within 1.5x  43%  typical error  0.192 dex
+     grid inversion                         n=  219  median  1.969  scatter  1.89  within 1.5x  14%  typical error  0.308 dex
+   by resolvedness w/O (h: Gaussian deconvolution | grid inversion):
+      1.3-2.0   n=   39  Gaussian  0.903  0.108 dex | grid  0.851  0.136 dex
+      2.0-4.0   n=  135  Gaussian  0.899  0.068 dex | grid  1.123  0.059 dex
+      4.0-inf   n=   43  Gaussian  0.919  0.037 dex | grid  1.281  0.107 dex
+
+  261130_simsky_s3001_a2 (realistic noise), uncorrected: 232 sources
+   volume density width h (true median 45.4"):
+     measured width, undeconvolved          n=  232  median  1.026  scatter  1.52  within 1.5x  84%  typical error  0.037 dex
+     Gaussian deconvolution                 n=  232  median  0.964  scatter  1.49  within 1.5x  86%  typical error  0.047 dex
+     grid inversion                         n=  232  median  1.204  scatter  1.55  within 1.5x  74%  typical error  0.090 dex
+   truncation radius R_BE (true median 34.5"):
+     footprint radius                       n=  232  median  1.227  scatter  1.94  within 1.5x  58%  typical error  0.142 dex
+     half the measured width                n=  232  median  0.731  scatter  1.91  within 1.5x  66%  typical error  0.137 dex
+     half the Gaussian-deconvolved width    n=  232  median  0.686  scatter  1.89  within 1.5x  56%  typical error  0.164 dex
+     grid inversion                         n=  232  median  1.861  scatter  1.82  within 1.5x  24%  typical error  0.294 dex
+   by resolvedness w/O (h: Gaussian deconvolution | grid inversion):
+      1.3-2.0   n=   30  Gaussian  1.092  0.090 dex | grid  1.031  0.127 dex
+      2.0-4.0   n=  125  Gaussian  0.967  0.054 dex | grid  1.153  0.065 dex
+      4.0-inf   n=   76  Gaussian  0.955  0.032 dex | grid  1.334  0.125 dex
+
+  261130_simsky_s3001_a2 (realistic noise), hicorrected: 232 sources
+   volume density width h (true median 45.4"):
+     measured width, undeconvolved          n=  232  median  0.981  scatter  1.51  within 1.5x  86%  typical error  0.043 dex
+     Gaussian deconvolution                 n=  232  median  0.921  scatter  1.47  within 1.5x  88%  typical error  0.059 dex
+     grid inversion                         n=  232  median  1.113  scatter  1.53  within 1.5x  78%  typical error  0.067 dex
+   truncation radius R_BE (true median 34.1"):
+     footprint radius                       n=  232  median  1.237  scatter  1.95  within 1.5x  59%  typical error  0.142 dex
+     half the measured width                n=  232  median  0.706  scatter  1.90  within 1.5x  61%  typical error  0.152 dex
+     half the Gaussian-deconvolved width    n=  232  median  0.652  scatter  1.87  within 1.5x  44%  typical error  0.186 dex
+     grid inversion                         n=  232  median  1.851  scatter  1.85  within 1.5x  24%  typical error  0.293 dex
+   by resolvedness w/O (h: Gaussian deconvolution | grid inversion):
+      1.3-2.0   n=   33  Gaussian  0.914  0.101 dex | grid  0.899  0.139 dex
+      2.0-4.0   n=  139  Gaussian  0.922  0.063 dex | grid  1.101  0.047 dex
+      4.0-inf   n=   60  Gaussian  0.922  0.035 dex | grid  1.239  0.093 dex
