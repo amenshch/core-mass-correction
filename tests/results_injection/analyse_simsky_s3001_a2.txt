@@ -1,5 +1,77 @@
 Injection test in the simulated star-forming region: /home/claude/amenshch/core-mass-correction/data/injections/261130_simsky_s3001_a2 (300 cores)
-(uncorrected: no catalog yet)
+==============================================================================
+uncorrected: 320 extracted sources, 286 of them within 5 pixels of an injected core; 283 of 300 injected cores detected
+==============================================================================
+1. Detection
+  detected fraction versus true mass M_BE (Msun)
+    bin                       cores  found  fraction
+    0.1 - 0.3                   124    121       98%
+    0.3 - 1                      93     91       98%
+    1 - 3                        64     54       84%
+    3 - 10                       17     15       88%
+    10 - 40                       2      2      100%
+  detected fraction versus true peak ratio
+    bin                       cores  found  fraction
+    0.5 - 0.7                    55     50       91%
+    0.7 - 1                      56     46       82%
+    1 - 1.5                      61     60       98%
+    1.5 - 2                      57     57      100%
+    2 - 3.01                     71     70       99%
+  detected fraction versus true local background (cm^-2)
+    bin                       cores  found  fraction
+    0e+00 - 3e+21                35     33       94%
+    3e+21 - 1e+22               175    173       99%
+    1e+22 - 2e+22                72     67       93%
+    2e+22 - 1e+23                18     10       56%
+  detected fraction versus true size FWHM_SD (arcsec)
+    bin                       cores  found  fraction
+    15 - 20                      36     35       97%
+    20 - 30                      67     62       93%
+    30 - 40                      44     40       91%
+    40 - 60                      84     83       99%
+    60 - 80                      69     63       91%
+2. Selection of the detected cores by the pipeline (source_mask)
+    283 detected cores in the catalog; 229 pass all criteria
+    fails mass > 0                       26
+    fails background > 0                  0
+    fails peak > 0                        0
+    fails concentration finite > 0        0
+    fails footprint factor finite > 0     0
+    fails SED QUALITY ok                 54
+3. Mass from the surface density image (FXT_ALT03) / M_BE, all 283 detected cores:
+    n  283  median  0.603  10th  0.128  90th  0.817  scatter  2.06  within 2x   60%  median|log| 0.220
+   SED mass / M_BE, four bands 160-500 um          fitted 257, quality ok 229:
+    all fitted: n  257  median  0.717  10th  0.222  90th  1.074  scatter  2.01  within 2x   77%  median|log| 0.154
+    quality ok: n  229  median  0.727  10th  0.246  90th  1.035  scatter  1.92  within 2x   79%  median|log| 0.146
+    fitted temperature (K): median 11.00 (10th 8.80, 90th 12.80)
+   SED mass / M_BE, three SPIRE bands 250-500 um   fitted 249, quality ok 240:
+    all fitted: n  249  median  0.719  10th  0.310  90th  1.103  scatter  1.91  within 2x   80%  median|log| 0.153
+    quality ok: n  240  median  0.720  10th  0.376  90th  1.046  scatter  1.85  within 2x   82%  median|log| 0.151
+    fitted temperature (K): median 10.80 (10th 8.70, 90th 13.20)
+   Masses of the 229 cores with a corrected mass (229 inside the domain)
+  measured background / true local background: n  229  median  0.831  10th  0.709  90th  0.938  scatter  1.15  within 2x  100%  median|log| 0.084
+  measured size AFWHM / true size FWHM_SD:     n  229  median  1.052  10th  0.919  90th  1.279  scatter  1.15  within 2x  100%  median|log| 0.034
+  noiseless model mass M_SED4bsl / M_BE:       n  229  median  1.012  10th  0.964  90th  1.115  scatter  1.14  within 2x  100%  median|log| 0.008
+  surface density mass / M_BE:      n  229  median  0.633  10th  0.200  90th  0.838  scatter  1.95  within 2x   68%  median|log| 0.198
+  reported M_INIT      / M_BE:      n  229  median  0.727  10th  0.246  90th  1.035  scatter  1.92  within 2x   79%  median|log| 0.146
+  three observables    / M_BE:      n  229  median  0.917  10th  0.338  90th  1.334  scatter  1.90  within 2x   85%  median|log| 0.089
+  four observables     / M_BE:      n  229  median  0.842  10th  0.298  90th  1.185  scatter  1.94  within 2x   83%  median|log| 0.107
+  reported M_INIT      / M_SED4bsl: n  229  median  0.710  10th  0.217  90th  0.995  scatter  2.02  within 2x   76%  median|log| 0.153
+  four observables     / M_SED4bsl: n  229  median  0.816  10th  0.250  90th  1.163  scatter  2.04  within 2x   80%  median|log| 0.113
+  correction factor C_M: median 1.144, 10th 1.103, 90th 1.198
+4. Spearman rank correlation of log10(M_corr/M_BE) (four observables) with:
+    M_INIT/M_BE                  median    0.727   rho +0.99  p 3.4e-221
+    measured/true background     median    0.831   rho +0.17  p 0.011
+    measured/true size           median     1.05   rho +0.22  p 0.00083
+    true mass M_BE               median    0.398   rho -0.36  p 2.2e-08
+    true peak ratio              median     1.38   rho +0.13  p 0.054
+    true local background        median 5.43e+21   rho -0.35  p 5e-08
+    true size                    median     42.2   rho -0.20  p 0.0019
+    footprint factor             median     1.97   rho +0.06  p 0.34
+  four observables / M_BE in bins of the true peak ratio:
+     0.5 -  1.0: n   77  median  0.758  10th  0.219  90th  1.314  scatter  2.20  within 2x   78%  median|log| 0.157
+     1.0 -  2.0: n   96  median  0.808  10th  0.252  90th  1.081  scatter  1.93  within 2x   80%  median|log| 0.108
+     2.0 -  3.0: n   56  median  0.915  10th  0.615  90th  1.176  scatter  1.44  within 2x   93%  median|log| 0.062
 ==============================================================================
 hicorrected: 334 extracted sources, 289 of them within 5 pixels of an injected core; 285 of 300 injected cores detected
 ==============================================================================
@@ -73,3 +145,9 @@ hicorrected: 334 extracted sources, 289 of them within 5 pixels of an injected c
      0.5 -  1.0: n   77  median  0.741  10th  0.278  90th  1.208  scatter  2.20  within 2x   77%  median|log| 0.147
      1.0 -  2.0: n   95  median  0.815  10th  0.312  90th  1.117  scatter  1.88  within 2x   80%  median|log| 0.131
      2.0 -  3.0: n   57  median  0.908  10th  0.572  90th  1.202  scatter  1.61  within 2x   89%  median|log| 0.073
+==============================================================================
+Cores with a corrected mass in both extractions: 220
+  surface density mass M/M_BE median 0.635 -> 0.925; scatter 1.93 -> 1.78; closer with hicorrected 95% (p 3e-35)
+  reported M_INIT    M/M_BE median 0.738 -> 0.728; scatter 1.92 -> 1.91; closer with hicorrected 44% (p 0.4)
+  three observables  M/M_BE median 0.942 -> 0.928; scatter 1.90 -> 1.90; closer with hicorrected 51% (p 0.75)
+  four observables   M/M_BE median 0.854 -> 0.823; scatter 1.93 -> 1.93; closer with hicorrected 43% (p 0.048)
