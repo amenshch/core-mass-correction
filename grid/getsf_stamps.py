@@ -6,6 +6,8 @@ background and noise added, without and with the hicorrect correction.
 
 For every node and realization r:
   1. <work>/<node>/r<r>/+images/hi.surface.density.r13p5.fits =
+     (embedded, if smaller than 4 maxsize, in a larger image filled with its
+     outer level, as is its observational mask)
      the model's hires image <node>/+hires/+results/hi.surface.density.r13p5.fits
      + a scale-free fluctuating background of zero mean (power spectrum k^-3,
        convolved with the 13.5" beam, standard deviation FLUCT_REL times the
@@ -142,6 +144,30 @@ def envelope_level(img, r_be_pix):
     if m.sum() >= 20:
         return float(np.median(img[m])), 'outer 30% of the finite area'
     return float(np.percentile(img[fin], 20)), '20th percentile'
+
+
+def pad_to(img, hdr, npix, value):
+    """Embed img symmetrically in an npix x npix image (if smaller) filled with
+    value, shifting CRPIX1/2 of the header accordingly."""
+    ny, nx = img.shape
+    py, px = max(0, npix - ny), max(0, npix - nx)
+    if not (py or px):
+        return img, hdr, 0, 0
+    y0, x0 = py // 2, px // 2
+    out = np.pad(img, ((y0, py - y0), (x0, px - x0)), mode='constant', constant_values=value)
+    hdr = hdr.copy()
+    for k, d in (('CRPIX1', x0), ('CRPIX2', y0)):
+        if k in hdr:
+            hdr[k] = hdr[k] + d
+    return out, hdr, y0, x0
+
+
+def outer_ring(img):
+    """Median of the finite pixels of the outermost 2-pixel frame."""
+    m = np.zeros(img.shape, bool)
+    m[:2, :] = m[-2:, :] = m[:, :2] = m[:, -2:] = True
+    v = img[m & np.isfinite(img)]
+    return float(np.median(v)) if v.size else np.nan
 
 
 def write_fits(path, data, hdr):
@@ -301,6 +327,10 @@ def main():
             rdir = os.path.join(work, rel(n), 'r%d' % r)
             idir = os.path.join(rdir, '+images')
             os.makedirs(idir, exist_ok=True)
+            om = n['img'][:-len('.fits')] + '.omask.fits'
+            if not os.path.exists(om):
+                print('  %s r%d: no observational mask %s; skipped' % (tag, r, om), flush=True)
+                continue
             img, hdr = fits.getdata(n['img'], header=True)
             img = img.astype(float)
             level, rule = envelope_level(img, n['R_BE_as'] / PIX)
@@ -315,6 +345,16 @@ def main():
                 print('  %s: envelope level from the %s (image %dx%d, R_BE %.1f pixels, %d NaN)'
                       % (tag, rule, img.shape[1], img.shape[0], n['R_BE_as'] / PIX,
                          (~np.isfinite(img)).sum()), flush=True)
+            # the image must cover the largest scales of getsf (4 maxsize): smaller
+            # stamps are embedded in a larger image filled with their outer level,
+            # and the fluctuations and noise then cover the whole image
+            ms = max(80.0, 3 * n['fwhm']) if a.maxsize == 'auto' else float(a.maxsize)
+            need = int(np.ceil(4.0 * ms * 1.05 / PIX))
+            need += (need - img.shape[0]) % 2                # keep the center on a pixel
+            edge = outer_ring(img)
+            img, hdr, y0, x0 = pad_to(img, hdr, need, edge if np.isfinite(edge) else level)
+            if y0 or x0:
+                hdr['PADDED'] = (y0, 'pixels added on each side (outer level)')
             fl = a.fluct * level * scale_free(img.shape, rng)
             nz = gaussian_filter(rng.standard_normal(img.shape), NOISE_CORR_AS / 2.3548 / PIX)
             nz *= a.noise / nz.std()
@@ -324,16 +364,14 @@ def main():
             write_fits(os.path.join(idir, IMAGE + '.fits'), img + fl + nz, hdr)
             # the observational mask of the model image, under the names getsf
             # expects for the uncorrected and the corrected image
-            om = n['img'][:-len('.fits')] + '.omask.fits'
-            if not os.path.exists(om):
-                print('  %s r%d: no observational mask %s; skipped' % (tag, r, om), flush=True)
-                continue
+            mk, mh = fits.getdata(om, header=True)
+            mk = mk.astype(float)
+            mk, mh, _, _ = pad_to(mk, mh, img.shape[0], outer_ring(mk))
             for nm in (IMAGE + '.omask.fits', IMAGE + '.correct.omask.fits'):
-                shutil.copy(om, os.path.join(idir, nm))
+                write_fits(os.path.join(idir, nm), mk, mh)
             if run(['hicorrect', IMAGE + '.fits', '-g0=%g' % G0], idir, log) != 0 or \
                     not os.path.exists(os.path.join(idir, IMAGE + '.correct.fits')):
                 print('  %s r%d: hicorrect failed, see %s' % (tag, r, log)); continue
-            ms = max(80.0, 3 * n['fwhm']) if a.maxsize == 'auto' else float(a.maxsize)
             for ver, name in (('uncorrected', IMAGE), ('hicorrected', IMAGE + '.correct')):
                 wdir = os.path.join(rdir, ver, '+runs')      # '../161' is then rdir/<ver>/161
                 os.makedirs(wdir, exist_ok=True)
