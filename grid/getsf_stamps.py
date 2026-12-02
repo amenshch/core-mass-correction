@@ -23,7 +23,8 @@ For every node and realization r:
   3. getsf in <work>/<node>/r<r>/<version>/runs for the versions uncorrected and
      hicorrected, with the configuration written from the template below (one
      image, wavelength code 161, maxsize = the footprint radius of the model,
-     the median of phi w/2 over its samples in the recovery tables, at least
+     the equivalent radius of the nonzero area of its true footprint mask
+     nc.surfdens.bsl.r13p5x0.rs3p0as.mask.fits (R_BE if it is missing), at least
      MAXSIZE_MIN); its single-wavelength extraction goes to r<r>/<version>/161;
   4. the catalogs *.ok.cat and *.ok.add.cat of each run are copied to
      <harvest>/<i>_<j>_<k>_r<r>_<version>.<suffix> (default <work>/+harvest),
@@ -113,22 +114,18 @@ def read_catalog(path):
 MAXSIZE_MIN = 20.0    # arcsec, about 1.5 beams
 
 
-def footprint_radii(rectab):
-    """Median footprint radius (arcsec) of every node over its samples in the
-    recovery tables, phi w/2 (footprint factor times half the measured width on
-    the surface density band), as used by the pipeline."""
-    here = os.path.dirname(os.path.abspath(__file__))
-    sys.path.insert(0, os.path.join(here, '..', 'method'))
-    import mass_correction_pipeline_7 as mc
-    import paths
-    mc.VERBOSE = 0
-    S = mc.build_recovery_samples(paths.GRID_CATALOG, rectab or paths.GRID_RECTAB)
-    rf = np.asarray(S['cfoot']) * np.asarray(S['w_sd']) / 2.0
-    out = {}
-    for nd, v in zip(np.asarray(S['node']), rf):
-        if np.isfinite(v) and v > 0:
-            out.setdefault(tuple(int(t) for t in nd), []).append(v)
-    return {k: float(np.median(v)) for k, v in out.items()}
+MASK = 'nc.surfdens.bsl.r13p5x0.rs3p0as.mask.fits'
+
+
+def mask_radius(node_dir):
+    """Footprint radius (arcsec) of a model: the equivalent radius sqrt(A/pi) of
+    the nonzero area A of its true footprint mask (MASK, at 13.5" resolution)."""
+    p = os.path.join(node_dir, MASK)
+    if not os.path.exists(p):
+        return np.nan
+    m = fits.getdata(p)
+    area = np.count_nonzero(np.isfinite(m) & (m > 0))
+    return float(np.sqrt(area / np.pi) * PIX) if area else np.nan
 
 
 def scale_free(shape, rng):
@@ -331,8 +328,7 @@ def main():
     ap.add_argument('--max-mb', type=float, default=1.0, help='skip nodes whose hires image is larger')
     ap.add_argument('--maxsize', default='auto',
                     help="getsf maxsize (arcsec), or 'auto' = the footprint radius of the model"
-                         " (median over the recovery tables, at least %g)" % MAXSIZE_MIN)
-    ap.add_argument('--rectab', default=None, help='recovery tables (default: those of paths.py)')
+                         " (from its true footprint mask, at least %g)" % MAXSIZE_MIN)
     ap.add_argument('--fluct', type=float, default=FLUCT_REL)
     ap.add_argument('--noise', type=float, default=NOISE_SIGMA)
     ap.add_argument('--clean', action='store_true')
@@ -358,9 +354,8 @@ def main():
     def ndir(n):
         return os.path.join(root, rel(n))
 
-    fr = footprint_radii(a.rectab)
     for n in nodes:
-        rf = fr.get((n['i'], n['j'], n['k']), np.nan)
+        rf = mask_radius(ndir(n))
         n['rfoot'] = rf
         n['maxsize'] = max(MAXSIZE_MIN, rf if np.isfinite(rf) else n['R_BE_as'])
         p = os.path.join(ndir(n), '+hires', '+results', IMAGE + '.fits')
