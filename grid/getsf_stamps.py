@@ -1,35 +1,37 @@
 #!/usr/bin/env python3
 """
 getsf_stamps.py -- extraction of every grid model by getsf in its own stamp,
-on the hires surface density at 13.5" (single image), with a fluctuating
-background and noise added, without and with the hicorrect correction.
+on the hires surface density at 13.5" (single image), with noise added (and
+optionally a fluctuating background), without and with the hicorrect correction.
 
 For every node and realization r:
   1. <work>/<node>/r<r>/+images/hi.surface.density.r13p5.fits =
-     (embedded, if smaller than 4 maxsize, in a larger image filled with its
-     outer level, as is its observational mask)
-     the model's hires image <node>/+hires/+results/hi.surface.density.r13p5.fits
-     + a scale-free fluctuating background of zero mean (power spectrum k^-3,
-       convolved with the 13.5" beam, standard deviation FLUCT_REL times the
-       envelope level of the image, measured in the annulus 1.2-1.5 R_BE)
+     the model's hires image <node>/+hires/+results/hi.surface.density.r13p5.fits,
+     extended, if smaller than 4.2 maxsize (the largest scales of getsf), with
+     its own azimuthally averaged radial profile;
      + Gaussian noise correlated over NOISE_CORR_AS, pixel standard deviation
        NOISE_SIGMA (cm^-2; 1.1e20 was measured in the hires surface density of
        the injection run 261130_a2);
+     + with --fluct > 0, a scale-free background of zero mean (power spectrum
+       k^-3, convolved with the 13.5" beam, standard deviation --fluct times the
+       envelope level, measured in the annulus 1.2-1.5 R_BE);
      the model's own hires image is not modified;
-  2. the model's observational mask hi.surface.density.r13p5.omask.fits is
-     copied to +images under the names of both images (.omask.fits and
-     .correct.omask.fits); hicorrect <that image> -g0=G0 in +images, giving
-     hi.surface.density.r13p5.correct.fits;
+  2. the model's observational mask hi.surface.density.r13p5.omask.fits,
+     extended likewise with its edge value, is written to +images under the
+     names of both images (.omask.fits and .correct.omask.fits);
+     hicorrect <image> -g0=G0 in +images gives hi.surface.density.r13p5.correct.fits;
   3. getsf in <work>/<node>/r<r>/<version>/runs for the versions uncorrected and
      hicorrected, with the configuration written from the template below (one
-     image, wavelength code 161; its single-wavelength extraction goes to
-     r<r>/<version>/161);
+     image, wavelength code 161, maxsize = the footprint radius of the model,
+     the median of phi w/2 over its samples in the recovery tables, at least
+     MAXSIZE_MIN); its single-wavelength extraction goes to r<r>/<version>/161;
   4. the catalogs *.ok.cat and *.ok.add.cat of each run are copied to
      <harvest>/<i>_<j>_<k>_r<r>_<version>.<suffix> (default <work>/+harvest),
      and the run folders are deleted with --clean.
 <work> is a separate folder with the same structure as the grid,
-<work>/cSD_<i>/<jprefix><j>/<k>; nothing is written in the grid itself.  Nodes already harvested
-are skipped, so the script can be interrupted and restarted.
+<work>/cSD_<i>/<jprefix><j>/<k>; nothing is written in the grid itself.
+Nodes already harvested are skipped, so the script can be interrupted and
+restarted.
 
 Usage:
     python3 getsf_stamps.py <grid_root> --work <dir> [--harvest <dir>] [--catalog FILE]
@@ -51,7 +53,7 @@ from scipy.ndimage import gaussian_filter
 
 PIX = 3.0
 BEAM = 13.5
-FLUCT_REL = 0.25
+FLUCT_REL = 0.0      # relative std of added background fluctuations (--fluct); none by default
 NOISE_SIGMA = 1.1e20
 NOISE_CORR_AS = 6.0
 G0 = 10
@@ -108,6 +110,27 @@ def read_catalog(path):
     return out
 
 
+MAXSIZE_MIN = 20.0    # arcsec, about 1.5 beams
+
+
+def footprint_radii(rectab):
+    """Median footprint radius (arcsec) of every node over its samples in the
+    recovery tables, phi w/2 (footprint factor times half the measured width on
+    the surface density band), as used by the pipeline."""
+    here = os.path.dirname(os.path.abspath(__file__))
+    sys.path.insert(0, os.path.join(here, '..', 'method'))
+    import mass_correction_pipeline_7 as mc
+    import paths
+    mc.VERBOSE = 0
+    S = mc.build_recovery_samples(paths.GRID_CATALOG, rectab or paths.GRID_RECTAB)
+    rf = np.asarray(S['cfoot']) * np.asarray(S['w_sd']) / 2.0
+    out = {}
+    for nd, v in zip(np.asarray(S['node']), rf):
+        if np.isfinite(v) and v > 0:
+            out.setdefault(tuple(int(t) for t in nd), []).append(v)
+    return {k: float(np.median(v)) for k, v in out.items()}
+
+
 def scale_free(shape, rng):
     """Gaussian random field with power spectrum k^-3, convolved with the beam, unit std."""
     ny, nx = shape
@@ -160,6 +183,39 @@ def pad_to(img, hdr, npix, value):
         if k in hdr:
             hdr[k] = hdr[k] + d
     return out, hdr, y0, x0
+
+
+def extend_radially(img, hdr, npix):
+    """Embed img in an npix x npix image (if smaller), filling the added pixels
+    with the azimuthally averaged radial profile of img at their distance from
+    the center (rings 1 pixel wide), and beyond the largest radius of img with
+    the profile value there; CRPIX1/2 are shifted accordingly.  The extension
+    thus continues the envelope of the model smoothly, without a step at the
+    edges of the original stamp."""
+    ny, nx = img.shape
+    py, px = max(0, npix - ny), max(0, npix - nx)
+    if not (py or px):
+        return img, hdr, 0
+    y0, x0 = py // 2, px // 2
+    cy, cx = (ny - 1) / 2.0, (nx - 1) / 2.0
+    y, x = np.mgrid[:ny, :nx]
+    ri = np.floor(np.hypot(x - cx, y - cy) + 0.5).astype(int)
+    fin = np.isfinite(img)
+    nr = ri.max() + 1
+    s = np.bincount(ri[fin], img[fin], nr); c = np.bincount(ri[fin], minlength=nr)
+    prof = np.where(c > 0, s / np.maximum(c, 1), np.nan)
+    good = np.isfinite(prof)
+    prof = np.interp(np.arange(nr), np.arange(nr)[good], prof[good])
+    NY, NX = ny + py, nx + px
+    Y, X = np.mgrid[:NY, :NX]
+    R = np.hypot(X - (cx + x0), Y - (cy + y0))
+    out = np.interp(R, np.arange(nr), prof)
+    out[y0:y0 + ny, x0:x0 + nx] = np.where(fin, img, out[y0:y0 + ny, x0:x0 + nx])
+    hdr = hdr.copy()
+    for k, d in (('CRPIX1', x0), ('CRPIX2', y0)):
+        if k in hdr:
+            hdr[k] = hdr[k] + d
+    return out, hdr, y0
 
 
 def outer_ring(img):
@@ -258,7 +314,10 @@ def main():
     ap.add_argument('--npilot', type=int, default=40)
     ap.add_argument('--realizations', type=int, default=1)
     ap.add_argument('--max-mb', type=float, default=1.0, help='skip nodes whose hires image is larger')
-    ap.add_argument('--maxsize', default='auto', help="getsf maxsize (arcsec), or 'auto' = max(80, 3 FWHM)")
+    ap.add_argument('--maxsize', default='auto',
+                    help="getsf maxsize (arcsec), or 'auto' = the footprint radius of the model"
+                         " (median over the recovery tables, at least %g)" % MAXSIZE_MIN)
+    ap.add_argument('--rectab', default=None, help='recovery tables (default: those of paths.py)')
     ap.add_argument('--fluct', type=float, default=FLUCT_REL)
     ap.add_argument('--noise', type=float, default=NOISE_SIGMA)
     ap.add_argument('--clean', action='store_true')
@@ -284,7 +343,11 @@ def main():
     def ndir(n):
         return os.path.join(root, rel(n))
 
+    fr = footprint_radii(a.rectab)
     for n in nodes:
+        rf = fr.get((n['i'], n['j'], n['k']), np.nan)
+        n['rfoot'] = rf
+        n['maxsize'] = max(MAXSIZE_MIN, rf if np.isfinite(rf) else n['R_BE_as'])
         p = os.path.join(ndir(n), '+hires', '+results', IMAGE + '.fits')
         n['img'] = p
         n['mb'] = os.path.getsize(p) / 1e6 if os.path.exists(p) else np.nan
@@ -313,8 +376,8 @@ def main():
           % (np.nanmedian(mb), np.nanpercentile(mb, 90), np.nanmax(mb)))
     if a.dry:
         for n in sel:
-            print('  %02d %02d %02d  %.2f MB  FWHM %.1f"  R_BE %.1f"' % (n['i'], n['j'], n['k'], n['mb'],
-                                                                   n['fwhm'], n['R_BE_as']))
+            print('  %02d %02d %02d  %.2f MB  FWHM %.1f"  R_BE %.1f"  footprint radius %.1f"  maxsize %.0f"'
+                  % (n['i'], n['j'], n['k'], n['mb'], n['fwhm'], n['R_BE_as'], n['rfoot'], n['maxsize']))
         return
 
     rng = np.random.default_rng(SEED + 1)
@@ -349,16 +412,15 @@ def main():
                       % (tag, rule, img.shape[1], img.shape[0], n['R_BE_as'] / PIX,
                          (~np.isfinite(img)).sum()), flush=True)
             # the image must cover the largest scales of getsf (4 maxsize): smaller
-            # stamps are embedded in a larger image filled with their outer level,
-            # and the fluctuations and noise then cover the whole image
-            ms = max(80.0, 3 * n['fwhm']) if a.maxsize == 'auto' else float(a.maxsize)
+            # stamps are first extended with their own radial profile, and the
+            # fluctuations and noise are then added over the whole image
+            ms = n['maxsize'] if a.maxsize == 'auto' else float(a.maxsize)
             need = int(np.ceil(4.0 * ms * 1.05 / PIX))
             need += (need - img.shape[0]) % 2                # keep the center on a pixel
-            edge = outer_ring(img)
-            img, hdr, y0, x0 = pad_to(img, hdr, need, edge if np.isfinite(edge) else level)
-            if y0 or x0:
-                hdr['PADDED'] = (y0, 'pixels added on each side (outer level)')
-            fl = a.fluct * level * scale_free(img.shape, rng)
+            img, hdr, y0 = extend_radially(img, hdr, need)
+            if y0:
+                hdr['PADDED'] = (y0, 'pixels added on each side (radial profile)')
+            fl = a.fluct * level * scale_free(img.shape, rng) if a.fluct > 0 else 0.0
             nz = gaussian_filter(rng.standard_normal(img.shape), NOISE_CORR_AS / 2.3548 / PIX)
             nz *= a.noise / nz.std()
             hdr['FLUCTREL'] = (a.fluct, 'relative std of added fluctuations')
