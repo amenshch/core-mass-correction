@@ -155,28 +155,68 @@ ANSI = re.compile(r'\x1b\[[0-9;?]*[ -/]*[@-~]|\x1b[()][0-9A-Za-z]|\x1b[=>]|\r')
 
 
 SCREEN = True
+IDLE_ENTER = 1.5      # seconds without output after a partial line (a prompt): press Enter
+IDLE_FALLBACK = 60.0  # seconds without any output: press Enter once more
 
 
 def run(cmd, cwd, log):
-    """Run cmd in cwd, answering every prompt with Enter (an endless stream of
-    empty lines from 'yes ""' on its standard input).  Its output is shown on
-    the screen as it comes (unless --quiet), and appended to log with the
-    terminal control sequences of the highlighting removed."""
-    env = dict(os.environ)
+    """Run cmd in cwd on a pseudo-terminal, so that its stty calls and keyboard
+    reads work as in an interactive shell, and press Enter whenever it waits at
+    a prompt: after IDLE_ENTER seconds without output following an unfinished
+    line, and after IDLE_FALLBACK seconds without any output.  The output is
+    shown on the screen as it comes (unless --quiet), and appended to log with
+    the terminal control sequences of the highlighting removed."""
+    import pty
+    import select
     with open(log, 'a') as f:
         f.write('\n$ %s   (in %s)\n' % (' '.join(cmd), cwd)); f.flush()
-        enter = subprocess.Popen(['yes', ''], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
-        p = subprocess.Popen(cmd, cwd=cwd, env=env, stdout=subprocess.PIPE,
-                             stderr=subprocess.STDOUT, stdin=enter.stdout)
-        enter.stdout.close()
-        for line in p.stdout:
-            text = line.decode('utf-8', 'replace')
-            if SCREEN:
-                sys.stdout.write(text); sys.stdout.flush()
-            f.write(ANSI.sub('', text)); f.flush()
-        rc = p.wait()
-        enter.kill(); enter.wait()
-        return rc
+        pid, fd = pty.fork()
+        if pid == 0:                                  # child: the pty is its terminal
+            try:
+                os.chdir(cwd)
+                os.execvp(cmd[0], cmd)
+            finally:
+                os._exit(127)
+        os.set_blocking(fd, False)
+        partial, last, answered = b'', time.time(), False
+        while True:
+            r, _, _ = select.select([fd], [], [], 0.5)
+            if r:
+                try:
+                    data = os.read(fd, 65536)
+                except (OSError, BlockingIOError):
+                    data = b''
+                if not data:
+                    break
+                last = time.time()
+                text = data.decode('utf-8', 'replace')
+                if SCREEN:
+                    sys.stdout.write(text); sys.stdout.flush()
+                f.write(ANSI.sub('', text)); f.flush()
+                tail = data.rsplit(b'\n', 1)
+                partial = tail[-1] if len(tail) > 1 else partial + data
+                answered = False
+                continue
+            idle = time.time() - last
+            done, status = os.waitpid(pid, os.WNOHANG)
+            if done:
+                break
+            pending = ANSI.sub('', partial.decode('utf-8', 'replace')).strip()
+            if (pending and not answered and idle > IDLE_ENTER) or idle > IDLE_FALLBACK:
+                try:
+                    os.write(fd, b'\r')
+                except (OSError, BlockingIOError):
+                    pass
+                answered, last = True, time.time()
+        try:
+            os.close(fd)
+        except OSError:
+            pass
+        try:
+            _, status = os.waitpid(pid, 0)
+        except ChildProcessError:
+            return 0
+        return os.waitstatus_to_exitcode(status)
 
 
 def main():
