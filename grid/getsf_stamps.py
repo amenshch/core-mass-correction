@@ -31,6 +31,7 @@ For every node and realization r:
      and the run folders are deleted with --clean.
 <work> is a separate folder with the same structure as the grid,
 <work>/cSD_<i>/<jprefix><j>/<k>; nothing is written in the grid itself.
+Models too faint to be detected are skipped (--min-peak-noise, --min-ratio).
 Nodes already harvested are skipped, so the script can be interrupted and
 restarted.
 
@@ -107,7 +108,7 @@ def read_catalog(path):
     for r in rows:
         out.append(dict(i=int(r[c['i']]), j=int(r[c['j']]), k=int(r[c['k']]),
                         R_BE_as=float(r[c['R_BE_as']]), SD_emb=float(r[c['SD_emb']]),
-                        fwhm=float(r[c['FWHMSDbsl']])))
+                        fwhm=float(r[c['FWHMSDbsl']]), peak=float(r[c['ICSDbsl']])))
     return out
 
 
@@ -330,6 +331,10 @@ def main():
                     help="getsf maxsize (arcsec), or 'auto' = the footprint radius of the model"
                          " (from its true footprint mask, at least %g)" % MAXSIZE_MIN)
     ap.add_argument('--fluct', type=float, default=FLUCT_REL)
+    ap.add_argument('--min-peak-noise', type=float, default=5.0,
+                    help='skip models whose central surface density ICSDbsl is below this many noise sigmas')
+    ap.add_argument('--min-ratio', type=float, default=0.2,
+                    help='skip models whose ICSDbsl is below this fraction of the envelope SD_emb')
     ap.add_argument('--noise', type=float, default=NOISE_SIGMA)
     ap.add_argument('--clean', action='store_true')
     ap.add_argument('--dry', action='store_true', help='only list the nodes and image sizes')
@@ -361,7 +366,10 @@ def main():
         p = os.path.join(ndir(n), '+hires', '+results', IMAGE + '.fits')
         n['img'] = p
         n['mb'] = os.path.getsize(p) / 1e6 if os.path.exists(p) else np.nan
-    have = [n for n in nodes if np.isfinite(n['mb']) and n['mb'] <= a.max_mb]
+    bright = lambda n: (n['peak'] >= a.min_peak_noise * a.noise and n['peak'] >= a.min_ratio * n['SD_emb'])
+    have = [n for n in nodes if np.isfinite(n['mb']) and n['mb'] <= a.max_mb and bright(n)]
+    print('%d nodes bright enough: central surface density ICSDbsl >= %g x noise and >= %g x SD_emb'
+          % (sum(bright(n) for n in nodes), a.min_peak_noise, a.min_ratio))
     if a.nodes == 'all':
         sel = have
     elif a.nodes == 'pilot':
@@ -380,7 +388,7 @@ def main():
                    if ln.strip() and ln[0] != '#')
         sel = [n for n in have if (n['i'], n['j'], n['k']) in want]
     mb = np.array([n['mb'] for n in nodes], float)
-    print('%d nodes; %d with a hires image; %d of them <= %.1f MB; %d selected'
+    print('%d nodes; %d with a hires image; %d of them bright enough and <= %.1f MB; %d selected'
           % (len(nodes), np.isfinite(mb).sum(), len(have), a.max_mb, len(sel)))
     print('hires image sizes (MB): median %.2f, 90th %.2f, max %.2f'
           % (np.nanmedian(mb), np.nanpercentile(mb, 90), np.nanmax(mb)))
