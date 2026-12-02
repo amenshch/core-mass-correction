@@ -132,7 +132,8 @@ def envelope_level(img, r_be_pix):
     if not fin.any():
         return np.nan, 'no finite pixels'
     rmax = min(nx, ny) / 2 - 1
-    lo, hi = min(1.2 * r_be_pix, 0.7 * rmax), min(1.5 * r_be_pix, rmax)
+    lo = min(1.2 * r_be_pix, 0.7 * rmax)
+    hi = min(max(1.5 * r_be_pix, lo + 3), rmax)
     m = (r >= lo) & (r <= hi) & fin
     if m.sum() >= 20:
         return float(np.median(img[m])), 'annulus 1.2-1.5 R_BE'
@@ -154,16 +155,22 @@ ANSI = re.compile(r'\x1b\[[0-9;?]*[ -/]*[@-~]|\x1b[()][0-9A-Za-z]|\x1b[=>]|\r')
 
 
 def run(cmd, cwd, log):
-    """Run cmd in cwd, appending its output to log with the terminal control
-    sequences of the highlighting removed (TERM=dumb and NO_COLOR are also set)."""
+    """Run cmd in cwd, answering every prompt with Enter (an endless stream of
+    empty lines from 'yes ""' on its standard input), and append its output to
+    log with the terminal control sequences of the highlighting removed
+    (TERM=dumb and NO_COLOR are also set)."""
     env = dict(os.environ, TERM='dumb', NO_COLOR='1')
     with open(log, 'a') as f:
         f.write('\n$ %s   (in %s)\n' % (' '.join(cmd), cwd)); f.flush()
+        enter = subprocess.Popen(['yes', ''], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
         p = subprocess.Popen(cmd, cwd=cwd, env=env, stdout=subprocess.PIPE,
-                             stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL)
+                             stderr=subprocess.STDOUT, stdin=enter.stdout)
+        enter.stdout.close()
         for line in p.stdout:
-            f.write(ANSI.sub('', line.decode('utf-8', 'replace')))
-        return p.wait()
+            f.write(ANSI.sub('', line.decode('utf-8', 'replace'))); f.flush()
+        rc = p.wait()
+        enter.kill(); enter.wait()
+        return rc
 
 
 def main():
@@ -246,10 +253,13 @@ def main():
             img = img.astype(float)
             level, rule = envelope_level(img, n['R_BE_as'] / PIX)
             if not np.isfinite(level) or level <= 0:
-                print('  %s r%d: no envelope level (%s, %d of %d pixels finite); skipped'
-                      % (tag, r, rule, np.isfinite(img).sum(), img.size), flush=True)
-                continue
-            if rule != 'annulus 1.2-1.5 R_BE':
+                fin = img[np.isfinite(img)]
+                print('  %s: envelope level %s from the %s (image %dx%d, values min %.3g median %.3g'
+                      ' max %.3g); SD_emb = %.3g of the catalog used instead'
+                      % (tag, level, rule, img.shape[1], img.shape[0], fin.min(), np.median(fin),
+                         fin.max(), n['SD_emb']), flush=True)
+                level, rule = n['SD_emb'], 'catalog SD_emb'
+            if rule not in ('annulus 1.2-1.5 R_BE', 'catalog SD_emb'):
                 print('  %s: envelope level from the %s (image %dx%d, R_BE %.1f pixels, %d NaN)'
                       % (tag, rule, img.shape[1], img.shape[0], n['R_BE_as'] / PIX,
                          (~np.isfinite(img)).sum()), flush=True)
