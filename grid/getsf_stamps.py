@@ -14,7 +14,9 @@ For every node and realization r:
        NOISE_SIGMA (cm^-2; 1.1e20 was measured in the hires surface density of
        the injection run 261130_a2);
      the model's own hires image is not modified;
-  2. hicorrect <that image> -g0=G0 in +images, giving
+  2. the model's observational mask hi.surface.density.r13p5.omask.fits is
+     copied to +images under the names of both images (.omask.fits and
+     .correct.omask.fits); hicorrect <that image> -g0=G0 in +images, giving
      hi.surface.density.r13p5.correct.fits;
   3. getsf in <work>/<node>/r<r>/<version>/+runs for the versions uncorrected and
      hicorrected, with the configuration written from the template below (one
@@ -35,6 +37,7 @@ Usage:
 import argparse
 import glob
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -147,10 +150,20 @@ def write_fits(path, data, hdr):
         f[0].header['BZERO'] = 0.0
 
 
+ANSI = re.compile(r'\x1b\[[0-9;?]*[ -/]*[@-~]|\x1b[()][0-9A-Za-z]|\x1b[=>]|\r')
+
+
 def run(cmd, cwd, log):
+    """Run cmd in cwd, appending its output to log with the terminal control
+    sequences of the highlighting removed (TERM=dumb and NO_COLOR are also set)."""
+    env = dict(os.environ, TERM='dumb', NO_COLOR='1')
     with open(log, 'a') as f:
         f.write('\n$ %s   (in %s)\n' % (' '.join(cmd), cwd)); f.flush()
-        return subprocess.call(cmd, cwd=cwd, stdout=f, stderr=subprocess.STDOUT)
+        p = subprocess.Popen(cmd, cwd=cwd, env=env, stdout=subprocess.PIPE,
+                             stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL)
+        for line in p.stdout:
+            f.write(ANSI.sub('', line.decode('utf-8', 'replace')))
+        return p.wait()
 
 
 def main():
@@ -247,6 +260,14 @@ def main():
             hdr['ENVLEVEL'] = (level, 'envelope level (cm^-2)')
             hdr['NOISE'] = (a.noise, 'pixel std of added noise (cm^-2)')
             write_fits(os.path.join(idir, IMAGE + '.fits'), img + fl + nz, hdr)
+            # the observational mask of the model image, under the names getsf
+            # expects for the uncorrected and the corrected image
+            om = n['img'][:-len('.fits')] + '.omask.fits'
+            if not os.path.exists(om):
+                print('  %s r%d: no observational mask %s; skipped' % (tag, r, om), flush=True)
+                continue
+            for nm in (IMAGE + '.omask.fits', IMAGE + '.correct.omask.fits'):
+                shutil.copy(om, os.path.join(idir, nm))
             if run(['hicorrect', IMAGE + '.fits', '-g0=%g' % G0], idir, log) != 0 or \
                     not os.path.exists(os.path.join(idir, IMAGE + '.correct.fits')):
                 print('  %s r%d: hicorrect failed, see %s' % (tag, r, log)); continue
