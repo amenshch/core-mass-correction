@@ -190,6 +190,7 @@ def main():
     ap.add_argument('--clean', action='store_true')
     ap.add_argument('--dry', action='store_true', help='only list the nodes and image sizes')
     a = ap.parse_args()
+    sys.stdout.reconfigure(line_buffering=True)      # immediate output also through a pipe (tee)
     root = os.path.abspath(a.root)
     work = os.path.abspath(a.work)
     if work == root or work.startswith(root + os.sep):
@@ -246,6 +247,8 @@ def main():
             if os.path.exists(done):
                 continue
             t0 = time.time()
+            print('[%d/%d] %s r%d started %s (hires image %.2f MB); progress in %s'
+                  % (c, len(sel), tag, r, time.strftime('%H:%M:%S'), n['mb'], log))
             rdir = os.path.join(work, rel(n), 'r%d' % r)
             idir = os.path.join(rdir, '+images')
             os.makedirs(idir, exist_ok=True)
@@ -287,6 +290,7 @@ def main():
                 os.makedirs(wdir, exist_ok=True)
                 open(os.path.join(wdir, '+getsf.cfg'), 'w').write(
                     CFG.format(maxsize='%.0f' % ms, imgdir=idir, image=name))
+                print('    getsf %s ...' % ver)
                 run(['getsf'], wdir, log)
                 cats = glob.glob(os.path.join(wdir, '**', '+catalogs', '*.s.sources.ok*.cat'), recursive=True)
                 for cp in cats:
