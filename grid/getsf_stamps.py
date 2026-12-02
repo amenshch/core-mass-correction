@@ -233,7 +233,7 @@ def write_fits(path, data, hdr):
         f[0].header['BZERO'] = 0.0
 
 
-ANSI = re.compile(r'\x1b\[[0-9;?]*[ -/]*[@-~]|\x1b[()][0-9A-Za-z]|\x1b[=>]|\r')
+ANSI = re.compile(r'\x1b\[[0-9;?]*[ -/]*[@-~]|\x1b[()][0-9A-Za-z]|\x1b[%#][0-9A-Za-z@]|\x1b[=>78DEHMc]|\r')
 
 
 SCREEN = True
@@ -244,7 +244,8 @@ IDLE_FALLBACK = 60.0  # seconds without any output: press Enter once more
 
 def run(cmd, cwd, log):
     """Run cmd in cwd on a pseudo-terminal, so that its stty calls and keyboard
-    reads work as in an interactive shell; its prompts time out by themselves.
+    reads work as in an interactive shell; its prompts time out by themselves,
+    and what is typed on the keyboard (Enter) is passed on to it.
     With ENTER (--enter), Enter is pressed whenever it waits at a prompt: after
     IDLE_ENTER seconds without output following an unfinished line, and after
     IDLE_FALLBACK seconds without any output.  The output is
@@ -263,8 +264,22 @@ def run(cmd, cwd, log):
                 os._exit(127)
         os.set_blocking(fd, False)
         partial, last, answered = b'', time.time(), False
+        kbd = [sys.stdin] if sys.stdin is not None and sys.stdin.isatty() else []
         while True:
-            r, _, _ = select.select([fd], [], [], 0.5)
+            r, _, _ = select.select([fd] + kbd, [], [], 0.5)
+            if kbd and sys.stdin in r:                # keyboard input -> the program
+                try:
+                    key = os.read(sys.stdin.fileno(), 1024)
+                except OSError:
+                    key = b''
+                if key:
+                    try:
+                        os.write(fd, key.replace(b'\n', b'\r'))
+                    except OSError:
+                        pass
+                else:
+                    kbd = []
+                r = [x for x in r if x is not sys.stdin]
             if r:
                 try:
                     data = os.read(fd, 65536)
