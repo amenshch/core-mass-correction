@@ -231,9 +231,11 @@ def outer_ring(img):
 def measured_snr(img, fwhm_as):
     """Detectability of the core in a prepared image, as getsf will see it:
     the central excess (mean of the 3 x 3 central pixels minus the median of
-    the annulus 2-3 FWHM) divided by the noise measured in that annulus
-    (1.4826 MAD of the image minus its 7 x 7 median filter).  The noise is thus
-    the actual one of the image, including any amplification by hicorrect."""
+    the annulus 2-3 FWHM) divided by the noise measured in the image corners,
+    outside the inscribed circle and farthest from the core (1.4826 MAD of the
+    image minus its 7 x 7 median filter there; the annulus if the corners have
+    fewer than 20 pixels).  The noise is thus the actual one of the image,
+    including any amplification by hicorrect, and not affected by the core."""
     from scipy.ndimage import median_filter
     ny, nx = img.shape
     cy, cx = (ny - 1) // 2, (nx - 1) // 2
@@ -245,7 +247,8 @@ def measured_snr(img, fwhm_as):
     if ann.sum() < 20:
         return np.nan, np.nan, np.nan
     a = np.where(np.isfinite(img), img, np.nanmedian(img))
-    res = (a - median_filter(a, size=7))[ann]
+    corners = (r > rmax) & np.isfinite(img)
+    res = (a - median_filter(a, size=7))[corners if corners.sum() >= 20 else ann]
     sig = 1.4826 * np.median(np.abs(res - np.median(res)))
     exc = float(np.mean(a[cy - 1:cy + 2, cx - 1:cx + 2]) - np.median(a[ann]))
     return exc / sig if sig > 0 else np.nan, exc, sig
