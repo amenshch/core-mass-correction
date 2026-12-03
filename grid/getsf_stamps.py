@@ -490,6 +490,18 @@ def main():
             if run(['hicorrect', IMAGE + '.fits', '-g0=%g' % G0], idir, log) != 0 or \
                     not os.path.exists(os.path.join(idir, IMAGE + '.correct.fits')):
                 print('  %s r%d: hicorrect failed, see %s' % (tag, r, log)); continue
+            # getsf compares the header cards of an image and its mask literally,
+            # and hicorrect writes CRPIX# in another format (1.6000000000000E+02,
+            # not 160.0): each mask is rewritten with the unmodified header of its image
+            for img_nm in (IMAGE, IMAGE + '.correct'):
+                ih = fits.getheader(os.path.join(idir, img_nm + '.fits'))
+                for k in ('BSCALE', 'BZERO'):
+                    ih.remove(k, ignore_missing=True)
+                fits.writeto(os.path.join(idir, img_nm + '.omask.fits'), mk.astype(np.float32), ih,
+                             overwrite=True)
+                with fits.open(os.path.join(idir, img_nm + '.omask.fits'), mode='update') as f:
+                    f[0].header['BSCALE'] = 1.0
+                    f[0].header['BZERO'] = 0.0
             # skip the node if the core is not clearly above the actual noise of
             # either image (the noise of the corrected image is amplified)
             snr = {}
