@@ -31,7 +31,11 @@ For every node and realization r:
      and the run folders are deleted with --clean.
 <work> is a separate folder with the same structure as the grid,
 <work>/cSD_<i>/<jprefix><j>/<k>; nothing is written in the grid itself.
-Models too faint to be detected are skipped (--min-peak-noise, --min-ratio).
+Models too faint to be detected are skipped: before the run, by their catalog
+peak (--min-peak-noise, --min-ratio); after the images are prepared, by the
+signal-to-noise ratio of the core measured in both images (--min-snr), whose
+noise includes any amplification by hicorrect; such nodes are listed in
+<harvest>/skipped_faint.txt.
 Nodes already harvested are skipped, so the script can be interrupted and
 restarted.
 
@@ -224,6 +228,29 @@ def outer_ring(img):
     return float(np.median(v)) if v.size else np.nan
 
 
+def measured_snr(img, fwhm_as):
+    """Detectability of the core in a prepared image, as getsf will see it:
+    the central excess (mean of the 3 x 3 central pixels minus the median of
+    the annulus 2-3 FWHM) divided by the noise measured in that annulus
+    (1.4826 MAD of the image minus its 7 x 7 median filter).  The noise is thus
+    the actual one of the image, including any amplification by hicorrect."""
+    from scipy.ndimage import median_filter
+    ny, nx = img.shape
+    cy, cx = (ny - 1) // 2, (nx - 1) // 2
+    y, x = np.mgrid[:ny, :nx]
+    r = np.hypot(x - cx, y - cy) * PIX
+    rmax = (min(nx, ny) / 2 - 1) * PIX
+    lo, hi = min(2 * fwhm_as, 0.6 * rmax), min(3 * fwhm_as, rmax)
+    ann = (r >= lo) & (r <= hi) & np.isfinite(img)
+    if ann.sum() < 20:
+        return np.nan, np.nan, np.nan
+    a = np.where(np.isfinite(img), img, np.nanmedian(img))
+    res = (a - median_filter(a, size=7))[ann]
+    sig = 1.4826 * np.median(np.abs(res - np.median(res)))
+    exc = float(np.mean(a[cy - 1:cy + 2, cx - 1:cx + 2]) - np.median(a[ann]))
+    return exc / sig if sig > 0 else np.nan, exc, sig
+
+
 def write_fits(path, data, hdr):
     fits.writeto(path, data.astype(np.float32), hdr, overwrite=True)
     with fits.open(path, mode='update') as f:
@@ -331,8 +358,11 @@ def main():
                     help="getsf maxsize (arcsec), or 'auto' = the footprint radius of the model"
                          " (from its true footprint mask, at least %g)" % MAXSIZE_MIN)
     ap.add_argument('--fluct', type=float, default=FLUCT_REL)
-    ap.add_argument('--min-peak-noise', type=float, default=10.0,
+    ap.add_argument('--min-peak-noise', type=float, default=5.0,
                     help='skip models whose central surface density ICSDbsl is below this many noise sigmas')
+    ap.add_argument('--min-snr', type=float, default=10.0,
+                    help='skip a node if the measured S/N of its core in either prepared image is lower'
+                         ' (0 to disable); its noise includes the amplification by hicorrect')
     ap.add_argument('--min-ratio', type=float, default=0.2,
                     help='skip models whose ICSDbsl is below this fraction of the envelope SD_emb')
     ap.add_argument('--noise', type=float, default=NOISE_SIGMA)
@@ -398,12 +428,14 @@ def main():
                   % (n['i'], n['j'], n['k'], n['mb'], n['fwhm'], n['R_BE_as'], n['rfoot'], n['maxsize']))
         return
 
+    sk = os.path.join(harvest, 'skipped_faint.txt')
+    skipped = set(' '.join(l.split()[:2]) for l in open(sk)) if os.path.exists(sk) else set()
     rng = np.random.default_rng(SEED + 1)
     for c, n in enumerate(sel, 1):
         tag = '%02d_%02d_%02d' % (n['i'], n['j'], n['k'])
         for r in range(1, a.realizations + 1):
             done = os.path.join(harvest, '%s_r%d_hicorrected.ok.cat' % (tag, r))
-            if os.path.exists(done):
+            if os.path.exists(done) or ('%s r%d' % (tag, r)) in skipped:
                 continue
             t0 = time.time()
             print('[%d/%d] %s r%d started %s (hires image %.2f MB); progress in %s'
@@ -455,6 +487,22 @@ def main():
             if run(['hicorrect', IMAGE + '.fits', '-g0=%g' % G0], idir, log) != 0 or \
                     not os.path.exists(os.path.join(idir, IMAGE + '.correct.fits')):
                 print('  %s r%d: hicorrect failed, see %s' % (tag, r, log)); continue
+            # skip the node if the core is not clearly above the actual noise of
+            # either image (the noise of the corrected image is amplified)
+            snr = {}
+            for ver, name in (('uncorrected', IMAGE), ('hicorrected', IMAGE + '.correct')):
+                snr[ver] = measured_snr(fits.getdata(os.path.join(idir, name + '.fits')).astype(float),
+                                        n['fwhm'])
+            low = min(v[0] for v in snr.values() if np.isfinite(v[0])) if any(
+                np.isfinite(v[0]) for v in snr.values()) else np.nan
+            msg = ', '.join('%s %.1f (excess %.3g, noise %.3g)' % (k, *v) for k, v in snr.items())
+            if a.min_snr > 0 and not (low >= a.min_snr):
+                print('  %s r%d: measured S/N %s below %g; skipped' % (tag, r, msg, a.min_snr), flush=True)
+                open(os.path.join(harvest, 'skipped_faint.txt'), 'a').write('%s r%d %s\n' % (tag, r, msg))
+                if a.clean:
+                    shutil.rmtree(rdir, ignore_errors=True)
+                continue
+            print('    measured S/N: %s' % msg)
             for ver, name in (('uncorrected', IMAGE), ('hicorrected', IMAGE + '.correct')):
                 wdir = os.path.join(rdir, ver, 'runs')       # '../161' is then rdir/<ver>/161
                 os.makedirs(wdir, exist_ok=True)
