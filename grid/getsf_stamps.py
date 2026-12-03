@@ -33,8 +33,9 @@ For every node and realization r:
 <work>/cSD_<i>/<jprefix><j>/<k>; nothing is written in the grid itself.
 Models too faint to be detected are skipped: before the run, by their catalog
 peak (--min-peak-noise, --min-ratio); after the images are prepared, by the
-signal-to-noise ratio of the core measured in both images (--min-snr), whose
-noise includes any amplification by hicorrect; such nodes are listed in
+signal-to-noise ratio of the core measured in the uncorrected image
+(--min-snr; hicorrect sets negative values to zero, so the noise of the
+corrected image cannot be measured reliably); such nodes are listed in
 <harvest>/skipped_faint.txt.
 Nodes already harvested are skipped, so the script can be interrupted and
 restarted.
@@ -367,8 +368,8 @@ def main():
     ap.add_argument('--min-peak-noise', type=float, default=5.0,
                     help='skip models whose central surface density ICSDbsl is below this many noise sigmas')
     ap.add_argument('--min-snr', type=float, default=10.0,
-                    help='skip a node if the measured S/N of its core in either prepared image is lower'
-                         ' (0 to disable); its noise includes the amplification by hicorrect')
+                    help='skip a node if the S/N of its core measured in the uncorrected image is lower'
+                         ' (0 to disable)')
     ap.add_argument('--min-ratio', type=float, default=0.2,
                     help='skip models whose ICSDbsl is below this fraction of the envelope SD_emb')
     ap.add_argument('--noise', type=float, default=NOISE_SIGMA)
@@ -515,14 +516,15 @@ def main():
                 with fits.open(os.path.join(idir, img_nm + '.omask.fits'), mode='update') as f:
                     f[0].header['BSCALE'] = 1.0
                     f[0].header['BZERO'] = 0.0
-            # skip the node if the core is not clearly above the actual noise of
-            # either image (the noise of the corrected image is amplified)
+            # skip the node if the core is not clearly above the noise of the
+            # uncorrected image; the S/N of the corrected image is only reported,
+            # because hicorrect sets negative values (noise at the low-Sigma
+            # borders) to zero, which makes the noise measured there too low
             snr = {}
             for ver, name in (('uncorrected', IMAGE), ('hicorrected', IMAGE + '.correct')):
                 snr[ver] = measured_snr(fits.getdata(os.path.join(idir, name + '.fits')).astype(float),
                                         n['fwhm'])
-            low = min(v[0] for v in snr.values() if np.isfinite(v[0])) if any(
-                np.isfinite(v[0]) for v in snr.values()) else np.nan
+            low = snr['uncorrected'][0]
             msg = ', '.join('%s %.1f (excess %.3g, noise %.3g)' % (k, *v) for k, v in snr.items())
             if a.min_snr > 0 and not (low >= a.min_snr):
                 print('  %s r%d: measured S/N %s below %g; skipped' % (tag, r, msg, a.min_snr), flush=True)
