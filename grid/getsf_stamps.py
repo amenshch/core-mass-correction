@@ -7,18 +7,22 @@ optionally a fluctuating background), without and with the hicorrect correction.
 For every node and realization r:
   1. <work>/<node>/r<r>/+images/hi.surface.density.r13p5.fits =
      the model's hires image <node>/+hires/+results/hi.surface.density.r13p5.fits,
-     extended, if smaller than 4.2 maxsize (the largest scales of getsf), with
-     its own azimuthally averaged radial profile;
+     with its zeroed border strips (made by hires) and other zero or masked
+     pixels treated as missing, extended, if smaller than 4.2 maxsize (the
+     largest scales of getsf), with its own azimuthally averaged radial
+     profile, which also refills the missing pixels;
      + Gaussian noise correlated over NOISE_CORR_AS, pixel standard deviation
        NOISE_SIGMA (cm^-2; 1.1e20 was measured in the hires surface density of
        the injection run 261130_a2);
      + with --fluct > 0, a scale-free background of zero mean (power spectrum
        k^-3, convolved with the 13.5" beam, standard deviation --fluct times the
        envelope level, measured in the annulus 1.2-1.5 R_BE);
-     the model's own hires image is not modified;
-  2. the model's observational mask hi.surface.density.r13p5.omask.fits,
-     extended likewise with its edge value, is written to +images under the
-     names of both images (.omask.fits and .correct.omask.fits);
+     then a zeroed strip of the original width (at least 3 pixels) is made
+     again along the new borders; the model's own hires image is not modified;
+  2. the observational mask is 1 inside that strip and 0 in it, written to
+     +images under the names of both images (.omask.fits and
+     .correct.omask.fits; rewritten after hicorrect with the exact headers of
+     their images);
      hicorrect <image> -g0=G0 in +images gives hi.surface.density.r13p5.correct.fits;
   3. getsf in <work>/<node>/r<r>/<version>/runs for the versions uncorrected and
      hicorrected, with the configuration written from the template below (one
@@ -232,7 +236,7 @@ def outer_ring(img):
     return float(np.median(v)) if v.size else np.nan
 
 
-def measured_snr(img, fwhm_as):
+def measured_snr(img, fwhm_as, strip=0):
     """Detectability of the core in a prepared image, as getsf will see it:
     the central excess (mean of the 3 x 3 central pixels minus the median of
     the annulus 2-3 FWHM) divided by the noise measured in the image corners,
@@ -251,7 +255,9 @@ def measured_snr(img, fwhm_as):
     if ann.sum() < 20:
         return np.nan, np.nan, np.nan
     a = np.where(np.isfinite(img), img, np.nanmedian(img))
-    corners = (r > rmax) & np.isfinite(img)
+    inside = np.zeros(img.shape, bool)
+    inside[strip:ny - strip, strip:nx - strip] = True
+    corners = (r > rmax) & np.isfinite(img) & inside
     res = (a - median_filter(a, size=7))[corners if corners.sum() >= 20 else ann]
     sig = 1.4826 * np.median(np.abs(res - np.median(res)))
     exc = float(np.mean(a[cy - 1:cy + 2, cx - 1:cx + 2]) - np.median(a[ann]))
@@ -464,6 +470,17 @@ def main():
                 continue
             img, hdr = fits.getdata(n['img'], header=True)
             img = img.astype(float)
+            mk0 = fits.getdata(om).astype(float)
+            # hires zeroes strips of a few pixels along the image borders (and the
+            # mask there): they are treated as missing, refilled by the radial
+            # extension below, and recreated with the same width at the new borders
+            bad = ~np.isfinite(img) | (img == 0) | ~(mk0 > 0)
+            strip = 0
+            while strip < min(img.shape) // 2 and bad[strip, :].all() and bad[-1 - strip, :].all() \
+                    and bad[:, strip].all() and bad[:, -1 - strip].all():
+                strip += 1
+            strip = max(strip, 3)
+            img[bad] = np.nan
             level, rule = envelope_level(img, n['R_BE_as'] / PIX)
             if not np.isfinite(level) or level <= 0:
                 fin = img[np.isfinite(img)]
@@ -482,6 +499,7 @@ def main():
             ms = n['maxsize'] if a.maxsize == 'auto' else float(a.maxsize)
             need = int(np.ceil(4.0 * ms * 1.05 / PIX))
             need += (need - img.shape[0]) % 2                # keep the center on a pixel
+            need = max(need, img.shape[0])
             img, hdr, y0 = extend_radially(img, hdr, need)
             if y0:
                 hdr['PADDED'] = (y0, 'pixels added on each side (radial profile)')
@@ -493,14 +511,16 @@ def main():
             hdr['FLUCTREL'] = (a.fluct, 'relative std of added fluctuations')
             hdr['ENVLEVEL'] = (level, 'envelope level (cm^-2)')
             hdr['NOISE'] = (a.noise, 'pixel std of added noise (cm^-2)')
-            write_fits(os.path.join(idir, IMAGE + '.fits'), img + fl + nz, hdr)
+            out = img + fl + nz
+            mk = np.ones(out.shape)
+            for arr in (out, mk):
+                arr[:strip, :] = 0; arr[-strip:, :] = 0; arr[:, :strip] = 0; arr[:, -strip:] = 0
+            hdr['STRIP'] = (strip, 'zeroed border strip (pixels), as made by hires')
+            write_fits(os.path.join(idir, IMAGE + '.fits'), out, hdr)
             # the observational mask of the model image, under the names getsf
             # expects for the uncorrected and the corrected image
-            mk, mh = fits.getdata(om, header=True)
-            mk = mk.astype(float)
-            mk, mh, _, _ = pad_to(mk, mh, img.shape[0], outer_ring(mk))
             for nm in (IMAGE + '.omask.fits', IMAGE + '.correct.omask.fits'):
-                write_fits(os.path.join(idir, nm), mk, mh)
+                write_fits(os.path.join(idir, nm), mk, hdr)
             if run(['hicorrect', IMAGE + '.fits', '-g0=%g' % G0], idir, log) != 0 or \
                     not os.path.exists(os.path.join(idir, IMAGE + '.correct.fits')):
                 print('  %s r%d: hicorrect failed, see %s' % (tag, r, log)); continue
@@ -523,7 +543,7 @@ def main():
             snr = {}
             for ver, name in (('uncorrected', IMAGE), ('hicorrected', IMAGE + '.correct')):
                 snr[ver] = measured_snr(fits.getdata(os.path.join(idir, name + '.fits')).astype(float),
-                                        n['fwhm'])
+                                        n['fwhm'], strip + 1)
             low = snr['uncorrected'][0]
             msg = ', '.join('%s %.1f (excess %.3g, noise %.3g)' % (k, *v) for k, v in snr.items())
             if a.min_snr > 0 and not (low >= a.min_snr):
