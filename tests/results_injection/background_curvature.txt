@@ -1,0 +1,52 @@
+True field simsky6.w40.surfdens.r13p5.fits: median 5.83e+21 cm^-2; one pixel of 1e21 cm^-2 = 0.000321 Msun
+
+261130_simsky_s3001_a2, uncorrected: 232 cores with a corrected mass
+  footprint radius (arcsec): median 39.7;  true background inside / at the edge: median 0.991 (10th 0.963, 90th 1.023)
+  background-shape mass dM / M_BE: median -0.015, 10th -0.087, 90th +0.062; |dM| > 20% of M_BE for 2% of the cores
+  surface density mass   / M_BE: n  232  median  0.630  10th  0.190  90th  0.838  scatter  2.01  within 2x   67%
+                         rank correlation of log(M/M_BE) with dM/M_BE: +0.27
+  reported M_INIT        / M_BE: n  232  median  0.723  10th  0.243  90th  1.034  scatter  1.93  within 2x   79%
+                         rank correlation of log(M/M_BE) with dM/M_BE: +0.34
+  four observables       / M_BE: n  232  median  0.838  10th  0.283  90th  1.183  scatter  1.94  within 2x   82%
+                         rank correlation of log(M/M_BE) with dM/M_BE: +0.34
+  getsf background error as a mass dG = (B_in - B_getsf) x footprint, / M_BE: median +0.372, 10th +0.048, 90th +1.107; |dG| > 20% of M_BE for 77%
+  rank correlation of log(M_SD/M_BE) with dG/M_BE: +0.05
+  surface density mass with dG removed / M_BE: n  140  median  0.384  10th  0.097  90th  0.641  scatter  2.51  within 2x   30%
+  surface density mass with dM removed / M_BE: n  230  median  0.652  10th  0.197  90th  0.814  scatter  2.12  within 2x   70%
+    peak ratio 0.5-1.0  n  78: |dM|/M_BE median 0.063;  M_SD/M_BE scatter 2.24 -> 2.21 with dM removed
+    peak ratio 1.0-2.0  n  97: |dM|/M_BE median 0.031;  M_SD/M_BE scatter 2.05 -> 2.35 with dM removed
+    peak ratio 2.0-3.0  n  57: |dM|/M_BE median 0.025;  M_SD/M_BE scatter 1.53 -> 1.50 with dM removed
+
+261130_simsky_s3001_a2, hicorrected: 232 cores with a corrected mass
+  footprint radius (arcsec): median 38.5;  true background inside / at the edge: median 0.991 (10th 0.963, 90th 1.024)
+  background-shape mass dM / M_BE: median -0.016, 10th -0.079, 90th +0.060; |dM| > 20% of M_BE for 3% of the cores
+  surface density mass   / M_BE: n  232  median  0.922  10th  0.332  90th  1.135  scatter  1.79  within 2x   85%
+                         rank correlation of log(M/M_BE) with dM/M_BE: +0.25
+  reported M_INIT        / M_BE: n  232  median  0.719  10th  0.299  90th  1.036  scatter  1.92  within 2x   79%
+                         rank correlation of log(M/M_BE) with dM/M_BE: +0.34
+  four observables       / M_BE: n  232  median  0.819  10th  0.321  90th  1.188  scatter  1.94  within 2x   81%
+                         rank correlation of log(M/M_BE) with dM/M_BE: +0.36
+  getsf background error as a mass dG = (B_in - B_getsf) x footprint, / M_BE: median +0.020, 10th -0.206, 90th +0.248; |dG| > 20% of M_BE for 28%
+  rank correlation of log(M_SD/M_BE) with dG/M_BE: +0.53
+  surface density mass with dG removed / M_BE: n  232  median  0.874  10th  0.434  90th  1.100  scatter  1.54  within 2x   86%
+  surface density mass with dM removed / M_BE: n  231  median  0.957  10th  0.336  90th  1.138  scatter  1.84  within 2x   86%
+    peak ratio 0.5-1.0  n  77: |dM|/M_BE median 0.059;  M_SD/M_BE scatter 1.88 -> 1.84 with dM removed
+    peak ratio 1.0-2.0  n  96: |dM|/M_BE median 0.032;  M_SD/M_BE scatter 1.86 -> 1.97 with dM removed
+    peak ratio 2.0-3.0  n  59: |dM|/M_BE median 0.021;  M_SD/M_BE scatter 1.53 -> 1.56 with dM removed
+
+261130_simsky_s3001_b, hicorrected: 239 cores with a corrected mass
+  footprint radius (arcsec): median 39.7;  true background inside / at the edge: median 0.990 (10th 0.961, 90th 1.026)
+  background-shape mass dM / M_BE: median -0.025, 10th -0.088, 90th +0.069; |dM| > 20% of M_BE for 3% of the cores
+  surface density mass   / M_BE: n  239  median  0.941  10th  0.310  90th  1.166  scatter  1.86  within 2x   86%
+                         rank correlation of log(M/M_BE) with dM/M_BE: +0.29
+  reported M_INIT        / M_BE: n  239  median  0.737  10th  0.351  90th  1.078  scatter  2.02  within 2x   80%
+                         rank correlation of log(M/M_BE) with dM/M_BE: +0.35
+  four observables       / M_BE: n  239  median  0.836  10th  0.383  90th  1.200  scatter  2.05  within 2x   83%
+                         rank correlation of log(M/M_BE) with dM/M_BE: +0.36
+  getsf background error as a mass dG = (B_in - B_getsf) x footprint, / M_BE: median +0.076, 10th -0.171, 90th +0.318; |dG| > 20% of M_BE for 38%
+  rank correlation of log(M_SD/M_BE) with dG/M_BE: +0.58
+  surface density mass with dG removed / M_BE: n  239  median  0.816  10th  0.364  90th  1.065  scatter  1.65  within 2x   83%
+  surface density mass with dM removed / M_BE: n  239  median  0.971  10th  0.280  90th  1.158  scatter  2.04  within 2x   87%
+    peak ratio 0.5-1.0  n  83: |dM|/M_BE median 0.054;  M_SD/M_BE scatter 2.10 -> 2.48 with dM removed
+    peak ratio 1.0-2.0  n  94: |dM|/M_BE median 0.037;  M_SD/M_BE scatter 1.80 -> 1.88 with dM removed
+    peak ratio 2.0-3.0  n  62: |dM|/M_BE median 0.029;  M_SD/M_BE scatter 1.57 -> 1.61 with dM removed
