@@ -43,6 +43,9 @@ Usage:
     python3 getsf_stamps.py <grid_root> --work <dir> [--harvest <dir>] [--catalog FILE]
             [--nodes all|pilot|FILE] [--npilot 40] [--realizations 1]
             [--max-mb 1.0] [--maxsize auto|80] [--clean] [--dry] [--quiet] [--enter]
+            [--shard K/N]
+Parallel runs: start the same command with --shard 1/N, ..., --shard N/N in N
+terminals; they share the work folder and the harvest folder but never a node.
 """
 import argparse
 import glob
@@ -370,6 +373,9 @@ def main():
                     help='skip models whose ICSDbsl is below this fraction of the envelope SD_emb')
     ap.add_argument('--noise', type=float, default=NOISE_SIGMA)
     ap.add_argument('--clean', action='store_true')
+    ap.add_argument('--shard', default=None,
+                    help="K/N: process only every N-th selected node starting from the K-th, for N"
+                         " parallel runs (each in its own terminal, K = 1..N)")
     ap.add_argument('--dry', action='store_true', help='only list the nodes and image sizes')
     ap.add_argument('--quiet', action='store_true', help='do not show the output of hicorrect and getsf')
     ap.add_argument('--enter', action='store_true', help='press Enter at the prompts of getsf')
@@ -383,7 +389,10 @@ def main():
         raise SystemExit('the work folder must be outside the grid')
     harvest = os.path.abspath(a.harvest or os.path.join(work, '+harvest'))
     os.makedirs(harvest, exist_ok=True)
-    log = os.path.join(harvest, 'getsf_stamps.log')
+    shard, nshard = (int(v) for v in a.shard.split('/')) if a.shard else (1, 1)
+    if not 1 <= shard <= nshard:
+        raise SystemExit('--shard K/N needs 1 <= K <= N')
+    log = os.path.join(harvest, 'getsf_stamps%s.log' % ('' if nshard == 1 else '_%dof%d' % (shard, nshard)))
     nodes = read_catalog(a.catalog or os.path.join(root, 'bes_model_grid_final3_catalog'))
 
     def rel(n):
@@ -433,7 +442,9 @@ def main():
 
     sk = os.path.join(harvest, 'skipped_faint.txt')
     skipped = set(' '.join(l.split()[:2]) for l in open(sk)) if os.path.exists(sk) else set()
-    rng = np.random.default_rng(SEED + 1)
+    if nshard > 1:                       # every K-th node, so that parallel runs never share one
+        sel = sel[shard - 1::nshard]
+        print('shard %d of %d: %d nodes; log %s' % (shard, nshard, len(sel), log))
     for c, n in enumerate(sel, 1):
         tag = '%02d_%02d_%02d' % (n['i'], n['j'], n['k'])
         for r in range(1, a.realizations + 1):
@@ -473,6 +484,8 @@ def main():
             img, hdr, y0 = extend_radially(img, hdr, need)
             if y0:
                 hdr['PADDED'] = (y0, 'pixels added on each side (radial profile)')
+            # random numbers fixed by the node and realization, the same in any shard or order
+            rng = np.random.default_rng([SEED, n['i'], n['j'], n['k'], r])
             fl = a.fluct * level * scale_free(img.shape, rng) if a.fluct > 0 else 0.0
             nz = gaussian_filter(rng.standard_normal(img.shape), NOISE_CORR_AS / 2.3548 / PIX)
             nz *= a.noise / nz.std()
