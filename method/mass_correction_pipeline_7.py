@@ -1059,14 +1059,16 @@ def load_getsf(path):
     # (PEAK_BGF in the 1e21-5e22 range, unlike the continuum bands which are in
     # flux units) with the finest resolution.  Identifying by units is robust; the
     # 13.5" beam is only a sanity bound, since the smallest MEASURED source FWHM can
-    # sit slightly above the beam (e.g. 14.6" here) and a strict 13.5" test misses it.
+    # sit slightly above the beam (e.g. 14.6" here) and a strict 13.5" test misses it;
+    # without noise or compact sources it can be 18" (injection run 261130_b), so the
+    # bound is 25" (the units alone separate the band from the 70-500 um wavebands).
     bands = sorted({m.group(1) for n in idx
                     for m in [re.match(r'AFWHM(\d\d)', n)] if m})
     cand = []
     for c in bands:
         fw = np.sqrt(col('AFWHM'+c) * col('BFWHM'+c)); fw = fw[np.isfinite(fw) & (fw > 0)]
         pb = col('PEAK_BGF'+c); pb = pb[np.isfinite(pb) & (pb > 0)]
-        ok = len(fw) and len(pb) and 1e21 < np.median(pb) < 2e23 and fw.min() < 16.0
+        ok = len(fw) and len(pb) and 1e21 < np.median(pb) < 2e23 and fw.min() < 25.0
         vlog(2, "    band %s: median PEAK_BGF=%.3e  median AFWHM~%.2f\"  candidate=%s"
              % (c, np.median(pb) if len(pb) else np.nan,
                 np.median(fw) if len(fw) else np.nan, ok))
