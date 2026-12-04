@@ -35,12 +35,10 @@ do
            fi ;;
   esac
 done
-# The temperatures are filtered by default (complete, or its old name complete-smooth); complete-nosmooth leaves them unfiltered;
-# complete-smoothcorr filters only their correction (the fitted minus the corrected temperature).
+# The temperatures are filtered by default (complete, or its old name complete-smooth); complete-nosmooth leaves them unfiltered.
 smoothtemp='yes'
 if [[ $action == 'complete-smooth' ]]; then action='complete'; fi
 if [[ $action == 'complete-nosmooth' ]]; then action='complete'; smoothtemp='no'; fi
-if [[ $action == 'complete-smoothcorr' ]]; then action='complete'; smoothtemp='corr'; fi
 ##trap 'killhandler' SIGINT; trap 'errorhandler' SIGTERM; trapfirst='yes'
 #___________________________________________________________________________________________________________________________________
 
@@ -88,7 +86,7 @@ then
   printlh
   printlh ' USAGE: '$scriptname' <cfgname> [<action>] [kern] [-g0=<G0>]'
   printlh
-  printlh '    <action> ... {prepare|fitfluxes|complete|complete-nosmooth|complete-smoothcorr}'
+  printlh '    <action> ... {prepare|fitfluxes|complete|complete-nosmooth}'
   printlh '        kern ... to use external convolution kernels (prepare)'
   printlh '    -g0=<G0> ... radiation field (Habing units) for HICORRECT (complete);'
   printlh '                 without it, HICORRECT estimates the field from the images'
@@ -111,9 +109,7 @@ then
   printlh ' The action "complete" filters the corrected temperature images with a'
   printlh ' median and then a mean filter over one beam, which suppresses the noise'
   printlh ' that the temperature correction amplifies; "complete-nosmooth" does not'
-  printlh ' filter them ("complete-smooth" is accepted as the old name of "complete");'
-  printlh ' "complete-smoothcorr" filters only the correction (the fitted minus the'
-  printlh ' corrected temperature) and keeps the unfiltered fitted temperatures.'
+  printlh ' filter them ("complete-smooth" is accepted as the old name of "complete").'
   printlh
   printlh ' By default, Gaussian kernels are used with <action> = prepare for convolutions'
   printlh ' to smooth observed images to lower resolutions of the longer-wavelength images.'
@@ -595,24 +591,13 @@ then
     tempers=$tempfit'.correct'
     \mv -f $sdenfit'.cfactor.fits' $subdir'/hi.cfactor.r'${beam[j]/./p}'.fits'; chk_rc
 
-    'CALCULATE' radmed "1/2*${beam[j]}/$dxas" 2
-    'CALCULATE' radmea "1/2*${beam[j]}/$dxas" 2
     if [[ $smoothtemp == 'yes' ]]
     then
+      'CALCULATE' radmed "1/2*${beam[j]}/$dxas" 2
+      'CALCULATE' radmea "1/2*${beam[j]}/$dxas" 2
       ('imgstat' median $radmed $tempers $surfdenmask -o ${tempermf[j]} $verb; echo $? > .rc) | 'tehi'
       ('imgstat' mean $radmea ${tempermf[j]} $surfdenmask -o ${tempermf[j]} $verb; echo $? > .rc) | 'tehi'
       \rm -f '.+imgstat2' 2>$hell
-    elif [[ $smoothtemp == 'corr' ]]
-    then
-
-# Filter only the correction (the fitted minus the corrected temperature) and subtract it from the unfiltered fitted temperature.
-
-      tempdif=$tempfit'.dcorr'
-      ('operate' $tempfit - $tempers -o $tempdif $verb; echo $? > .rc) | 'tehi'
-      ('imgstat' median $radmed $tempdif $surfdenmask -o $tempdif'.mf' $verb; echo $? > .rc) | 'tehi'
-      ('imgstat' mean $radmea $tempdif'.mf' $surfdenmask -o $tempdif'.mf' $verb; echo $? > .rc) | 'tehi'
-      \rm -f '.+imgstat2' 2>$hell
-      ('operate' $tempfit - $tempdif'.mf' -o ${tempermf[j]} $verb; echo $? > .rc) | 'tehi'
     else
       \cp -f $tempers'.fits' ${tempermf[j]}'.fits'; chk_rc
     fi
