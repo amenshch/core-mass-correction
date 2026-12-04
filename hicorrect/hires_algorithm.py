@@ -41,7 +41,8 @@ class Options:
 
     def __init__(self, combine="max", clip=True, smooth_temperature=True,
                  weighting="relative", convolve_ratio=True, exact_temperature=False,
-                 rel_error=0.20, noise_mjysr=None, corrected_temperature=False):
+                 rel_error=0.20, noise_mjysr=None, corrected_temperature=False,
+                 smooth_correction=False):
         # combine: 'max'  pixelwise maximum over the temperature variants
         #          'mean' inverse-variance weighted mean over the same variants
         self.combine = combine
@@ -68,6 +69,9 @@ class Options:
         #          band with the corrected surface density f(Sigma_F) Sigma_F;
         #          this removes most of the broadening of cold compact cores
         self.corrected_temperature = corrected_temperature
+        # smooth_correction: filter only the temperature correction (fitted
+        #          minus corrected temperature), not the fitted temperature
+        self.smooth_correction = smooth_correction
 
     def label(self):
         tags = []
@@ -265,8 +269,10 @@ def run_hires(images, opt=None, sigma_true=None, pix_as=PIX_ARCSEC,
             stack = np.array([conv[(t, b)] for b in bands])
             temps[t], _ = fit_temperature(stack, bands, opt, ridx)
             if opt.corrected_temperature:
-                temps[t] = correct_temperature(conv[(t, bands[-1])], temps[t],
-                                               bands)
+                tcor = correct_temperature(conv[(t, bands[-1])], temps[t], bands)
+                if opt.smooth_correction:
+                    tcor = temps[t] - filter_temperature(temps[t] - tcor, BEAMS[t], pix_as)
+                temps[t] = tcor
         if opt.smooth_temperature:
             temps[t] = filter_temperature(temps[t], BEAMS[t], pix_as)
 

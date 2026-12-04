@@ -13,6 +13,8 @@ profiles (hicorrect/hires_forward.py) and the Python hires
            hicorrect paper);
   corr     the corrected coarse temperatures, filtered;
   corr_nf  the corrected coarse temperatures, not filtered;
+  corr_sc  the fitted coarse temperatures not filtered, their correction
+           (fitted minus corrected temperature) filtered;
 each without noise and with correlated Gaussian noise added to the maps.
 
 At every resolution O (8.4, 9.4, 13.5, 18.2, 24.9, 36.3") the true surface
@@ -55,7 +57,9 @@ WAVES = [70, 100, 160, 250, 350, 500]
 VARIANTS = {'base': dict(),
             'base_pc': dict(),
             'corr': dict(corrected_temperature=True),
-            'corr_nf': dict(corrected_temperature=True, smooth_temperature=False)}
+            'corr_nf': dict(corrected_temperature=True, smooth_temperature=False),
+            'corr_sc': dict(corrected_temperature=True, smooth_temperature=False,
+                            smooth_correction=True)}
 AS_PER_PC = 206264.806 / 260.0
 
 

@@ -35,6 +35,10 @@ do
            fi ;;
   esac
 done
+# The temperatures are filtered by default (complete, or its old name complete-smooth); complete-nosmooth leaves them unfiltered.
+smoothtemp='yes'
+if [[ $action == 'complete-smooth' ]]; then action='complete'; fi
+if [[ $action == 'complete-nosmooth' ]]; then action='complete'; smoothtemp='no'; fi
 ##trap 'killhandler' SIGINT; trap 'errorhandler' SIGTERM; trapfirst='yes'
 #___________________________________________________________________________________________________________________________________
 
@@ -77,12 +81,12 @@ else printlh ' Executing: '$scriptnamelo $commandline
 fi
 
 if [[ ! -e "$configname" || \
-      ($action != "prepare" && $action != "fitfluxes" && $action != "complete" && $action != "complete-smooth") ]]
+      ($action != "prepare" && $action != "fitfluxes" && $action != "complete") ]]
 then
   printlh
   printlh ' USAGE: '$scriptname' <cfgname> [<action>] [kern] [-g0=<G0>]'
   printlh
-  printlh '    <action> ... {prepare|fitfluxes|complete|complete-smooth}'
+  printlh '    <action> ... {prepare|fitfluxes|complete|complete-nosmooth}'
   printlh '        kern ... to use external convolution kernels (prepare)'
   printlh '    -g0=<G0> ... radiation field (Habing units) for HICORRECT (complete);'
   printlh '                 without it, HICORRECT estimates the field from the images'
@@ -102,8 +106,10 @@ then
   printlh ' broadening of cold compact structures by the overestimated temperatures of'
   printlh ' the coarse resolutions. They must not be corrected again with HICORRECT.'
   printlh
-  printlh ' The action "complete-smooth" enables the median and mean filtering'
-  printlh ' (smoothing) of the derived temperature images (after their correction).'
+  printlh ' The action "complete" filters the corrected temperature images with a'
+  printlh ' median and then a mean filter over one beam, which suppresses the noise'
+  printlh ' that the temperature correction amplifies; "complete-nosmooth" does not'
+  printlh ' filter them ("complete-smooth" is accepted as the old name of "complete").'
   printlh
   printlh ' By default, Gaussian kernels are used with <action> = prepare for convolutions'
   printlh ' to smooth observed images to lower resolutions of the longer-wavelength images.'
@@ -118,7 +124,7 @@ then
   printlh ' '$scriptname' <cfgname> complete -g0=30'
   printlh
   if [[ $configname == '' || \
-       ($action != '' && $action != "prepare" && $action != "fitfluxes" && $action != "complete" && $action != "complete-smooth") ]]
+       ($action != '' && $action != "prepare" && $action != "fitfluxes" && $action != "complete") ]]
   then exit
   fi
   if [[ ! -e $configname ]]
@@ -166,7 +172,7 @@ then
         printlh ' '$scriptnameup': ERROR: 1st parameter in '\'$configname\'' (image #'$nwaves') is not '\'+\'' nor '\'-\''.'
         printlh; exit 99
       fi
-      if [[ ! -e "${image[nwaves]}.fits" && $action != "complete" && $action != "complete-smooth" ]]
+      if [[ ! -e "${image[nwaves]}.fits" && $action != "complete" ]]
       then printlh
         printlh ' '$scriptnameup': ERROR: File '\'${image[nwaves]}'.fits'\'' not found.'
         printlh; exit 99
@@ -408,7 +414,7 @@ fi
 
 # ||||||||||||||||||||||||||||||||||| COMPLETE: Create high-resolution surface density image.
 
-if [[ $action == 'complete' || $action == 'complete-smooth' ]]
+if [[ $action == 'complete' ]]
 then
   nskip=0
   for (( i=1; i <= $nwaves; i++ ))
@@ -583,8 +589,9 @@ then
       printlh ' HICORRECT: radiation field G0 = '$hig0' (estimated at '${beam[j]}'”, used at all resolutions)'
     fi
     tempers=$tempfit'.correct'
+    \mv -f $sdenfit'.cfactor.fits' $subdir'/hi.cfactor.r'${beam[j]/./p}'.fits'; chk_rc
 
-    if [[ $action == 'complete-smooth' ]]
+    if [[ $smoothtemp == 'yes' ]]
     then
       'CALCULATE' radmed "1/2*${beam[j]}/$dxas" 2
       'CALCULATE' radmea "1/2*${beam[j]}/$dxas" 2
