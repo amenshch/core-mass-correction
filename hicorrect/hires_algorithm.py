@@ -41,7 +41,7 @@ class Options:
 
     def __init__(self, combine="max", clip=True, smooth_temperature=True,
                  weighting="relative", convolve_ratio=True, exact_temperature=False,
-                 rel_error=0.20, noise_mjysr=None):
+                 rel_error=0.20, noise_mjysr=None, corrected_temperature=False):
         # combine: 'max'  pixelwise maximum over the temperature variants
         #          'mean' inverse-variance weighted mean over the same variants
         self.combine = combine
@@ -62,6 +62,12 @@ class Options:
         # exact_temperature: replace the fitted temperature by the temperature
         #          that reproduces the true surface density exactly
         self.exact_temperature = exact_temperature
+        # corrected_temperature: replace the fitted temperature at each coarse
+        #          resolution by the temperature that hicorrect implies, i.e.
+        #          the one that reproduces the intensity of the longest fitted
+        #          band with the corrected surface density f(Sigma_F) Sigma_F;
+        #          this removes most of the broadening of cold compact cores
+        self.corrected_temperature = corrected_temperature
 
     def label(self):
         tags = []
@@ -79,6 +85,8 @@ class Options:
             tags.append("convolve intensity")
         if self.exact_temperature:
             tags.append("exact temperature")
+        if self.corrected_temperature:
+            tags.append("corrected temperature")
         return ", ".join(tags) if tags else "baseline (as in hires)"
 
 
@@ -256,6 +264,9 @@ def run_hires(images, opt=None, sigma_true=None, pix_as=PIX_ARCSEC,
         else:
             stack = np.array([conv[(t, b)] for b in bands])
             temps[t], _ = fit_temperature(stack, bands, opt, ridx)
+            if opt.corrected_temperature:
+                temps[t] = correct_temperature(conv[(t, bands[-1])], temps[t],
+                                               bands)
         if opt.smooth_temperature:
             temps[t] = filter_temperature(temps[t], BEAMS[t], pix_as)
 
@@ -298,6 +309,32 @@ def run_hires(images, opt=None, sigma_true=None, pix_as=PIX_ARCSEC,
     if return_all:
         return out["levels"][13.5], out
     return out["levels"][13.5]
+
+
+_RELATIONS = {}
+
+
+def correct_temperature(image_mjysr, temp_k, bands):
+    """Temperature implied by the hicorrect correction of a fitted map.
+
+    image_mjysr : intensity of the longest fitted band, at the resolution of
+                  the temperature map
+    temp_k      : temperature fitted from the wavebands 'bands'
+    The fitted surface density Sigma_F = D(I, T) is multiplied by the factor
+    f(Sigma_F) of hicorrect for the same wavebands, and the temperature is
+    returned that reproduces I with the corrected surface density.
+    """
+    import hicorrect as hc
+    waves = tuple(float(WAVES[b]) for b in bands)
+    if waves not in _RELATIONS:
+        _RELATIONS[waves] = hc.build_relation(list(waves))
+    fitted, factor = _RELATIONS[waves]
+    wave = WAVES[bands[-1]]
+    sig_f = surfden_from_intensity(image_mjysr, temp_k, wave)
+    fac = np.interp(np.log10(np.maximum(sig_f, 1.0e15)),
+                    np.log10(fitted), factor)
+    temp = _invert_planck(image_mjysr, fac * sig_f, wave)
+    return np.where(np.isfinite(temp), temp, temp_k)
 
 
 def _invert_planck(image_mjysr, sigma, wave_um):
