@@ -8,6 +8,9 @@ For every selected node, the six intensity maps are built from the radial
 profiles (hicorrect/hires_forward.py) and the Python hires
 (hicorrect/hires_algorithm.py) is run in three variants:
   base     the fitted coarse temperatures, filtered (as in hires);
+  base_pc  the same, then corrected pixel by pixel with the factor of
+           hicorrect evaluated on the image of each resolution (as in the
+           hicorrect paper);
   corr     the corrected coarse temperatures, filtered;
   corr_nf  the corrected coarse temperatures, not filtered;
 each without noise and with correlated Gaussian noise added to the maps.
@@ -50,6 +53,7 @@ BEAMS = [float(b) for b in hf.BEAMS]
 CORR = [3.2, 3.2, 3.2, 6.0, 10.0, 14.0]
 WAVES = [70, 100, 160, 250, 350, 500]
 VARIANTS = {'base': dict(),
+            'base_pc': dict(),
             'corr': dict(corrected_temperature=True),
             'corr_nf': dict(corrected_temperature=True, smooth_temperature=False)}
 AS_PER_PC = 206264.806 / 260.0
@@ -120,7 +124,10 @@ def run_node(args):
             except Exception:
                 levels = {}
             for b, beam in enumerate(BEAMS):
-                if beam in levels:
+                if beam in levels and vname == 'base_pc':
+                    lev = levels[beam]
+                    v = measure(lev * ha.pixel_factor(lev), trues[b], r, ri, cnt)
+                elif beam in levels:
                     v = measure(levels[beam], trues[b], r, ri, cnt)
                 else:
                     v = (np.nan,) * 5

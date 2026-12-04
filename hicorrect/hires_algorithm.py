@@ -327,7 +327,10 @@ def correct_temperature(image_mjysr, temp_k, bands):
     import hicorrect as hc
     waves = tuple(float(WAVES[b]) for b in bands)
     if waves not in _RELATIONS:
-        _RELATIONS[waves] = hc.build_relation(list(waves))
+        fitted, factor = hc.build_relation(list(waves))
+        # held at its maximum above the surface density where it is reached,
+        # as in hicorrect (Sect. 4.1 of the paper)
+        _RELATIONS[waves] = (fitted, np.maximum.accumulate(factor))
     fitted, factor = _RELATIONS[waves]
     wave = WAVES[bands[-1]]
     sig_f = surfden_from_intensity(image_mjysr, temp_k, wave)
@@ -335,6 +338,19 @@ def correct_temperature(image_mjysr, temp_k, bands):
                     np.log10(fitted), factor)
     temp = _invert_planck(image_mjysr, fac * sig_f, wave)
     return np.where(np.isfinite(temp), temp, temp_k)
+
+
+def pixel_factor(sigma, bands=(2, 3, 4, 5)):
+    """Correction factor of hicorrect (G_0 = 10) evaluated pixel by pixel on a
+    fitted surface density image, as for the correction of a final image."""
+    import hicorrect as hc
+    waves = tuple(float(WAVES[b]) for b in bands)
+    if waves not in _RELATIONS:
+        fitted, factor = hc.build_relation(list(waves))
+        _RELATIONS[waves] = (fitted, np.maximum.accumulate(factor))
+    fitted, factor = _RELATIONS[waves]
+    return np.where(sigma > 0, np.interp(np.log10(np.maximum(sigma, 1.0e15)),
+                                         np.log10(fitted), factor), 1.0)
 
 
 def _invert_planck(image_mjysr, sigma, wave_um):
