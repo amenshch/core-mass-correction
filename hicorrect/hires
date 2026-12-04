@@ -548,7 +548,7 @@ then
   subdirc=$subdir'/+compare'
   \mkdir -p $subdirc
   printlh; printlh ' ~> DERIVING HIGH-RESOLUTION SURFACE DENSITIES...'
-  if [[ $verb != '-verb2' ]]; then printlh; fi
+##  if [[ $verb != '-verb2' ]]; then printlh; fi
   
 # Correct the temperatures fitted at each resolution with HICORRECT. A single-temperature fit of a line of sight whose temperature
 # varies is weighted toward the warm dust, so the fitted temperatures of cold structures are too high, and their surface densities
@@ -580,11 +580,11 @@ then
       fitbands=${fitbands:1}; fiterrs=${fiterrs:1}
       sdenfit=$subdir'/surface.density.r'${beam[j]/./p}'.fit'
       tempfit=$subdir'/temperature.r'${beam[j]/./p}'.fit'
+      printlh
+      printlh ' ~> CORRECTING THE TEMPERATURES FITTED AT '${beam[j]}'” TO '$fitbands' µm WITH HICORRECT'
       ('operate' ${oimage[j]}'.r'${wave[j]} d${wave[j]} $tempers -o $sdenfit $verb; echo $? > .rc) | 'tehi'
       ('modfits' keyword BUNIT 'H2/cm^2' $sdenfit -o $sdenfit $verb; echo $? > .rc) | 'tehi'
       \cp -f $tempers'.fits' $tempfit'.fits'; chk_rc
-      printlh
-      printlh ' ~> CORRECTING THE TEMPERATURES FITTED AT '${beam[j]}'” TO '$fitbands' µm WITH HICORRECT'
       ('hicorrect' $sdenfit $tempfit -bands=$fitbands -errors=$fiterrs $g0use $verb; echo $? > .rc) | 'tehi'
       if [[ ! -e $tempfit'.correct.fits' ]]
       then printlh
@@ -614,6 +614,7 @@ then
     fi
   done
 
+  printlh
   hiresden=$subdir'/hi.surface.density.accum'      # accumulators, removed at the end
   hiresdhc=$subdir'/hi.c.surface.density.accum'
   imgr=${oimage[nwaves]}'.r'${wave[nwaves]}
