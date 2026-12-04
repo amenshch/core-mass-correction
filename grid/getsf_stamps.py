@@ -49,7 +49,8 @@ restarted.
 
 Usage:
     python3 getsf_stamps.py <grid_root> --work <dir> [--harvest <dir>] [--catalog FILE]
-            [--nodes all|pilot|FILE] [--npilot 40] [--realizations 1]
+            [--nodes all|subset|pilot|FILE] [--nsubset 300] [--rbe-max 150] [--npilot 40]
+            [--realizations 1]
             [--max-mb 1.0] [--maxsize auto|80] [--clean] [--dry] [--quiet] [--enter]
             [--shard K/N]
 Parallel runs: start the same command with --shard 1/N, ..., --shard N/N in N
@@ -123,6 +124,7 @@ def read_catalog(path):
     for r in rows:
         out.append(dict(i=int(r[c['i']]), j=int(r[c['j']]), k=int(r[c['k']]),
                         R_BE_as=float(r[c['R_BE_as']]), SD_emb=float(r[c['SD_emb']]),
+                        M_BE=float(r[c['M_BE']]) if 'M_BE' in c else np.nan,
                         fwhm=float(r[c['FWHMSDbsl']]), peak=float(r[c['ICSDbsl']])))
     return out
 
@@ -142,6 +144,42 @@ def mask_radius(node_dir):
     m = fits.getdata(p)
     area = np.count_nonzero(np.isfinite(m) & (m > 0))
     return float(np.sqrt(area / np.pi) * PIX) if area else np.nan
+
+
+def subset(nodes, nwant):
+    """A subset of about nwant nodes spread evenly over the grid: equal shares
+    per envelope level (SD_emb), and within each level chosen by farthest-point
+    sampling in (log M_BE, log FWHM), so that masses and sizes are covered
+    uniformly.  Deterministic."""
+    levels = sorted(set(n['i'] for n in nodes))
+    size = {lv: sum(n['i'] == lv for n in nodes) for lv in levels}
+    share, left, rest = {}, nwant, list(levels)
+    while rest:                          # levels with too few nodes give their share to the others
+        per = left / len(rest)
+        small = [lv for lv in rest if size[lv] <= per]
+        if not small:
+            for lv in rest:
+                share[lv] = int(round(per))
+            break
+        for lv in small:
+            share[lv] = size[lv]; left -= size[lv]; rest.remove(lv)
+    out = []
+    for lv in levels:
+        c = [n for n in nodes if n['i'] == lv]
+        per = share[lv]
+        if len(c) <= per:
+            out += c
+            continue
+        X = np.array([[np.log10(n['M_BE']), np.log10(n['fwhm'])] for n in c])
+        X = (X - X.mean(0)) / np.where(X.std(0) > 0, X.std(0), 1)
+        chosen = [int(np.argmin(np.sum(X ** 2, 1)))]        # start at the center
+        d = np.sum((X - X[chosen[0]]) ** 2, 1)
+        while len(chosen) < per:
+            k = int(np.argmax(d))
+            chosen.append(k)
+            d = np.minimum(d, np.sum((X - X[k]) ** 2, 1))
+        out += [c[k] for k in sorted(chosen)]
+    return out
 
 
 def grid_holes(path):
@@ -382,8 +420,11 @@ def main():
     ap.add_argument('--harvest', default=None, help='default <work>/+harvest')
     ap.add_argument('--catalog', default=None)
     ap.add_argument('--jprefix', default='M_')
-    ap.add_argument('--nodes', default='pilot', help="'all', 'pilot', or a file of 'i j k' lines")
+    ap.add_argument('--nodes', default='pilot', help="'all', 'subset', 'pilot', or a file of 'i j k' lines")
     ap.add_argument('--npilot', type=int, default=40)
+    ap.add_argument('--nsubset', type=int, default=300, help="number of nodes of --nodes subset")
+    ap.add_argument('--rbe-max', type=float, default=150.0,
+                    help='exclude models with R_BE larger than this (arcsec); such cores are not observed')
     ap.add_argument('--realizations', type=int, default=1)
     ap.add_argument('--max-mb', type=float, default=1.0, help='skip nodes whose hires image is larger')
     ap.add_argument('--maxsize', default='auto',
@@ -444,17 +485,21 @@ def main():
         n['hole'] = holes.get((n['i'], n['j'], n['k']), 0)
         need = int(np.ceil(4.0 * n['maxsize'] * 1.05 / PIX))
         n['side'] = need
+    print('%d models with R_BE > %g" excluded (--rbe-max)'
+          % (sum(n['R_BE_as'] > a.rbe_max for n in nodes), a.rbe_max))
     nh = sum(n['hole'] for n in nodes)
     print('%d hole models (density at R_BE below that of the envelope) excluded' % nh)
     nb = sum(1 for n in nodes if n['side'] > a.max_side)
     print('%d models needing images larger than %d pixels excluded (--max-side)' % (nb, a.max_side))
     bright = lambda n: (n['peak'] >= a.min_peak_noise * a.noise and n['peak'] >= a.min_ratio * n['SD_emb']
-                        and not n['hole'] and n['side'] <= a.max_side)
+                        and not n['hole'] and n['side'] <= a.max_side and n['R_BE_as'] <= a.rbe_max)
     have = [n for n in nodes if np.isfinite(n['mb']) and n['mb'] <= a.max_mb and bright(n)]
     print('%d nodes bright enough: central surface density ICSDbsl >= %g x noise and >= %g x SD_emb'
           % (sum(bright(n) for n in nodes), a.min_peak_noise, a.min_ratio))
     if a.nodes == 'all':
         sel = have
+    elif a.nodes == 'subset':
+        sel = subset(have, a.nsubset)
     elif a.nodes == 'pilot':
         rng = np.random.default_rng(SEED)
         # stratified: equal numbers per envelope level, spread in size
