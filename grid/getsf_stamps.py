@@ -35,6 +35,9 @@ For every node and realization r:
      and the run folders are deleted with --clean.
 <work> is a separate folder with the same structure as the grid,
 <work>/cSD_<i>/<jprefix><j>/<k>; nothing is written in the grid itself.
+Hole models (density at R_BE below that of the envelope; column 'hole' of
+bes_grid_final3.txt) are excluded, and so are models whose image would exceed
+--max-side pixels.
 Models too faint to be detected are skipped: before the run, by their catalog
 peak (--min-peak-noise, --min-ratio); after the images are prepared, by the
 signal-to-noise ratio of the core measured in the uncorrected image
@@ -139,6 +142,22 @@ def mask_radius(node_dir):
     m = fits.getdata(p)
     area = np.count_nonzero(np.isfinite(m) & (m > 0))
     return float(np.sqrt(area / np.pi) * PIX) if area else np.nan
+
+
+def grid_holes(path):
+    """Hole flags of the grid nodes from bes_grid_final3.txt (column 'hole': 1 if
+    the volume density at R_BE is below that of the envelope)."""
+    out = {}
+    if not path or not os.path.exists(path):
+        return out
+    lines = open(path).read().split('\n')
+    hdr = lines[0].split()
+    ih, ii, ij, ik = hdr.index('hole'), hdr.index('i'), hdr.index('j'), hdr.index('k')
+    for l in lines[1:]:
+        f = l.split()
+        if len(f) > ih:
+            out[(int(f[ii]), int(f[ij]), int(f[ik]))] = int(f[ih])
+    return out
 
 
 def scale_free(shape, rng):
@@ -376,6 +395,11 @@ def main():
     ap.add_argument('--min-snr', type=float, default=10.0,
                     help='skip a node if the S/N of its core measured in the uncorrected image is lower'
                          ' (0 to disable)')
+    ap.add_argument('--grid-table', default=os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                                          '..', 'data', 'grid', 'bes_grid_final3.txt'),
+                    help='grid table with the hole flags (hole models are excluded)')
+    ap.add_argument('--max-side', type=int, default=10 ** 6,
+                    help='exclude models needing images larger than this many pixels across')
     ap.add_argument('--min-ratio', type=float, default=0.2,
                     help='skip models whose ICSDbsl is below this fraction of the envelope SD_emb')
     ap.add_argument('--noise', type=float, default=NOISE_SIGMA)
@@ -415,7 +439,17 @@ def main():
         p = os.path.join(ndir(n), '+hires', '+results', IMAGE + '.fits')
         n['img'] = p
         n['mb'] = os.path.getsize(p) / 1e6 if os.path.exists(p) else np.nan
-    bright = lambda n: (n['peak'] >= a.min_peak_noise * a.noise and n['peak'] >= a.min_ratio * n['SD_emb'])
+    holes = grid_holes(a.grid_table)
+    for n in nodes:
+        n['hole'] = holes.get((n['i'], n['j'], n['k']), 0)
+        need = int(np.ceil(4.0 * n['maxsize'] * 1.05 / PIX))
+        n['side'] = need
+    nh = sum(n['hole'] for n in nodes)
+    print('%d hole models (density at R_BE below that of the envelope) excluded' % nh)
+    nb = sum(1 for n in nodes if n['side'] > a.max_side)
+    print('%d models needing images larger than %d pixels excluded (--max-side)' % (nb, a.max_side))
+    bright = lambda n: (n['peak'] >= a.min_peak_noise * a.noise and n['peak'] >= a.min_ratio * n['SD_emb']
+                        and not n['hole'] and n['side'] <= a.max_side)
     have = [n for n in nodes if np.isfinite(n['mb']) and n['mb'] <= a.max_mb and bright(n)]
     print('%d nodes bright enough: central surface density ICSDbsl >= %g x noise and >= %g x SD_emb'
           % (sum(bright(n) for n in nodes), a.min_peak_noise, a.min_ratio))
