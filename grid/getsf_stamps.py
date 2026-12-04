@@ -23,7 +23,15 @@ For every node and realization r:
      +images under the names of both images (.omask.fits and
      .correct.omask.fits; rewritten after hicorrect with the exact headers of
      their images);
-     hicorrect <image> -g0=G0 in +images gives hi.surface.density.r13p5.correct.fits;
+     with --hires old, hicorrect <image> -g0=G0 in +images gives
+     hi.surface.density.r13p5.correct.fits; with --hires new (default), the
+     corrected image is the one that hires made with the corrected temperatures,
+     <node>/+hires/+results/hi.surface.density.r13p5.correct.fits (hires complete),
+     and the uncorrected one is hi.surface.density.r13p5.fits (hires
+     complete-nocorr); the corrected image is prepared like the uncorrected one,
+     and its added noise and fluctuations are those of the uncorrected image
+     multiplied by the ratio R of the two noiseless images (clipped to 1-3), as
+     the correction would amplify them;
   3. getsf in <work>/<node>/r<r>/<version>/runs for the versions uncorrected and
      hicorrected, with the configuration written from the template below (one
      image, wavelength code 161, maxsize = the footprint radius of the model,
@@ -52,7 +60,7 @@ Usage:
             [--nodes all|subset|pilot|FILE] [--nsubset 300] [--rbe-max 150] [--npilot 40]
             [--realizations 1]
             [--max-mb 1.0] [--maxsize auto|80] [--clean] [--dry] [--quiet] [--enter]
-            [--shard K/N]
+            [--shard K/N] [--hires new|old]
 Parallel runs: start the same command with --shard 1/N, ..., --shard N/N in N
 terminals; they share the work folder and the harvest folder but never a node.
 """
@@ -431,6 +439,9 @@ def main():
                     help="getsf maxsize (arcsec), or 'auto' = the footprint radius of the model"
                          " (from its true footprint mask, at least %g)" % MAXSIZE_MIN)
     ap.add_argument('--fluct', type=float, default=FLUCT_REL)
+    ap.add_argument('--hires', choices=('new', 'old'), default='new',
+                    help="new: the corrected image made by hires itself (hires complete, with complete-nocorr "
+                         "for the uncorrected one); old: hicorrect applied here to the uncorrected image")
     ap.add_argument('--min-peak-noise', type=float, default=5.0,
                     help='skip models whose central surface density ICSDbsl is below this many noise sigmas')
     ap.add_argument('--min-snr', type=float, default=10.0,
@@ -549,6 +560,16 @@ def main():
                 continue
             img, hdr = fits.getdata(n['img'], header=True)
             img = img.astype(float)
+            if a.hires == 'new':
+                pc = n['img'][:-len('.fits')] + '.correct.fits'
+                if not os.path.exists(pc):
+                    print('  %s r%d: no corrected hires image %s (run hires complete); skipped' % (tag, r, pc),
+                          flush=True)
+                    continue
+                imc, hdc = fits.getdata(pc, header=True)
+                imc = imc.astype(float)
+                for k in ('CREATOR', 'HIG0', 'HIG0SRC', 'HIG0P16', 'HIG0P84'):
+                    hdc.remove(k, ignore_missing=True)      # a copy with noise added, not a hicorrect product
             mk0 = fits.getdata(om).astype(float)
             # hires zeroes strips of a few pixels along the image borders (and the
             # mask there): they are treated as missing, refilled by the radial
@@ -560,6 +581,8 @@ def main():
                 strip += 1
             strip = max(strip, 3)
             img[bad] = np.nan
+            if a.hires == 'new':
+                imc[bad] = np.nan
             level, rule = envelope_level(img, n['R_BE_as'] / PIX)
             if not np.isfinite(level) or level <= 0:
                 fin = img[np.isfinite(img)]
@@ -580,6 +603,13 @@ def main():
             need += (need - img.shape[0]) % 2                # keep the center on a pixel
             need = max(need, img.shape[0])
             img, hdr, y0 = extend_radially(img, hdr, need)
+            if a.hires == 'new':
+                imc, hdc, _ = extend_radially(imc, hdc, need)
+                ratio = np.where(np.isfinite(imc) & np.isfinite(img) & (img > 0), imc / np.where(img > 0, img, 1.0),
+                                 1.0)
+                ratio = np.clip(np.nan_to_num(ratio, nan=1.0), 1.0, 3.0)
+                if y0:
+                    hdc['PADDED'] = (y0, 'pixels added on each side (radial profile)')
             if y0:
                 hdr['PADDED'] = (y0, 'pixels added on each side (radial profile)')
             # random numbers fixed by the node and realization, the same in any shard or order
@@ -600,7 +630,15 @@ def main():
             # expects for the uncorrected and the corrected image
             for nm in (IMAGE + '.omask.fits', IMAGE + '.correct.omask.fits'):
                 write_fits(os.path.join(idir, nm), mk, hdr)
-            if run(['hicorrect', IMAGE + '.fits', '-g0=%g' % G0], idir, log) != 0 or \
+            if a.hires == 'new':
+                for k in ('FLUCTREL', 'ENVLEVEL', 'NOISE', 'STRIP'):
+                    hdc[k] = hdr[k]
+                hdc['NOISEAMP'] = ('ratio', 'added noise times corrected/uncorrected')
+                outc = imc + (fl + nz) * ratio
+                outc[mk == 0] = 0.0
+                write_fits(os.path.join(idir, IMAGE + '.correct.fits'), outc, hdc)
+                write_fits(os.path.join(idir, IMAGE + '.correct.omask.fits'), mk, hdc)
+            elif run(['hicorrect', IMAGE + '.fits', '-g0=%g' % G0], idir, log) != 0 or \
                     not os.path.exists(os.path.join(idir, IMAGE + '.correct.fits')):
                 print('  %s r%d: hicorrect failed, see %s' % (tag, r, log)); continue
             # getsf compares the header cards of an image and its mask literally,
