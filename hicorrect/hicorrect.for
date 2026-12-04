@@ -1058,9 +1058,12 @@
              endif
            endif
 
+! Where the surface density image has no valid value, the factor is 1 and the fitted temperature is kept, so that an image built
+! with these temperatures (as hires does) has no holes where the fit gave a temperature.
+
            do j=1,ny
              do i=1,nx
-               if (valid(i,j) .eq. 1 .and. iref(i,j) .gt. 0.0d0) then
+               if (iref(i,j) .gt. 0.0d0) then
                  bb = planckf ( iref(i,j), waveref, hplanck, kboltz, speedolight ) / corr(i,j)
                  work(i,j) = invplanck ( bb, waveref, hplanck, kboltz, speedolight )
                else
