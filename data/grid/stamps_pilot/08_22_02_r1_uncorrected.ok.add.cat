@@ -1,0 +1,62 @@
+!____________________________________________________________________________________________________________________________________________________________________
+!
+! GETSF • Multi-Scale Multi-Wavelength Source & Filament Extraction • Version 261126 • Alexander Men’shchikov, DAp IRFU CEA Saclay
+!____________________________________________________________________________________________________________________________________________________________________
+!
+! Date: 04/12/2026 Time: 00:05:03  Created by FINALCAT compiled on Dec  2 2026 21:58
+! Alexander Men'shchikov, DAp IRFU CEA Saclay, France (alexander.menshchikov@cea.fr)
+! Used CFITSIO library version  4.010 by William D Pence (william.d.pence@nasa.gov)
+! and the utility XY2SKY from WCSTOOLS by Jessica Mink (jmink@cfa.harvard.edu)
+!
+! CATALOG OF ADDITIONAL DERIVED QUANTITIES FOR EXTRACTED SOURCES ~> ok: resorted and renumbered
+!
+! detected in 'besphe*.an.m.fits' (pixel: 3.00000 arcsec, size: 75 x 75 pixels)
+! combined of 'besphere.161.det.*.an.m.fits' (comboexp: 0.0, combowei: 1.0)
+! measured in 'besphere.161.obs.fits' (units: H2/cm^2) (crpix1: 3.80000E+01, crpix2: 3.80000E+01, crval1: 0.0000000E+00, crval2: 0.0000000E+00)
+!____________________________________________________________________________________________________________________________________________________________________
+!
+! CONFIGURATION PARAMETERS USED BY GETSF:
+!
+! besphere 260        | prefix distance ................. ! prefix for naming files (never use ~=.?), distance (pc) to objects
+! 1                   | nwmax ............{ nwmax < 100 } ! maximum number of wavelengths specified in this configuration file
+! 1 1                 | nwaves nw[i] .................... ! number of waveblengths and their indices to process
+! 161 13.5 53 53 n ora | ................................ ! [-]wave, beam, [+]maxsize("FWHM), skmax, weight, apcorr, [+]aprad(")
+! /Users/amenshch/Astronomy/+SIMULATIONS_IMAGES/261202_RT_BES_radmc3d_getsf/cSD_08/M_22/02/r1/+images ../161 | ... ! paths to prepared images and to single-wavelength extractions
+! hi.surface.density.r13p5 | .................... ! name of the observed image  (only used for measurements)
+! y n        | sources filaments ............. ! extract sources and/or filaments {y|n}
+! y 1 1 50   | separate its1 itf1 niter ...... ! separate components and backgrounds; restart iterations, niter
+! y 1 1      | flatten itsd1 itfd1 ........... ! flatten background-subtracted components; restart iterations
+! y          | complete ...................... ! complete separation and flattening
+! y          | combine ....................... ! combine decomposed structures over wavelengths
+! y 2        | detect skelsig ................ ! detect structures; minimum detection significance for skeletons
+! y 1 1 50 n | measure goodmin itn itx sproima ! measure structures; minimum goodness; iterations numbers; profile sources
+! y          | visualize ..................... ! visualize sources
+! 5          | nsigmacombos (!expert) ........ ! number of sigmas for combining sources in single scales
+! 2          | nsigmacombof (!expert) ........ ! number of sigmas for combining filaments in single scales
+! 1          | nwavesdetect .................. ! required minimum number of wavelengths for source detection
+! 2 y        | savespace delete .............. ! space saving level {0|1|2}: clean up more files; auto delete {?|n|y}
+! 0          | verbosity ..................... ! verbosity level {0|1|2} for the screen and log file output
+!___________________________________________________________________________________________________________________________________
+!
+! TABULATED QUANTITIES, TOTAL OF 1 SOURCES
+!
+!   NO ............ Source running number ....................................
+!   S1 ............ Number of the smallest scale where source first appears ..
+!   S2 ............ Number of the largest scale where source still exists ....
+!   SX ............ Number of the footprinting scale for current source ......
+!   XCO_P ......... X-coordinate relative to the lower-left pixel (1,1) ...... (pixels)
+!   YCO_P ......... Y-coordinate relative to the lower-left pixel (1,1) ...... (pixels)
+!   PEAK_SRC ...... Source peak intensity .................................... (MJy/sr|H2/cm^2)
+!   PEAK_BGF ...... Background+filaments intensity ........................... (MJy/sr|H2/cm^2)
+!   PEAK_SBF ...... Source+background+filaments peak intensity ............... (MJy/sr|H2/cm^2)
+!   CONTRSRC ...... Source contrast PEAK_SBF / PEAK_BGF ...................... (MJy/sr|H2/cm^2)
+!   CONV_SRC ...... Convolved source peak intensity .......................... (MJy/sr|H2/cm^2) convolved to 1.35E+01 arcsec resolution
+!   CONV_BGF ...... Convolved background+filaments intensity ................. (MJy/sr|H2/cm^2) convolved to 1.35E+01 arcsec resolution
+!   AVG_SIZE ...... Source median size sqrt ( AFWHM * BFWHM ) ................ arcsec
+!   DEC_SIZE ...... Source deconvolved size sqrt ( AVG_SIZE^2 - BEAM^2 ) ..... arcsec
+!____________________________________________________________________________________________________________________________________________________________________
+!
+!    1      2       3        4          5          6          7          8          9         10         11  
+!   NO    XCO_P   YCO_P PEAK_SRC01 PEAK_BGF01 PEAK_SBF01 CONTRSRC01 CONV_SRC01 CONV_BGF01 AVG_SIZE01 DEC_SIZE01
+!
+     1     38.0    37.9  3.724E+21  2.587E+22  2.959E+22  1.144E+00  3.724E+21  2.587E+22  2.914E+01  2.582E+01
