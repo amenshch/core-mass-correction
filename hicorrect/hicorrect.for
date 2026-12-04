@@ -368,11 +368,14 @@
            write (iotty,'(/a,a/)') '   HICORRECT: ERROR: Cannot read the wavelengths from ', arg(1:ia)
            stop
          endif
-         if (nfit .lt. 3) then
-           write (iotty,'(/a/)') '   HICORRECT: ERROR: Too few wavebands specified (nfit < 3).'
+! Two wavebands suffice: hires fits 160 and 250 µm at the resolution of 250 µm and 160 to 350 µm at that of 350 µm, and corrects
+! the temperatures of those fits too. The longest waveband (the reference) must be at least 250 µm.
+
+         if (nfit .lt. 2) then
+           write (iotty,'(/a/)') '   HICORRECT: ERROR: Too few wavebands specified (nfit < 2).'
            stop
          endif
-         if (int ( wfit(nfit) ) .le. 350) then
+         if (int ( wfit(nfit) ) .lt. 250) then
            write (iotty,'(/a,i3,a/)') '   HICORRECT: ERROR: The longest waveband of ', int ( wfit(nfit) ), ' µm is too short.'
            stop
          endif

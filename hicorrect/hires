@@ -578,7 +578,7 @@ then
     if [[ $g0use == '' ]]
     then
       ('readhead' save HIG0 $tempfit'.correct' $verb; echo $? > .rc) | 'tehi'
-      read -r hig0c hig0 < '.+readhead'; chk_rc; \rm '.+readhead' 2>&1; chk_rc
+      read -r hig0c hig0 hig0rest < '.+readhead'; chk_rc; \rm '.+readhead' 2>&1; chk_rc
       g0use='-g0='$hig0
       printlh ' HICORRECT: radiation field G0 = '$hig0' (estimated at '${beam[j]}'”, used at all resolutions)'
     fi
