@@ -1,0 +1,41 @@
+Stamp extractions in /home/claude/amenshch/core-mass-correction/data/grid/stamps_pilot: 32 nodes harvested, 4 skipped as too faint
+
+uncorrected: 28 nodes with a source; 4 without any source 04_11_01 05_13_01 06_15_01 07_16_01
+  sources per stamp: median 1, max 2
+  getsf in the stamp / grid recovery tables (sample with the closest footprint radius):
+    background Sigma / grid            n  25  median  0.840  10th  0.516  90th  1.056  scatter  1.33  median|log| 0.076
+    concentration zeta / grid          n  25  median  0.864  10th  0.668  90th  1.062  scatter  1.42  median|log| 0.064
+    footprint factor phi / grid        n  25  median  0.926  10th  0.768  90th  1.020  scatter  1.23  median|log| 0.033
+    width w / grid                     n  25  median  1.192  10th  1.020  90th  1.605  scatter  1.21  median|log| 0.076
+    footprint radius / closest grid r  n  25  median  1.027  10th  0.991  90th  1.427  scatter  1.20  median|log| 0.014
+  getsf in the stamp against the truth:
+    background Sigma / SD_emb          n  28  median  0.779  10th  0.502  90th  1.046  scatter  1.35  median|log| 0.123
+    width w / FWHMSDbsl (true, 13.5")  n  28  median  1.180  10th  0.985  90th  1.546  scatter  1.21  median|log| 0.072
+    footprint radius / R_BE            n  28  median  1.180  10th  0.503  90th  2.323  scatter  1.88  median|log| 0.208
+    surface density mass / M_BE        n  28  median  0.536  10th  0.188  90th  0.877  scatter  1.76  median|log| 0.271
+    width w / h (volume density)       n  28  median  1.272  10th  0.948  90th 10.256  scatter  2.50  median|log| 0.105
+    Gaussian deconvolution / h         n  28  median  1.148  10th  0.874  90th  9.040  scatter  2.44  median|log| 0.110
+
+hicorrected: 28 nodes with a source; 4 without any source 04_11_01 05_13_01 06_15_01 07_16_01
+  sources per stamp: median 1, max 8
+  getsf in the stamp / grid recovery tables (sample with the closest footprint radius):
+    background Sigma / grid            n  25  median  1.014  10th  0.951  90th  1.164  scatter  1.32  median|log| 0.017
+    concentration zeta / grid          n  25  median  0.941  10th  0.733  90th  1.109  scatter  1.45  median|log| 0.052
+    footprint factor phi / grid        n  25  median  0.944  10th  0.839  90th  1.079  scatter  1.25  median|log| 0.033
+    width w / grid                     n  25  median  1.168  10th  0.974  90th  1.604  scatter  1.25  median|log| 0.073
+    footprint radius / closest grid r  n  25  median  1.027  10th  0.861  90th  1.427  scatter  1.22  median|log| 0.063
+  getsf in the stamp against the truth:
+    background Sigma / SD_emb          n  28  median  1.009  10th  0.923  90th  1.140  scatter  1.30  median|log| 0.019
+    width w / FWHMSDbsl (true, 13.5")  n  28  median  1.160  10th  0.951  90th  1.489  scatter  1.40  median|log| 0.070
+    footprint radius / R_BE            n  28  median  1.223  10th  0.458  90th  2.296  scatter  2.03  median|log| 0.208
+    surface density mass / M_BE        n  28  median  0.784  10th  0.350  90th  1.028  scatter  2.12  median|log| 0.135
+    width w / h (volume density)       n  28  median  1.246  10th  0.908  90th 10.013  scatter  2.68  median|log| 0.116
+    Gaussian deconvolution / h         n  28  median  1.132  10th  0.844  90th  8.756  scatter  2.61  median|log| 0.121
+
+Nodes with a source in both versions: 28; hicorrected / uncorrected:
+    Sigma                              n  28  median  1.390  10th  1.043  90th  1.860  scatter  1.35  median|log| 0.143
+    zeta                               n  28  median  1.002  10th  0.955  90th  1.094  scatter  1.11  median|log| 0.012
+    phi                                n  28  median  1.001  10th  0.955  90th  1.072  scatter  1.07  median|log| 0.007
+    theta                              n  28  median  1.000  10th  0.935  90th  1.012  scatter  1.35  median|log| 0.000
+    w                                  n  28  median  0.983  10th  0.922  90th  1.001  scatter  1.28  median|log| 0.007
+    msd                                n  28  median  1.712  10th  1.067  90th  2.052  scatter  2.20  median|log| 0.258
