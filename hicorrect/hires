@@ -396,7 +396,7 @@ then
   printlh ' Finally, create three versions of high-resolution surface densities'
   printlh ' (at 250 µm resolution) by executing:'
   printlh
-  printlh ' '$scriptname' '$configname' complete[-smooth]'
+  printlh ' '$scriptname' '$configname' complete[-smooth] [-g0=<G0>]'
 fi
 
 # ||||||||||||||||||||||||||||||||||| COMPLETE: Create high-resolution surface density image.
@@ -509,11 +509,11 @@ then
     printlh
     printlh ' For the Herschel images, this might be a sign of inconsistent offsets.'
     printlh ' In that case, it might be necessary to adjust the 160 and 250 µm offsets'
-    printlh ' in '\'$configname\'', then run:'
+    printlh ' in '\'$configname\'', then run again:'
     printlh
     printlh ' '$scriptname' '$configname' prepare'
     printlh ' '$scriptname' '$configname' fitfluxes'
-    printlh ' '$scriptname' '$configname' complete[-smooth]'
+    printlh ' '$scriptname' '$configname' complete[-smooth] [-g0=<G0>]'
     printlh ##; exit
     waitingforinput='yes'
     printf "%b" ' '$dgra'[20s]'$gra' Press '$lred'Enter'$gra' to acknowledge...'
