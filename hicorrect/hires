@@ -35,10 +35,15 @@ do
            fi ;;
   esac
 done
-# The temperatures are filtered by default (complete, or its old name complete-smooth); complete-nosmooth leaves them unfiltered.
+# The temperatures are corrected and filtered by default (complete, or its old name complete-smooth); complete-nosmooth leaves them
+# unfiltered.
 smoothtemp='yes'
 if [[ $action == 'complete-smooth' ]]; then action='complete'; fi
 if [[ $action == 'complete-nosmooth' ]]; then action='complete'; smoothtemp='no'; fi
+# complete-nocorr reproduces the images of hires before the correction was built in: fitted temperatures, neither corrected nor
+# filtered, and output images without the suffix '.correct'.
+tcorrect='yes'
+if [[ $action == 'complete-nocorr' ]]; then action='complete'; smoothtemp='no'; tcorrect='no'; fi
 ##trap 'killhandler' SIGINT; trap 'errorhandler' SIGTERM; trapfirst='yes'
 #___________________________________________________________________________________________________________________________________
 
@@ -86,7 +91,7 @@ then
   printlh
   printlh ' USAGE: '$scriptname' <cfgname> [<action>] [kern] [-g0=<G0>]'
   printlh
-  printlh '    <action> ... {prepare|fitfluxes|complete|complete-nosmooth}'
+  printlh '    <action> ... {prepare|fitfluxes|complete|complete-nosmooth|complete-nocorr}'
   printlh '        kern ... to use external convolution kernels (prepare)'
   printlh '    -g0=<G0> ... radiation field (Habing units) for HICORRECT (complete);'
   printlh '                 without it, HICORRECT estimates the field from the images'
@@ -110,6 +115,9 @@ then
   printlh ' median and then a mean filter over one beam, which suppresses the noise'
   printlh ' that the temperature correction amplifies; "complete-nosmooth" does not'
   printlh ' filter them ("complete-smooth" is accepted as the old name of "complete").'
+  printlh ' The action "complete-nocorr" produces the uncorrected images of the earlier'
+  printlh ' versions of hires: the fitted temperatures are neither corrected nor filtered,'
+  printlh ' and the images hi.surface.density.r*.fits have no suffix ".correct".'
   printlh
   printlh ' By default, Gaussian kernels are used with <action> = prepare for convolutions'
   printlh ' to smooth observed images to lower resolutions of the longer-wavelength images.'
@@ -560,36 +568,39 @@ then
     tempers=$prefix'.'${configname/.cfg/}'.r'${wave[j]}'.cfg.'$znn'.tempers'
     tempermf[j]=$prefix'.'${configname/.cfg/}'.r'${wave[j]}'.cfg.'$znn'.tempers.mf'
 
-    fitbands=''; fiterrs=''
-    for (( k=nwavefin-1; k <= j; k++ ))
-    do
-      wk=$(( 10#${wave[k]} ))
-      fitbands=$fitbands','$wk
-      if [[ $wk -le 170 ]]; then fiterrs=$fiterrs',0.2'; else fiterrs=$fiterrs',0.1'; fi
-    done
-    fitbands=${fitbands:1}; fiterrs=${fiterrs:1}
-    sdenfit=$subdir'/surface.density.r'${beam[j]/./p}'.fit'
-    tempfit=$subdir'/temperature.r'${beam[j]/./p}'.fit'
-    ('operate' ${oimage[j]}'.r'${wave[j]} d${wave[j]} $tempers -o $sdenfit $verb; echo $? > .rc) | 'tehi'
-    ('modfits' keyword BUNIT 'H2/cm^2' $sdenfit -o $sdenfit $verb; echo $? > .rc) | 'tehi'
-    \cp -f $tempers'.fits' $tempfit'.fits'; chk_rc
-    printlh
-    printlh ' ~> CORRECTING THE TEMPERATURES FITTED AT '${beam[j]}'” TO '$fitbands' µm WITH HICORRECT'
-    ('hicorrect' $sdenfit $tempfit -bands=$fitbands -errors=$fiterrs $g0use $verb; echo $? > .rc) | 'tehi'
-    if [[ ! -e $tempfit'.correct.fits' ]]
-    then printlh
-      printlh ' '$scriptnameup': ERROR: HICORRECT did not produce '$tempfit'.correct.fits...'
-      printlh; exit 99
-    fi
-    if [[ $g0use == '' ]]
+    if [[ $tcorrect == 'yes' ]]
     then
-      ('readhead' save HIG0 $tempfit'.correct' $verb; echo $? > .rc) | 'tehi'
-      read -r hig0c hig0 hig0rest < '.+readhead'; chk_rc; \rm '.+readhead' 2>&1; chk_rc
-      g0use='-g0='$hig0
-      printlh ' HICORRECT: radiation field G0 = '$hig0' (estimated at '${beam[j]}'”, used at all resolutions)'
+      fitbands=''; fiterrs=''
+      for (( k=nwavefin-1; k <= j; k++ ))
+      do
+        wk=$(( 10#${wave[k]} ))
+        fitbands=$fitbands','$wk
+        if [[ $wk -le 170 ]]; then fiterrs=$fiterrs',0.2'; else fiterrs=$fiterrs',0.1'; fi
+      done
+      fitbands=${fitbands:1}; fiterrs=${fiterrs:1}
+      sdenfit=$subdir'/surface.density.r'${beam[j]/./p}'.fit'
+      tempfit=$subdir'/temperature.r'${beam[j]/./p}'.fit'
+      ('operate' ${oimage[j]}'.r'${wave[j]} d${wave[j]} $tempers -o $sdenfit $verb; echo $? > .rc) | 'tehi'
+      ('modfits' keyword BUNIT 'H2/cm^2' $sdenfit -o $sdenfit $verb; echo $? > .rc) | 'tehi'
+      \cp -f $tempers'.fits' $tempfit'.fits'; chk_rc
+      printlh
+      printlh ' ~> CORRECTING THE TEMPERATURES FITTED AT '${beam[j]}'” TO '$fitbands' µm WITH HICORRECT'
+      ('hicorrect' $sdenfit $tempfit -bands=$fitbands -errors=$fiterrs $g0use $verb; echo $? > .rc) | 'tehi'
+      if [[ ! -e $tempfit'.correct.fits' ]]
+      then printlh
+        printlh ' '$scriptnameup': ERROR: HICORRECT did not produce '$tempfit'.correct.fits...'
+        printlh; exit 99
+      fi
+      if [[ $g0use == '' ]]
+      then
+        ('readhead' save HIG0 $tempfit'.correct' $verb; echo $? > .rc) | 'tehi'
+        read -r hig0c hig0 hig0rest < '.+readhead'; chk_rc; \rm '.+readhead' 2>&1; chk_rc
+        g0use='-g0='$hig0
+        printlh ' HICORRECT: radiation field G0 = '$hig0' (estimated at '${beam[j]}'”, used at all resolutions)'
+      fi
+      tempers=$tempfit'.correct'
+      \mv -f $sdenfit'.cfactor.fits' $subdir'/hi.cfactor.r'${beam[j]/./p}'.fits'; chk_rc
     fi
-    tempers=$tempfit'.correct'
-    \mv -f $sdenfit'.cfactor.fits' $subdir'/hi.cfactor.r'${beam[j]/./p}'.fits'; chk_rc
 
     if [[ $smoothtemp == 'yes' ]]
     then
@@ -669,16 +680,17 @@ then
     ('operate' $hiresdhc + $monosdav -o $hiresdhc $verb; echo $? > .rc) | 'tehi'
     ('operate' $hiresdhc + $monosdhc -o $hiresdhc $verb; echo $? > .rc) | 'tehi'
 
-    hiresdenx=$subdir'/hi.surface.density.r'${beam[i]/./p}'.correct'
-    hiresdhcx=$subdir'/hi.c.surface.density.r'${beam[i]/./p}'.correct'
+    if [[ $tcorrect == 'yes' ]]; then sfx='.correct'; else sfx=''; fi
+    hiresdenx=$subdir'/hi.surface.density.r'${beam[i]/./p}$sfx
+    hiresdhcx=$subdir'/hi.c.surface.density.r'${beam[i]/./p}$sfx
     \cp -f $hiresden'.fits' $hiresdenx'.fits' 2>&1; chk_rc
     \cp -f $hiresdhc'.fits' $hiresdhcx'.fits' 2>&1; chk_rc
     ('operate' $hiresdenx \~ $loresden -o $subdirc'/hi.surface.density.r'${beam[i]/./p}'~'${beam[nwaves]/./p} $verb; echo $? > .rc) | 'tehi'
     ('operate' $subdirc'/hi.surface.density.r'${beam[i]/./p}'~'${beam[nwaves]/./p} x $surfdenmask \
             -o $subdirc'/hi.surface.density.r'${beam[i]/./p}'~'${beam[nwaves]/./p} $verb; echo $? > .rc) | 'tehi'
     
-    hirestemx=$subdir'/hi.temperature.r'${beam[i]/./p}'.correct'
-    hiresthcx=$subdir'/hi.c.temperature.r'${beam[i]/./p}'.correct'
+    hirestemx=$subdir'/hi.temperature.r'${beam[i]/./p}$sfx
+    hiresthcx=$subdir'/hi.c.temperature.r'${beam[i]/./p}$sfx
     ('operate' $imgr t${wave[i]} $hiresdenx -o $hirestemx $verb; echo $? > .rc) | 'tehi'
     ('operate' $imgr t${wave[i]} $hiresdhcx -o $hiresthcx $verb; echo $? > .rc) | 'tehi'
 
@@ -690,7 +702,7 @@ then
 # The surface densities are corrected already (the temperatures were corrected above): mark them as made by HICORRECT, which
 # refuses such images, so that they cannot be corrected again, and record the radiation field of the correction.
 
-    for img in $hiresdenx $hiresdhcx
+    for img in $( [[ $tcorrect == 'yes' ]] && echo $hiresdenx $hiresdhcx )
     do
       ('modfits' keyword CREATOR 'HICORRECT' $img -o $img $verb; echo $? > .rc) | 'tehi'
       ('modfits' keyword HIG0 ${g0use#-g0=} $img -o $img $verb; echo $? > .rc) | 'tehi'
