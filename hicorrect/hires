@@ -118,6 +118,8 @@ then
   printlh ' The action "complete-nocorr" produces the uncorrected images of the earlier'
   printlh ' versions of hires: the fitted temperatures are neither corrected nor filtered,'
   printlh ' and the images hi.surface.density.r*.fits have no suffix ".correct".'
+  printlh ' Only "complete-nocorr" writes the high-contrast images hi.c.*.fits (Eq. 10'
+  printlh ' of Men'"'"'shchikov 2021, A&A 649, A89), which are not corrected.'
   printlh
   printlh ' By default, Gaussian kernels are used with <action> = prepare for convolutions'
   printlh ' to smooth observed images to lower resolutions of the longer-wavelength images.'
@@ -685,7 +687,7 @@ then
     hiresdenx=$subdir'/hi.surface.density.r'${beam[i]/./p}$sfx
     hiresdhcx=$subdir'/hi.c.surface.density.r'${beam[i]/./p}$sfx
     \cp -f $hiresden'.fits' $hiresdenx'.fits' 2>&1; chk_rc
-    \cp -f $hiresdhc'.fits' $hiresdhcx'.fits' 2>&1; chk_rc
+    if [[ $tcorrect == 'no' ]]; then \cp -f $hiresdhc'.fits' $hiresdhcx'.fits' 2>&1; chk_rc; fi
     ('operate' $hiresdenx \~ $loresden -o $subdirc'/hi.surface.density.r'${beam[i]/./p}'~'${beam[nwaves]/./p} $verb; echo $? > .rc) | 'tehi'
     ('operate' $subdirc'/hi.surface.density.r'${beam[i]/./p}'~'${beam[nwaves]/./p} x $surfdenmask \
             -o $subdirc'/hi.surface.density.r'${beam[i]/./p}'~'${beam[nwaves]/./p} $verb; echo $? > .rc) | 'tehi'
@@ -693,17 +695,23 @@ then
     hirestemx=$subdir'/hi.temperature.r'${beam[i]/./p}$sfx
     hiresthcx=$subdir'/hi.c.temperature.r'${beam[i]/./p}$sfx
     ('operate' $imgr t${wave[i]} $hiresdenx -o $hirestemx $verb; echo $? > .rc) | 'tehi'
-    ('operate' $imgr t${wave[i]} $hiresdhcx -o $hiresthcx $verb; echo $? > .rc) | 'tehi'
+    if [[ $tcorrect == 'no' ]]
+    then
+      ('operate' $imgr t${wave[i]} $hiresdhcx -o $hiresthcx $verb; echo $? > .rc) | 'tehi'
+    fi
 
     ('operate' $hiresdenx x $surfdenmask -o $hiresdenx $verb; echo $? > .rc) | 'tehi'
-    ('operate' $hiresdhcx x $surfdenmask -o $hiresdhcx $verb; echo $? > .rc) | 'tehi'
     ('operate' $hirestemx x $surfdenmask -o $hirestemx $verb; echo $? > .rc) | 'tehi'
-    ('operate' $hiresthcx x $surfdenmask -o $hiresthcx $verb; echo $? > .rc) | 'tehi'
+    if [[ $tcorrect == 'no' ]]
+    then
+      ('operate' $hiresdhcx x $surfdenmask -o $hiresdhcx $verb; echo $? > .rc) | 'tehi'
+      ('operate' $hiresthcx x $surfdenmask -o $hiresthcx $verb; echo $? > .rc) | 'tehi'
+    fi
 
 # The surface densities are corrected already (the temperatures were corrected above): mark them as made by HICORRECT, which
 # refuses such images, so that they cannot be corrected again, and record the radiation field of the correction.
 
-    for img in $( [[ $tcorrect == 'yes' ]] && echo $hiresdenx $hiresdhcx )
+    for img in $( [[ $tcorrect == 'yes' ]] && echo $hiresdenx )
     do
       ('modfits' keyword CREATOR 'HICORRECT' $img -o $img $verb; echo $? > .rc) | 'tehi'
       ('modfits' keyword HIG0 ${g0use#-g0=} $img -o $img $verb; echo $? > .rc) | 'tehi'
