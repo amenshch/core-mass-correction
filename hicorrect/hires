@@ -748,11 +748,10 @@ then
     ('modfits' contract $surfdenmaskshrunk -o $surfdenmaskshrunk $verb; echo $? > .rc) | 'tehi'
   done
 
-# The same shrunk mask under the names matching the corrected and the uncorrected images, so that
-# hi.surface.density.r*.omask.fits, hi.surface.density.r*.correct.omask.fits, and hi.surface.density.r*.nocorr.omask.fits exist.
+# The same shrunk mask under the name matching the corrected image, so that both
+# hi.surface.density.r*.omask.fits and hi.surface.density.r*.correct.omask.fits exist.
 
   \cp -f $surfdenmaskshrunk'.fits' $subdir'/hi.surface.density.r'${beam[nwavehix]/./p}'.correct.omask.fits'; chk_rc
-  \cp -f $surfdenmaskshrunk'.fits' $subdir'/hi.surface.density.r'${beam[nwavehix]/./p}'.nocorr.omask.fits'; chk_rc
 
   printlh
   printlh ' Done.'

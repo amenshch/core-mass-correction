@@ -558,7 +558,7 @@ def main():
             rdir = os.path.join(work, rel(n), 'r%d' % r)
             idir = os.path.join(rdir, '+images')
             os.makedirs(idir, exist_ok=True)
-            om = n['img'][:-len('.fits')] + '.omask.fits'
+            om = os.path.join(os.path.dirname(n['img']), IMAGE + '.omask.fits')
             if not os.path.exists(om):
                 print('  %s r%d: no observational mask %s; skipped' % (tag, r, om), flush=True)
                 continue
