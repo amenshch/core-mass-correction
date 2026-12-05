@@ -41,7 +41,7 @@ smoothtemp='yes'
 if [[ $action == 'complete-smooth' ]]; then action='complete'; fi
 if [[ $action == 'complete-nosmooth' ]]; then action='complete'; smoothtemp='no'; fi
 # complete-nocorr reproduces the images of hires before the correction was built in: fitted temperatures, neither corrected nor
-# filtered, and output images without the suffix '.correct'.
+# filtered, and output images with the suffix '.nocorr'.
 tcorrect='yes'
 if [[ $action == 'complete-nocorr' ]]; then action='complete'; smoothtemp='no'; tcorrect='no'; fi
 ##trap 'killhandler' SIGINT; trap 'errorhandler' SIGTERM; trapfirst='yes'
@@ -117,7 +117,7 @@ then
   printlh ' filter them ("complete-smooth" is accepted as the old name of "complete").'
   printlh ' The action "complete-nocorr" produces the uncorrected images of the earlier'
   printlh ' versions of hires: the fitted temperatures are neither corrected nor filtered,'
-  printlh ' and the images hi.surface.density.r*.fits have no suffix ".correct".'
+  printlh ' and the images are named hi.surface.density.r*.nocorr.fits.'
   printlh ' Only "complete-nocorr" writes the high-contrast images hi.c.*.fits (Eq. 10'
   printlh ' of Men'"'"'shchikov 2021, A&A 649, A89), which are not corrected.'
   printlh
@@ -683,14 +683,14 @@ then
     ('operate' $hiresdhc + $monosdav -o $hiresdhc $verb; echo $? > .rc) | 'tehi'
     ('operate' $hiresdhc + $monosdhc -o $hiresdhc $verb; echo $? > .rc) | 'tehi'
 
-    if [[ $tcorrect == 'yes' ]]; then sfx='.correct'; else sfx=''; fi
+    if [[ $tcorrect == 'yes' ]]; then sfx='.correct'; else sfx='.nocorr'; fi
     hiresdenx=$subdir'/hi.surface.density.r'${beam[i]/./p}$sfx
     hiresdhcx=$subdir'/hi.c.surface.density.r'${beam[i]/./p}$sfx
     \cp -f $hiresden'.fits' $hiresdenx'.fits' 2>&1; chk_rc
     if [[ $tcorrect == 'no' ]]; then \cp -f $hiresdhc'.fits' $hiresdhcx'.fits' 2>&1; chk_rc; fi
-    ('operate' $hiresdenx \~ $loresden -o $subdirc'/hi.surface.density.r'${beam[i]/./p}'~'${beam[nwaves]/./p} $verb; echo $? > .rc) | 'tehi'
-    ('operate' $subdirc'/hi.surface.density.r'${beam[i]/./p}'~'${beam[nwaves]/./p} x $surfdenmask \
-            -o $subdirc'/hi.surface.density.r'${beam[i]/./p}'~'${beam[nwaves]/./p} $verb; echo $? > .rc) | 'tehi'
+    ('operate' $hiresdenx \~ $loresden -o $subdirc'/hi.surface.density.r'${beam[i]/./p}$sfx'~'${beam[nwaves]/./p} $verb; echo $? > .rc) | 'tehi'
+    ('operate' $subdirc'/hi.surface.density.r'${beam[i]/./p}$sfx'~'${beam[nwaves]/./p} x $surfdenmask \
+            -o $subdirc'/hi.surface.density.r'${beam[i]/./p}$sfx'~'${beam[nwaves]/./p} $verb; echo $? > .rc) | 'tehi'
     
     hirestemx=$subdir'/hi.temperature.r'${beam[i]/./p}$sfx
     hiresthcx=$subdir'/hi.c.temperature.r'${beam[i]/./p}$sfx
@@ -748,10 +748,11 @@ then
     ('modfits' contract $surfdenmaskshrunk -o $surfdenmaskshrunk $verb; echo $? > .rc) | 'tehi'
   done
 
-# The same shrunk mask under the name matching the corrected image, so that both
-# hi.surface.density.r*.omask.fits and hi.surface.density.r*.correct.omask.fits exist.
+# The same shrunk mask under the names matching the corrected and the uncorrected images, so that
+# hi.surface.density.r*.omask.fits, hi.surface.density.r*.correct.omask.fits, and hi.surface.density.r*.nocorr.omask.fits exist.
 
   \cp -f $surfdenmaskshrunk'.fits' $subdir'/hi.surface.density.r'${beam[nwavehix]/./p}'.correct.omask.fits'; chk_rc
+  \cp -f $surfdenmaskshrunk'.fits' $subdir'/hi.surface.density.r'${beam[nwavehix]/./p}'.nocorr.omask.fits'; chk_rc
 
   printlh
   printlh ' Done.'

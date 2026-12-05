@@ -27,8 +27,8 @@ For every node and realization r:
      hi.surface.density.r13p5.correct.fits; with --hires new (default), the
      corrected image is the one that hires made with the corrected temperatures,
      <node>/+hires/+results/hi.surface.density.r13p5.correct.fits (hires complete),
-     and the uncorrected one is hi.surface.density.r13p5.fits (hires
-     complete-nocorr); the corrected image is prepared like the uncorrected one,
+     and the uncorrected one is hi.surface.density.r13p5.nocorr.fits (hires
+     complete-nocorr; hi.surface.density.r13p5.fits if it is missing); the corrected image is prepared like the uncorrected one,
      and its added noise and fluctuations are those of the uncorrected image
      multiplied by the ratio R of the two noiseless images (clipped to 1-3), as
      the correction would amplify them;
@@ -489,6 +489,10 @@ def main():
         n['rfoot'] = rf
         n['maxsize'] = max(MAXSIZE_MIN, rf if np.isfinite(rf) else n['R_BE_as'])
         p = os.path.join(ndir(n), '+hires', '+results', IMAGE + '.fits')
+        if a.hires == 'new':
+            # the uncorrected image of hires complete-nocorr (named .nocorr since December 2026)
+            pn = os.path.join(ndir(n), '+hires', '+results', IMAGE + '.nocorr.fits')
+            p = pn if os.path.exists(pn) else p
         n['img'] = p
         n['mb'] = os.path.getsize(p) / 1e6 if os.path.exists(p) else np.nan
     holes = grid_holes(a.grid_table)
@@ -561,7 +565,7 @@ def main():
             img, hdr = fits.getdata(n['img'], header=True)
             img = img.astype(float)
             if a.hires == 'new':
-                pc = n['img'][:-len('.fits')] + '.correct.fits'
+                pc = os.path.join(os.path.dirname(n['img']), IMAGE + '.correct.fits')
                 if not os.path.exists(pc):
                     print('  %s r%d: no corrected hires image %s (run hires complete); skipped' % (tag, r, pc),
                           flush=True)
