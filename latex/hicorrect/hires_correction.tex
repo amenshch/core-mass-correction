@@ -52,14 +52,15 @@ depends only on the effective attenuating column $\Sigma_{\rm A}$ that shields t
 single relation $T(\Sigma_{\rm A})$ reproduces the dust temperatures of $2086$ models of embedded Bonnor--Ebert spheres and $7$
 cylindrical filaments with a scatter of $2.4$\%. The correction factor is an explicit function of the derived $\Sigma$, depends
 only slightly on the shapes of structures, and is adapted to field strengths $G_0 = 0.98$--$483$ with models computed in $9$
-fields. The method applies to any surface density image derived by single-temperature fitting, at any angular resolution. Tests on
-$1815$ additional models of cores, on the isolated filaments, and on a simulated star-forming region built from radiative transfer
-models of a cloud, filaments, and cores show that the correction raises the median core mass, integrated over the corrected image,
-from $0.63$ to $0.98$ of the true mass, the linear densities of filaments from $0.60$--$0.96$ to $0.93$--$1.01$, and the total
-$\Sigma$ of the simulated region from $0.67$ to $0.98$ of the truth. Core masses can thus be measured in corrected images, as an
-alternative to fitting the integrated fluxes of cores. Applied to a dense sub-region of the \object{Aquila} cloud, the correction
-raises the total $\Sigma$ by a factor of $1.86$. For the adopted dust properties and known radiation fields, the errors of the
-method are ${\sim}20$\% in diffuse material and ${\sim}25$\% in dense structures.}
+fields. The method applies to any surface density image derived by single-temperature fitting, at any angular resolution. The
+correction leads to an improvement of the \emph{hires} method, which largely removes the broadening of structures in its
+high-resolution images. Tests on $1815$ additional models of cores, on the isolated filaments, and on a simulated star-forming
+region built from radiative transfer models of a cloud, filaments, and cores show that the correction raises the median core mass,
+integrated over the corrected image, from $0.63$ to $0.98$ of the true mass, the linear densities of filaments from $0.60$--$0.96$
+to $0.93$--$1.01$, and the total $\Sigma$ of the simulated region from $0.67$ to $0.98$ of the truth. Core masses can thus be
+measured in corrected images, as an alternative to fitting the integrated fluxes of cores. Applied to a dense sub-region of the
+\object{Aquila} cloud, the correction raises the total $\Sigma$ by a factor of $1.86$. For the adopted dust properties and known
+radiation fields, the errors of the method are ${\sim}20$\% in diffuse material and ${\sim}25$\% in dense structures.}
 
 \keywords{ISM: clouds -- ISM: structure -- Dust, extinction
 -- Radiative transfer -- Stars: formation -- Techniques: image processing}
@@ -589,9 +590,35 @@ applied to $\Dim_{13.5}$, the factors $\mathcal{F}_{36.3}$ give core masses $5$\
 underestimation at the core centers (Table~\ref{tab:valgrid}). On the cloud of the simulated star-forming region
 (Sect.~\ref{sec:modcloud}), the two agree within $0.5$\%. These tests were made only for $G_0 = 10$.
 
-The correction method is implemented in the \emph{Fortran} utility \emph{hicorrect}, which belongs to the source
-and filament extraction method \emph{getsf}, is called by \emph{hires} to produce the corrected images, and is available on its
-webpage\footnote{\url{https://irfu.cea.fr/Pisp/alexander.menshchikov/} and\\ \url{https://amenshch.github.io/getsf/}}.
+A correction of the final image cannot remove one effect of the single-temperature fits on the images of \emph{hires}. The
+reconstruction \citep{Menshchikov2021method} forms its base image and all its differential terms with the temperatures
+$\mathcal{T}_{n}$ fitted at the resolutions $O_{250}$, $O_{350}$, and $O_{500}$. At these resolutions, a cold compact structure is
+diluted by the beam, its temperature is even more overestimated than at $O = 13.5{\arcsec}$, and the differential terms built with
+$\mathcal{T}_{n}$ add too little at its center. The structure becomes wider and fainter in $\Dim_{13.5}$, and the factor
+$\mathcal{F}_{13.5}$, which multiplies each pixel by a function of its value, raises its peak but does not restore its shape. In
+\emph{hires}, the correction is therefore applied at each of these resolutions. Denoting $\lambda_{n}$ the longest waveband of the
+fit at $O_{n}$ ($250$, $350$, and $500${\um} at $O_{250}$, $O_{350}$, and $O_{500}$), the fitted surface density $\Dim_{n} =
+\mathcal{I}_{\lambda_{n}}/(\kappa_{\lambda_{n}} \eta \muH \mH B_{\lambda_{n}}(\mathcal{T}_{n}))$ is corrected with the factor
+$f_{G_0}$ for the wavebands of that fit, and the fitted temperatures are replaced by the corrected ones,
+\begin{equation}
+  \mathcal{T}_{{\rm C}n} = B_{\lambda_{n}}^{-1} \left(\frac{B_{\lambda_{n}}(\mathcal{T}_{n})}{f_{G_0}(\Dim_{n})}\right),
+\label{eq:tcorrn}
+\end{equation}
+where $B_{\lambda}^{-1}$ is the inverse of the Planck function at the wavelength $\lambda$. The corrected temperatures reproduce
+the intensities $\mathcal{I}_{\lambda_{n}}$ with the corrected surface densities $f_{G_0}(\Dim_{n})\,\Dim_{n}$. The whole
+reconstruction then uses $\mathcal{T}_{{\rm C}n}$ in place of $\mathcal{T}_{n}$, and its images are corrected at all resolutions
+and must not be corrected again. On the models of the subdivision grid, the half-maximum widths of the cores in $\Dim_{13.5}$ are
+overestimated by \draftnote{19}\% in the median for the compact cores ($H_{13.5} < 27{\arcsec}$) when the final image is corrected,
+and by \draftnote{4}\% when the temperatures are corrected; their peak surface densities are recovered to \draftnote{0.73} and
+\draftnote{0.88}, respectively. The images of this paper were derived with \emph{hires} in this way, unless stated otherwise.
+
+The correction method is implemented in the \emph{Fortran} utility \emph{hicorrect}, which belongs to the source and filament
+extraction method \emph{getsf} and is available on its webpage\footnote{\url{https://irfu.cea.fr/Pisp/alexander.menshchikov/} and\\
+\url{https://amenshch.github.io/getsf/}}. It corrects any surface density image given to it (Eq.~(\ref{eq:correction})). The
+\emph{hires} method \citep{Menshchikov2021method} and its script in \emph{getsf} were improved accordingly: \emph{hires} now calls
+\emph{hicorrect} at the three coarse resolutions and creates all its images with the corrected temperatures of
+Eq.~(\ref{eq:tcorrn}). Its images are therefore corrected at all resolutions, without the broadening of cold compact structures.
+The uncorrected images of the earlier versions are still available as an option of the script.
 
 \subsection{Requirements of the correction method}
 \label{sec:needs}
@@ -928,6 +955,12 @@ cloud, filaments, and cores, it raises the total surface density from $0.67$ to 
 be measured by integrating the corrected surface density images, instead of fitting the integrated fluxes of the cores with a
 single modified blackbody, which suffers from the same single-temperature bias \citep{Menshchikov2016}. This application of the
 correction will be presented in a forthcoming paper.
+
+The correction leads to an improvement of the \emph{hires} method \citep{Menshchikov2021method}, which largely removes the
+broadening of structures in its high-resolution images. Applied to the temperatures fitted at the coarse resolutions of
+\emph{hires}, it gives corrected images, in which cores, filaments, and fluctuations of the background become much sharper. The
+half-maximum widths of compact cores at $O = 13.5{\arcsec}$ are overestimated by only \draftnote{4}\% in the median, instead of
+\draftnote{19}\%, and their peak surface densities are recovered to \draftnote{0.88} of the truth, instead of \draftnote{0.73}.
 
 The crests of filaments remain underestimated by $6$--$22$\% and the centers of cores by $13$\% in the median, and more for
 unresolved cores and cores of high contrast, because they are colder than a uniform structure with the same surface density.
