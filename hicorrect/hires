@@ -629,7 +629,7 @@ then
   ('modfits' keyword BUNIT 'H2/cm^2' $loresden -o $loresden $verb; echo $? > .rc) | 'tehi'
 ##  ('operate' $loresden x $surfdenmask -o $loresden $verb; echo $? > .rc) | 'tehi'
   \cp -f $loresden'.fits' $hiresden'.fits'; chk_rc
-  \cp -f $loresden'.fits' $hiresdhc'.fits'; chk_rc
+  if [[ $tcorrect == 'no' ]]; then \cp -f $loresden'.fits' $hiresdhc'.fits'; chk_rc; fi     # high contrast: complete-nocorr only
   ip1=$(( nwaves + 1 )); beam[$ip1]=${beam[nwaves]}
   
   for (( i=$nwaves; i >= 1; i-- ))
@@ -639,7 +639,9 @@ then
     monosdav=$subdir'/surface.density.r'${beam[i]/./p}'.delta'
     monosdhc=$subdir'/surface.density.r'${beam[i]/./p}'.delta.c'
     ('modfits' multiply 0 $loresden -o $monosdav $verb; echo $? > .rc) | 'tehi'
-    ('modfits' multiply 0 $loresden -o $monosdhc $verb; echo $? > .rc) | 'tehi'
+    if [[ $tcorrect == 'no' ]]
+    then ('modfits' multiply 0 $loresden -o $monosdhc $verb; echo $? > .rc) | 'tehi'
+    fi
     ('modfits' add -1e33 $monosdav -o $monosdav $verb; echo $? > .rc) | 'tehi'
 
     for (( j=$nwaves; j >= $i; j-- ))
@@ -668,7 +670,9 @@ then
         if [[ $i -lt $nwavefin ]]
         then ('modfits' minimum 0 y $monosden'.delta' -o $monosden'.delta' $verb; echo $? > .rc) | 'tehi'
         fi
-        ('modfits' minimum 0 y $monosden'.delta' -o $monosden'.delta.c' $verb; echo $? > .rc) | 'tehi'
+        if [[ $tcorrect == 'no' ]]
+        then ('modfits' minimum 0 y $monosden'.delta' -o $monosden'.delta.c' $verb; echo $? > .rc) | 'tehi'
+        fi
         
 # High-resolution density image.
 
@@ -676,7 +680,9 @@ then
 
 # Special hires density image with artificially increased contrast of structures.
 
-        ('operate' $monosdhc + $monosden'.delta.c' -o $monosdhc $verb; echo $? > .rc) | 'tehi'
+        if [[ $tcorrect == 'no' ]]
+        then ('operate' $monosdhc + $monosden'.delta.c' -o $monosdhc $verb; echo $? > .rc) | 'tehi'
+        fi
 
         printlh
         printlh ' ~> SURFACE DENSITY WITH A RESOLUTION OF '${beam[i]}'”'
@@ -687,8 +693,11 @@ then
     done
 
     ('operate' $hiresden + $monosdav -o $hiresden $verb; echo $? > .rc) | 'tehi'
-    ('operate' $hiresdhc + $monosdav -o $hiresdhc $verb; echo $? > .rc) | 'tehi'
-    ('operate' $hiresdhc + $monosdhc -o $hiresdhc $verb; echo $? > .rc) | 'tehi'
+    if [[ $tcorrect == 'no' ]]
+    then
+      ('operate' $hiresdhc + $monosdav -o $hiresdhc $verb; echo $? > .rc) | 'tehi'
+      ('operate' $hiresdhc + $monosdhc -o $hiresdhc $verb; echo $? > .rc) | 'tehi'
+    fi
 
     if [[ $tcorrect == 'yes' ]]; then sfx='.correct'; else sfx='.nocorr'; fi
     hiresdenx=$subdir'/hi.surface.density.r'${beam[i]/./p}$sfx
