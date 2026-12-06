@@ -42,7 +42,7 @@ class Options:
     def __init__(self, combine="max", clip=True, smooth_temperature=True,
                  weighting="relative", convolve_ratio=True, exact_temperature=False,
                  rel_error=0.20, noise_mjysr=None, corrected_temperature=False,
-                 smooth_correction=False):
+                 smooth_correction=False, corrected_factor=False):
         # combine: 'max'  pixelwise maximum over the temperature variants
         #          'mean' inverse-variance weighted mean over the same variants
         self.combine = combine
@@ -72,6 +72,11 @@ class Options:
         # smooth_correction: filter only the temperature correction (fitted
         #          minus corrected temperature), not the fitted temperature
         self.smooth_correction = smooth_correction
+        # corrected_factor: keep the fitted temperatures and multiply every
+        #          surface density derived with the temperatures of a coarse
+        #          resolution by the factor image of hicorrect for the fit of
+        #          that resolution (the method of the hires script)
+        self.corrected_factor = corrected_factor
 
     def label(self):
         tags = []
@@ -91,6 +96,8 @@ class Options:
             tags.append("exact temperature")
         if self.corrected_temperature:
             tags.append("corrected temperature")
+        if self.corrected_factor:
+            tags.append("corrected factor")
         return ", ".join(tags) if tags else "baseline (as in hires)"
 
 
@@ -276,8 +283,15 @@ def run_hires(images, opt=None, sigma_true=None, pix_as=PIX_ARCSEC,
         if opt.smooth_temperature:
             temps[t] = filter_temperature(temps[t], BEAMS[t], pix_as)
 
+    # ---- factor images of the coarse fits (corrected_factor) ----
+    fac = {t: 1.0 for t in TEMP_INDICES}
+    if opt.corrected_factor:
+        for t in TEMP_INDICES:
+            ref = TEMP_BANDS[t][-1]
+            fac[t] = pixel_factor(surfden_from_intensity(conv[(t, ref)], temps[t], WAVES[ref]), TEMP_BANDS[t])
+
     # ---- base map from the 500 micron intensity ----
-    hires = surfden_from_intensity(conv[(5, 5)], temps[5], WAVES[5])
+    hires = fac[5] * surfden_from_intensity(conv[(5, 5)], temps[5], WAVES[5])
     out = {"base": hires.copy(), "temps": temps, "levels": {}}
 
     # ---- accumulate the differential terms ----
@@ -287,7 +301,7 @@ def run_hires(images, opt=None, sigma_true=None, pix_as=PIX_ARCSEC,
             if j < NWAVEFIN:
                 continue
             if opt.convolve_ratio:
-                mono = surfden_from_intensity(images[i], temps[j], WAVES[i])
+                mono = fac[j] * surfden_from_intensity(images[i], temps[j], WAVES[i])
                 if i == len(WAVES) - 1:
                     low = mono
                 else:
@@ -300,7 +314,7 @@ def run_hires(images, opt=None, sigma_true=None, pix_as=PIX_ARCSEC,
                 else:
                     f = np.sqrt(max(BEAMS[i + 1] ** 2 - BEAMS[i] ** 2, 0.0))
                     dint = images[i] - gaussian_convolve(images[i], f, pix_as)
-                delta = surfden_from_intensity(dint, temps[j], WAVES[i])
+                delta = fac[j] * surfden_from_intensity(dint, temps[j], WAVES[i])
             if opt.clip and i < NWAVEFIN:
                 delta = np.maximum(delta, 0.0)
             terms.append(delta)
@@ -333,10 +347,9 @@ def correct_temperature(image_mjysr, temp_k, bands):
     import hicorrect as hc
     waves = tuple(float(WAVES[b]) for b in bands)
     if waves not in _RELATIONS:
-        fitted, factor = hc.build_relation(list(waves))
-        # held at its maximum above the surface density where it is reached,
-        # as in hicorrect (Sect. 4.1 of the paper)
-        _RELATIONS[waves] = (fitted, np.maximum.accumulate(factor))
+        # the factor of hicorrect for this set, with its calibration on the
+        # diffuse cloud, held at its maximum (Sect. 4.1 of the paper)
+        _RELATIONS[waves] = hc.relation_for(list(waves))
     fitted, factor = _RELATIONS[waves]
     wave = WAVES[bands[-1]]
     sig_f = surfden_from_intensity(image_mjysr, temp_k, wave)
@@ -352,8 +365,7 @@ def pixel_factor(sigma, bands=(2, 3, 4, 5)):
     import hicorrect as hc
     waves = tuple(float(WAVES[b]) for b in bands)
     if waves not in _RELATIONS:
-        fitted, factor = hc.build_relation(list(waves))
-        _RELATIONS[waves] = (fitted, np.maximum.accumulate(factor))
+        _RELATIONS[waves] = hc.relation_for(list(waves))
     fitted, factor = _RELATIONS[waves]
     return np.where(sigma > 0, np.interp(np.log10(np.maximum(sigma, 1.0e15)),
                                          np.log10(fitted), factor), 1.0)

@@ -216,7 +216,7 @@ NDEPTH = 512         # layers used for the integral over depth
 #
 # For which images. For every image: the calibration is part of the standard correction, not an adjustment for other wavebands.
 # The factor measured on the cloud depends on the wavebands fitted and their weights, as the analytic factor does, so it was
-# measured for five sets, and the table of the set of the image is used (chosen in main() through cloud_key). For any other set,
+# measured for seven sets, and the table of the set of the image is used (chosen in main() through cloud_key). For any other set,
 # the table of the standard set (160-500 um, weights 20/10/10/10%) is used with a warning; the error is then several percent in
 # diffuse material.
 #
@@ -246,6 +246,12 @@ CLOUD_TABLES = {
     # 70-500 um, weights 20/20/20/10/10/10 percent
     ((70.0, 100.0, 160.0, 250.0, 350.0, 500.0), (2.0, 2.0, 2.0, 1.0, 1.0, 1.0)):
         np.array([1.126, 1.128, 1.136, 1.150, 1.175, 1.216, 1.282, 1.341, 1.421, 1.536, 1.600, 1.600]),
+    # 160-350 um, weights 20/10/10 percent (the fit of hires at the resolution of 350 um)
+    ((160.0, 250.0, 350.0), (2.0, 1.0, 1.0)):
+        np.array([1.070, 1.073, 1.075, 1.084, 1.097, 1.112, 1.156, 1.184, 1.229, 1.297, 1.362, 1.380]),
+    # 160-250 um, weights 20/10 percent (the fit of hires at the resolution of 250 um); the last bin repeats the one below it
+    ((160.0, 250.0), (2.0, 1.0)):
+        np.array([1.102, 1.105, 1.111, 1.123, 1.145, 1.177, 1.246, 1.304, 1.388, 1.520, 1.590, 1.590]),
 }
 CIRRUS_F = CLOUD_TABLES[((160.0, 250.0, 350.0, 500.0), (2.0, 1.0, 1.0, 1.0))]     # the table in use, set in main()
 XBLEND = (21.6, 22.0)  # log10 of the fitted surface density over which the cloud calibration gives way to the analytic one
@@ -506,6 +512,28 @@ def build_relation(waves):
     """
     fitted, factor, _ = build_relation_t(waves)
     return fitted, factor
+
+
+def relation_for(waves, errs=None):
+    """Fitted surface density and the factor of G_0 = 10 for the wavebands waves and their relative calibration uncertainties errs
+    (default: those of hires, 0.2 at 160 um and shorter, 0.1 at longer wavelengths), with the calibration on the diffuse cloud of
+    that set (the standard one with a warning if it has none) and the factor held at its maximum, as main() computes them. For use
+    as a library (hires_algorithm.py); the globals CIRRUS_F and CAL_ERR are restored afterwards."""
+    global CIRRUS_F, CAL_ERR
+    waves = [float(w) for w in waves]
+    if errs is None:
+        errs = [0.2 if w <= 170.0 else 0.1 for w in waves]
+    key = cloud_key(waves, errs)
+    if key not in CLOUD_TABLES:
+        warn("no calibration on the diffuse cloud for %s um; that of the standard set is used" % "-".join("%d" % w for w in waves))
+    saved = CIRRUS_F, CAL_ERR
+    try:
+        CIRRUS_F = CLOUD_TABLES.get(key, CLOUD_TABLES[STANDARD_KEY])
+        CAL_ERR = {**saved[1], **dict(zip(waves, errs))}
+        fitted, factor = build_relation(waves)
+    finally:
+        CIRRUS_F, CAL_ERR = saved
+    return fitted, np.maximum.accumulate(factor)
 
 
 def build_relation_t(waves):

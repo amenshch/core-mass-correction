@@ -15,6 +15,9 @@ profiles (hicorrect/hires_forward.py) and the Python hires
   corr_nf  the corrected coarse temperatures, not filtered;
   corr_sc  the fitted coarse temperatures not filtered, their correction
            (fitted minus corrected temperature) filtered;
+  corr_fac the fitted coarse temperatures not filtered, every surface
+           density multiplied by the factor image of its coarse fit (the
+           method of the hires script);
 each without noise and with correlated Gaussian noise added to the maps.
 
 At every resolution O (8.4, 9.4, 13.5, 18.2, 24.9, 36.3") the true surface
@@ -59,7 +62,8 @@ VARIANTS = {'base': dict(),
             'corr': dict(corrected_temperature=True),
             'corr_nf': dict(corrected_temperature=True, smooth_temperature=False),
             'corr_sc': dict(corrected_temperature=True, smooth_temperature=False,
-                            smooth_correction=True)}
+                            smooth_correction=True),
+            'corr_fac': dict(corrected_factor=True, smooth_temperature=False)}
 AS_PER_PC = 206264.806 / 260.0
 
 
