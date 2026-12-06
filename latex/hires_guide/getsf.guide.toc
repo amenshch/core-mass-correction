@@ -1,0 +1,53 @@
+\contentsline {section}{\numberline {1}Introduction}{4}{section.1}%
+\contentsline {section}{\numberline {2}The \textsl {getsf} software suite}{4}{section.2}%
+\contentsline {subsection}{\numberline {2.1}Prerequisites}{4}{subsection.2.1}%
+\contentsline {subsection}{\numberline {2.2}Installation of \textsl {getsf}}{5}{subsection.2.2}%
+\contentsline {subsection}{\numberline {2.3}The utilities and scripts}{6}{subsection.2.3}%
+\contentsline {subsection}{\numberline {2.4}Notable improvements or new features}{6}{subsection.2.4}%
+\contentsline {section}{\numberline {3}Preparing images for extraction}{7}{section.3}%
+\contentsline {subsection}{\numberline {3.1}Handling multiple extensions and data cubes}{8}{subsection.3.1}%
+\contentsline {subsection}{\numberline {3.2}Modifying FITS headers}{8}{subsection.3.2}%
+\contentsline {subsection}{\numberline {3.3}Reprojecting images using a reference image}{9}{subsection.3.3}%
+\contentsline {subsection}{\numberline {3.4}Reprojecting images with \textsl {prepobs}}{10}{subsection.3.4}%
+\contentsline {subsection}{\numberline {3.5}Verifying alignment of all images}{10}{subsection.3.5}%
+\contentsline {subsection}{\numberline {3.6}Creating observational masks}{11}{subsection.3.6}%
+\contentsline {section}{\numberline {4}Deriving high-resolution surface densities}{12}{section.4}%
+\contentsline {subsection}{\numberline {4.1}The \textsl {hires} configuration file}{12}{subsection.4.1}%
+\contentsline {subsection}{\numberline {4.2}The configuration parameters}{12}{subsection.4.2}%
+\contentsline {subsection}{\numberline {4.3}Convolving images to lower resolutions}{13}{subsection.4.3}%
+\contentsline {subsection}{\numberline {4.4}Fitting spectral shapes of pixels with \textsl {fitfluxes}}{13}{subsection.4.4}%
+\contentsline {subsection}{\numberline {4.5}Computing high-resolution surface densities and temperatures}{14}{subsection.4.5}%
+\contentsline {subsection}{\numberline {4.6}Correcting surface densities with \textsl {hicorrect}}{15}{subsection.4.6}%
+\contentsline {subsection}{\numberline {4.7}Observational mask for surface densities}{16}{subsection.4.7}%
+\contentsline {section}{\numberline {5}Configuring source and filament extraction}{16}{section.5}%
+\contentsline {subsection}{\numberline {5.1}The \textsl {getsf} configuration file}{16}{subsection.5.1}%
+\contentsline {subsection}{\numberline {5.2}The configuration parameters}{17}{subsection.5.2}%
+\contentsline {section}{\numberline {6}Extracting sources and filaments}{20}{section.6}%
+\contentsline {subsection}{\numberline {6.1}Running \textsl {getsf} sequentially for all images}{21}{subsection.6.1}%
+\contentsline {subsection}{\numberline {6.2}Running \textsl {getsf} in parallel for each image}{22}{subsection.6.2}%
+\contentsline {subsection}{\numberline {6.3}Measuring filaments on all spatial scales}{23}{subsection.6.3}%
+\contentsline {section}{\numberline {7}Understanding extraction output files}{24}{section.7}%
+\contentsline {subsection}{\numberline {7.1}Directory structure created by \textsl {getsf} runs}{24}{subsection.7.1}%
+\contentsline {subsection}{\numberline {7.2}Directory for \textsl {getsf} extraction runs}{25}{subsection.7.2}%
+\contentsline {subsection}{\numberline {7.3}Directory for monochromatic processing}{25}{subsection.7.3}%
+\contentsline {subsubsection}{\numberline {7.3.1}Directory for separation of sources or filaments}{26}{subsubsection.7.3.1}%
+\contentsline {subsubsection}{\numberline {7.3.2}Directory for flattening of sources or filaments}{26}{subsubsection.7.3.2}%
+\contentsline {subsubsection}{\numberline {7.3.3}Directory for completion of sources or filaments}{27}{subsubsection.7.3.3}%
+\contentsline {subsection}{\numberline {7.4}Directory for separated structural components}{27}{subsection.7.4}%
+\contentsline {subsubsection}{\numberline {7.4.1}Directory for partially reconstructed images}{27}{subsubsection.7.4.1}%
+\contentsline {subsection}{\numberline {7.5}Directory for output images and catalogs}{27}{subsection.7.5}%
+\contentsline {subsubsection}{\numberline {7.5.1}Directory for final improved structural components}{27}{subsubsection.7.5.1}%
+\contentsline {subsubsection}{\numberline {7.5.2}Directory for catalogs of extracted sources}{27}{subsubsection.7.5.2}%
+\contentsline {subsubsection}{\numberline {7.5.3}Directory for images of individual sources}{28}{subsubsection.7.5.3}%
+\contentsline {subsubsection}{\numberline {7.5.4}Directory for measurement iterations of sources}{28}{subsubsection.7.5.4}%
+\contentsline {subsubsection}{\numberline {7.5.5}Directory for intensity profiles of sources}{28}{subsubsection.7.5.5}%
+\contentsline {subsubsection}{\numberline {7.5.6}Directory for visualization of extracted sources}{28}{subsubsection.7.5.6}%
+\contentsline {subsubsection}{\numberline {7.5.7}Directory for derived skeletons of filaments}{28}{subsubsection.7.5.7}%
+\contentsline {subsubsection}{\numberline {7.5.8}Directory for derived global skeletons of filaments}{29}{subsubsection.7.5.8}%
+\contentsline {subsubsection}{\numberline {7.5.9}Directory for images used in skeleton derivation}{29}{subsubsection.7.5.9}%
+\contentsline {subsubsection}{\numberline {7.5.10}Directory for images from filament measurements}{29}{subsubsection.7.5.10}%
+\contentsline {subsubsection}{\numberline {7.5.11}Directory for measurement catalogs of filaments}{29}{subsubsection.7.5.11}%
+\contentsline {subsubsection}{\numberline {7.5.12}Directory for visualization of skeletons on filaments}{29}{subsubsection.7.5.12}%
+\contentsline {subsubsection}{\numberline {7.5.13}Directory for visualization of filaments}{29}{subsubsection.7.5.13}%
+\contentsline {section}{\numberline {8}User agreement}{30}{section.8}%
+\contentsline {section}{\numberline {9}Citations}{30}{section.9}%
