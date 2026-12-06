@@ -42,8 +42,13 @@ if [[ $action == 'complete-smooth' ]]; then action='complete'; fi
 if [[ $action == 'complete-nosmooth' ]]; then action='complete'; smoothtemp='no'; fi
 # complete-nocorr gives the uncorrected images, with the suffix '.nocorr': the fitted temperatures filtered over one beam as with
 # complete, so that the two differ by the correction alone (the unfiltered images of earlier versions are those of their complete).
+# complete-nosmooth-nocorr (or complete-nocorr-nosmooth) gives the uncorrected images without the filtering, as the complete of
+# earlier versions did, also with the suffix '.nocorr'.
 tcorrect='yes'
 if [[ $action == 'complete-nocorr' ]]; then action='complete'; tcorrect='no'; fi
+if [[ $action == 'complete-nosmooth-nocorr' || $action == 'complete-nocorr-nosmooth' ]]
+then action='complete'; tcorrect='no'; smoothtemp='no'
+fi
 ##trap 'killhandler' SIGINT; trap 'errorhandler' SIGTERM; trapfirst='yes'
 #___________________________________________________________________________________________________________________________________
 
@@ -91,7 +96,8 @@ then
   printlh
   printlh ' USAGE: '$scriptname' <cfgname> [<action>] [kern] [-g0=<G0>]'
   printlh
-  printlh '    <action> ... {prepare|fitfluxes|complete|complete-nosmooth|complete-nocorr}'
+  printlh '    <action> ... {prepare|fitfluxes|complete|complete-nosmooth|complete-nocorr|'
+  printlh '                  complete-nosmooth-nocorr}'
   printlh '        kern ... to use external convolution kernels (prepare)'
   printlh '    -g0=<G0> ... radiation field (Habing units) for HICORRECT (complete);'
   printlh '                 without it, HICORRECT estimates the field from the images'
@@ -120,6 +126,8 @@ then
   printlh ' The action "complete-nocorr" produces the uncorrected images, named'
   printlh ' hi.surface.density.r*.nocorr.fits, with the fitted temperatures filtered over'
   printlh ' one beam as with "complete", so that the two differ by the correction alone.'
+  printlh ' The action "complete-nosmooth-nocorr" produces the uncorrected images without'
+  printlh ' that filtering, as the action "complete" of earlier versions did.'
   printlh ' Only "complete-nocorr" writes the high-contrast images hi.c.*.fits (Eq. 10'
   printlh ' of Men'"'"'shchikov 2021, A&A 649, A89), which are not corrected.'
   printlh
