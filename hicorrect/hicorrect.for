@@ -82,8 +82,9 @@
 !                      in the fit that made <dimage>, for example -errors=0.1,0.1,0.1 for equal weights; only their ratios
 !                      matter. By default 0.2 at 160 µm and shorter and 0.1 at longer wavelengths, the weights of hires. The
 !                      analytic relation is built for any wavebands and weights. The calibration on a diffuse cloud is provided
-!                      for five sets: 160-500 µm with the default or equal weights, 250-500 µm with equal weights, 100-500 and
-!                      70-500 µm with the default weights; for other sets that of the standard set is used, with a warning. The
+!                      for seven sets: 160-500 µm with the default or equal weights, 250-500 µm with equal weights, 100-500,
+!                      70-500, 160-350, and 160-250 µm with the default weights (the last two are the fits of hires at 24.9 and
+!                      18.2"); for other sets that of the standard set is used, with a warning. The
 !                      field factor was measured with the standard set only; for other sets it is approximate.
 !         <field>      the radiation field of the cloud in Habing units. Without -g0=, the field is estimated from the images if
 !                      <timage> is given, and G_0 = 10 is used otherwise. The estimate compares the fitted temperatures of the
@@ -123,7 +124,7 @@
      &             , tminpix, ndif, ngood, nx, ny, nxi, nyi, i, j, k, l, ib, la, ls, nfit, nvalid, blank, ndate, igeo, ios, lb
      &             , ia, lastc, lfn, ia1, ia2, ia3, ia4, ia5, ia6
 
-       parameter   ( iotty = 6, iolog = 0, mband = 6, ntab = 200, ndep = 512, ntfit = 3000, nang = 160, ncset = 5 )
+       parameter   ( iotty = 6, iolog = 0, mband = 6, ntab = 200, ndep = 512, ntfit = 3000, nang = 160, ncset = 7 )
        parameter   ( ngx = 24, ngf = 9, ntb = 11, tminpix = 100 )
        integer       ncirn(ncset)
 
@@ -580,6 +581,23 @@
        cire(1:6,5) = (/ 2.0d0, 2.0d0, 2.0d0, 1.0d0, 1.0d0, 1.0d0 /)
        cirtab(:,5) = (/ 1.126d0, 1.128d0, 1.136d0, 1.150d0, 1.175d0, 1.216d0,
      &                  1.282d0, 1.341d0, 1.421d0, 1.536d0, 1.600d0, 1.600d0 /)
+
+! 160-350 µm, weights 20/10/10 percent (the fit of hires at the resolution of 350 µm)
+
+       ncirn(6) = 3
+       cirw(1:3,6) = (/ 160.0d0, 250.0d0, 350.0d0 /)
+       cire(1:3,6) = (/ 2.0d0, 1.0d0, 1.0d0 /)
+       cirtab(:,6) = (/ 1.070d0, 1.073d0, 1.075d0, 1.084d0, 1.097d0, 1.112d0,
+     &                  1.156d0, 1.184d0, 1.229d0, 1.297d0, 1.362d0, 1.380d0 /)
+
+! 160-250 µm, weights 20/10 percent (the fit of hires at the resolution of 250 µm); the last bin has too few columns and repeats
+! the one below it
+
+       ncirn(7) = 2
+       cirw(1:2,7) = (/ 160.0d0, 250.0d0 /)
+       cire(1:2,7) = (/ 2.0d0, 1.0d0 /)
+       cirtab(:,7) = (/ 1.102d0, 1.105d0, 1.111d0, 1.123d0, 1.145d0, 1.177d0,
+     &                  1.246d0, 1.304d0, 1.388d0, 1.520d0, 1.590d0, 1.590d0 /)
 
        emin = minval ( relerr(1:nfit) )
        icset = 0
