@@ -35,11 +35,12 @@ do
            fi ;;
   esac
 done
-# complete corrects the surface densities and leaves the fitted temperatures unfiltered (complete-nosmooth is accepted as its
-# other name); complete-smooth filters the fitted temperatures, as in earlier versions.
-smoothtemp='no'
+# complete corrects the surface densities and filters the fitted temperatures and the correction factors with a median over 3 x 3
+# pixels, against pixel-scale artifacts; complete-nosmooth does not filter them; complete-smooth filters the temperatures with a
+# median and a mean filter over one beam, as in earlier versions.
+smoothtemp='pixel'
 if [[ $action == 'complete-smooth' ]]; then action='complete'; smoothtemp='yes'; fi
-if [[ $action == 'complete-nosmooth' ]]; then action='complete'; fi
+if [[ $action == 'complete-nosmooth' ]]; then action='complete'; smoothtemp='no'; fi
 # complete-nocorr reproduces the images of hires before the correction was built in: fitted temperatures, no correction, no
 # filtering, and output images with the suffix '.nocorr'.
 tcorrect='yes'
@@ -112,9 +113,11 @@ then
   printlh ' corrected again with HICORRECT. The factor images are kept as'
   printlh ' hi.cfactor.r*.fits.'
   printlh
-  printlh ' The action "complete" uses the fitted temperatures as they are'
-  printlh ' ("complete-nosmooth" is its other name); "complete-smooth" filters them with a'
-  printlh ' median and then a mean filter over one beam, as in earlier versions.'
+  printlh ' The action "complete" filters the fitted temperatures and the correction'
+  printlh ' factors with a median over 3 x 3 pixels, which removes pixel-scale artifacts'
+  printlh ' without broadening the structures; "complete-nosmooth" uses them as they are;'
+  printlh ' "complete-smooth" filters the temperatures with a median and then a mean'
+  printlh ' filter over one beam, as in earlier versions.'
   printlh ' The action "complete-nocorr" produces the uncorrected images of the earlier'
   printlh ' versions of hires: the fitted temperatures are neither corrected nor filtered,'
   printlh ' and the images are named hi.surface.density.r*.nocorr.fits.'
@@ -603,6 +606,16 @@ then
       fi
       cfac[j]=$subdir'/hi.cfactor.r'${beam[j]/./p}
       \mv -f $sdenfit'.cfactor.fits' ${cfac[j]}'.fits'; chk_rc
+
+# A median over 3 x 3 pixels removes the pixel-scale noise that a steep factor amplifies (the factor of 160-250 µm reaches 5.4). A
+# filter over the whole beam would remove it too, but it also flattens the factor across structures of the size of the beam and
+# undoes most of the improvement for compact cores (on the simulated star-forming region: widths 1.15 of the truth instead of 0.96).
+
+      if [[ $smoothtemp == 'pixel' ]]
+      then
+        ('imgstat' median 1.5 ${cfac[j]} $surfdenmask -o ${cfac[j]} $verb; echo $? > .rc) | 'tehi'
+        \rm -f '.+imgstat2' 2>$hell
+      fi
     fi
 
     if [[ $smoothtemp == 'yes' ]]
@@ -611,6 +624,10 @@ then
       'CALCULATE' radmea "1/2*${beam[j]}/$dxas" 2
       ('imgstat' median $radmed $tempers $surfdenmask -o ${tempermf[j]} $verb; echo $? > .rc) | 'tehi'
       ('imgstat' mean $radmea ${tempermf[j]} $surfdenmask -o ${tempermf[j]} $verb; echo $? > .rc) | 'tehi'
+      \rm -f '.+imgstat2' 2>$hell
+    elif [[ $smoothtemp == 'pixel' ]]
+    then
+      ('imgstat' median 1.5 $tempers $surfdenmask -o ${tempermf[j]} $verb; echo $? > .rc) | 'tehi'
       \rm -f '.+imgstat2' 2>$hell
     else
       \cp -f $tempers'.fits' ${tempermf[j]}'.fits'; chk_rc
