@@ -40,10 +40,10 @@ done
 smoothtemp='yes'
 if [[ $action == 'complete-smooth' ]]; then action='complete'; fi
 if [[ $action == 'complete-nosmooth' ]]; then action='complete'; smoothtemp='no'; fi
-# complete-nocorr reproduces the images of hires before the correction was built in: fitted temperatures, no correction, no
-# filtering, and output images with the suffix '.nocorr'.
+# complete-nocorr gives the uncorrected images, with the suffix '.nocorr': the fitted temperatures filtered over one beam as with
+# complete, so that the two differ by the correction alone (the unfiltered images of earlier versions are those of their complete).
 tcorrect='yes'
-if [[ $action == 'complete-nocorr' ]]; then action='complete'; smoothtemp='no'; tcorrect='no'; fi
+if [[ $action == 'complete-nocorr' ]]; then action='complete'; tcorrect='no'; fi
 ##trap 'killhandler' SIGINT; trap 'errorhandler' SIGTERM; trapfirst='yes'
 #___________________________________________________________________________________________________________________________________
 
@@ -117,9 +117,9 @@ then
   printlh ' the noise of the observed images, which the correction factors would amplify,'
   printlh ' and keeps the structures at their widths. "complete-nosmooth" uses the fitted'
   printlh ' temperatures as they are.'
-  printlh ' The action "complete-nocorr" produces the uncorrected images of the earlier'
-  printlh ' versions of hires: the fitted temperatures are neither corrected nor filtered,'
-  printlh ' and the images are named hi.surface.density.r*.nocorr.fits.'
+  printlh ' The action "complete-nocorr" produces the uncorrected images, named'
+  printlh ' hi.surface.density.r*.nocorr.fits, with the fitted temperatures filtered over'
+  printlh ' one beam as with "complete", so that the two differ by the correction alone.'
   printlh ' Only "complete-nocorr" writes the high-contrast images hi.c.*.fits (Eq. 10'
   printlh ' of Men'"'"'shchikov 2021, A&A 649, A89), which are not corrected.'
   printlh
