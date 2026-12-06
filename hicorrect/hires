@@ -35,13 +35,13 @@ do
            fi ;;
   esac
 done
-# The temperatures are corrected and filtered by default (complete, or its old name complete-smooth); complete-nosmooth leaves them
-# unfiltered.
-smoothtemp='yes'
-if [[ $action == 'complete-smooth' ]]; then action='complete'; fi
-if [[ $action == 'complete-nosmooth' ]]; then action='complete'; smoothtemp='no'; fi
-# complete-nocorr reproduces the images of hires before the correction was built in: fitted temperatures, neither corrected nor
-# filtered, and output images with the suffix '.nocorr'.
+# complete corrects the surface densities and leaves the fitted temperatures unfiltered (complete-nosmooth is accepted as its
+# other name); complete-smooth filters the fitted temperatures, as in earlier versions.
+smoothtemp='no'
+if [[ $action == 'complete-smooth' ]]; then action='complete'; smoothtemp='yes'; fi
+if [[ $action == 'complete-nosmooth' ]]; then action='complete'; fi
+# complete-nocorr reproduces the images of hires before the correction was built in: fitted temperatures, no correction, no
+# filtering, and output images with the suffix '.nocorr'.
 tcorrect='yes'
 if [[ $action == 'complete-nocorr' ]]; then action='complete'; smoothtemp='no'; tcorrect='no'; fi
 ##trap 'killhandler' SIGINT; trap 'errorhandler' SIGTERM; trapfirst='yes'
@@ -105,16 +105,16 @@ then
   printlh ' using an algorithm described by Men’shchikov (2021), a generalization of that'
   printlh ' presented by Palmeirim et al. (2013).'
   printlh
-  printlh ' The temperatures fitted at each resolution are corrected with HICORRECT for'
-  printlh ' the single-temperature bias before they are used, so that the resulting'
-  printlh ' hi.surface.density.r*.correct.fits are corrected images, without the'
-  printlh ' broadening of cold compact structures by the overestimated temperatures of'
-  printlh ' the coarse resolutions. They must not be corrected again with HICORRECT.'
+  printlh ' The surface densities derived with the temperatures fitted at each'
+  printlh ' resolution are corrected for the single-temperature bias with the factors'
+  printlh ' that HICORRECT computes for the fit of that resolution, so that the resulting'
+  printlh ' hi.surface.density.r*.correct.fits are corrected images. They must not be'
+  printlh ' corrected again with HICORRECT. The factor images are kept as'
+  printlh ' hi.cfactor.r*.fits.'
   printlh
-  printlh ' The action "complete" filters the corrected temperature images with a'
-  printlh ' median and then a mean filter over one beam, which suppresses the noise'
-  printlh ' that the temperature correction amplifies; "complete-nosmooth" does not'
-  printlh ' filter them ("complete-smooth" is accepted as the old name of "complete").'
+  printlh ' The action "complete" uses the fitted temperatures as they are'
+  printlh ' ("complete-nosmooth" is its other name); "complete-smooth" filters them with a'
+  printlh ' median and then a mean filter over one beam, as in earlier versions.'
   printlh ' The action "complete-nocorr" produces the uncorrected images of the earlier'
   printlh ' versions of hires: the fitted temperatures are neither corrected nor filtered,'
   printlh ' and the images are named hi.surface.density.r*.nocorr.fits.'
@@ -552,15 +552,16 @@ then
   printlh; printlh ' ~> DERIVING HIGH-RESOLUTION SURFACE DENSITIES...'
 ##  if [[ $verb != '-verb2' ]]; then printlh; fi
   
-# Correct the temperatures fitted at each resolution with HICORRECT. A single-temperature fit of a line of sight whose temperature
-# varies is weighted toward the warm dust, so the fitted temperatures of cold structures are too high, and their surface densities
-# are too low. At the coarse resolutions of the fits, cold compact structures are diluted by the beams, their temperatures are more
-# overestimated than at the final resolution, and the differential terms built with them broaden the structures in the final
-# image. The fitted surface density of each resolution (the longest fitted waveband divided by the Planck function of the fitted
-# temperature) is corrected by HICORRECT for the wavebands of that fit, and the temperature that reproduces the intensity of that
-# waveband with the corrected surface density replaces the fitted one in all subsequent steps. The final images are then corrected
-# and must not be corrected again. The radiation field is estimated by HICORRECT at the coarsest resolution, unless it is given
-# with -g0=, and the same value is used at all resolutions.
+# Correct the surface densities of each resolution with HICORRECT. A single-temperature fit of a line of sight whose temperature
+# varies is weighted toward the warm dust, so the surface densities of cold structures are too low. The fitted surface density of
+# each resolution (the longest fitted waveband divided by the Planck function of the fitted temperature) is given to HICORRECT with
+# the wavebands of that fit, and its image of correction factors multiplies every surface density derived with the temperatures of
+# that resolution (the base image and the differential terms of all wavebands). The temperatures themselves are not changed: a
+# corrected temperature would correct the surface density only at the longest fitted waveband, and at shorter wavebands, where the
+# Planck function is steeper, it would multiply the differential terms by much more than the factor (by orders of magnitude at 70
+# µm), sharpening structures too much and amplifying the noise. The final images are corrected and must not be corrected again. The
+# radiation field is estimated by HICORRECT at the coarsest resolution, unless it is given with -g0=, and the same value is used at
+# all resolutions.
 
   g0use=$g0opt
   for (( j=$nwaves; j >= $nwavefin; j-- ))
@@ -583,7 +584,7 @@ then
       sdenfit=$subdir'/surface.density.r'${beam[j]/./p}'.fit'
       tempfit=$subdir'/temperature.r'${beam[j]/./p}'.fit'
       printlh
-      printlh ' ~> CORRECTING THE TEMPERATURES FITTED AT '${beam[j]}'” TO '$fitbands' µm WITH HICORRECT'
+      printlh ' ~> CORRECTION FACTORS FOR THE FIT AT '${beam[j]}'” TO '$fitbands' µm WITH HICORRECT'
       ('operate' ${oimage[j]}'.r'${wave[j]} d${wave[j]} $tempers -o $sdenfit $verb; echo $? > .rc) | 'tehi'
       ('modfits' keyword BUNIT 'H2/cm^2' $sdenfit -o $sdenfit $verb; echo $? > .rc) | 'tehi'
       \cp -f $tempers'.fits' $tempfit'.fits'; chk_rc
@@ -600,8 +601,8 @@ then
         g0use='-g0='$hig0
         printlh ' HICORRECT: radiation field G0 = '$hig0' (estimated at '${beam[j]}'”, used at all resolutions)'
       fi
-      tempers=$tempfit'.correct'
-      \mv -f $sdenfit'.cfactor.fits' $subdir'/hi.cfactor.r'${beam[j]/./p}'.fits'; chk_rc
+      cfac[j]=$subdir'/hi.cfactor.r'${beam[j]/./p}
+      \mv -f $sdenfit'.cfactor.fits' ${cfac[j]}'.fits'; chk_rc
     fi
 
     if [[ $smoothtemp == 'yes' ]]
@@ -622,6 +623,9 @@ then
   imgr=${oimage[nwaves]}'.r'${wave[nwaves]}
   loresden=$subdir'/surface.density.r'${beam[nwaves]/./p}'.t'${wave[nwaves]/./p}
   ('operate' $imgr d${wave[nwaves]} ${tempermf[nwaves]} -o $loresden $verb; echo $? > .rc) | 'tehi'
+  if [[ $tcorrect == 'yes' ]]
+  then ('operate' $loresden x ${cfac[nwaves]} -o $loresden $verb; echo $? > .rc) | 'tehi'
+  fi
   ('modfits' keyword BUNIT 'H2/cm^2' $loresden -o $loresden $verb; echo $? > .rc) | 'tehi'
 ##  ('operate' $loresden x $surfdenmask -o $loresden $verb; echo $? > .rc) | 'tehi'
   \cp -f $loresden'.fits' $hiresden'.fits'; chk_rc
@@ -645,6 +649,9 @@ then
         monosden=$subdir'/surface.density.r'${beam[i]/./p}'.t'${wave[j]/./p}
 
         ('operate' $imgr d${wave[i]} ${tempermf[j]} -o $monosden $verb; echo $? > .rc) | 'tehi'
+        if [[ $tcorrect == 'yes' ]]
+        then ('operate' $monosden x ${cfac[j]} -o $monosden $verb; echo $? > .rc) | 'tehi'
+        fi
         ('modfits' keyword BUNIT 'H2/cm^2' $monosden -o $monosden $verb; echo $? > .rc) | 'tehi'
       
         if [[ $i -eq $nwaves ]]
