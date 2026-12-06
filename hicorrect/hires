@@ -715,8 +715,8 @@ then
       ('operate' $hiresthcx x $surfdenmask -o $hiresthcx $verb; echo $? > .rc) | 'tehi'
     fi
 
-# The surface densities are corrected already (the temperatures were corrected above): mark them as made by HICORRECT, which
-# refuses such images, so that they cannot be corrected again, and record the radiation field of the correction.
+# The surface densities are corrected already (by the factors of HICORRECT above): mark them as made by HICORRECT, which refuses
+# such images, so that they cannot be corrected again, and record the radiation field of the correction.
 
     for img in $( [[ $tcorrect == 'yes' ]] && echo $hiresdenx )
     do
