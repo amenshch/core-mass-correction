@@ -590,35 +590,56 @@ applied to $\Dim_{13.5}$, the factors $\mathcal{F}_{36.3}$ give core masses $5$\
 underestimation at the core centers (Table~\ref{tab:valgrid}). On the cloud of the simulated star-forming region
 (Sect.~\ref{sec:modcloud}), the two agree within $0.5$\%. These tests were made only for $G_0 = 10$.
 
-A correction of the final image cannot remove one effect of the single-temperature fits on the images of \emph{hires}. The
+%%%%% -----------------------------------------------------------------------------------------------------------------------------
+%%%%% NUMBERS (2026-12-06, PRELIMINARY): the simulated star-forming region 261007_simsky6_RT_enh_cirrdepth=2 (G_0 = 10), the 86
+%%%%% cores of its catalog grouped by contrast; widths, peaks and excesses on the radial profiles above the local background, the
+%%%%% excess within the true half-maximum radius. Corrected hires (factors of the coarse fits, temperatures filtered over one beam):
+%%%%% the Python reconstruction with the factor images of the Bash hires (identical to it within 0.2 percent). To be replaced by the
+%%%%% subdivision grid (H_13.5 < 27 arcsec) when the reruns are harvested.
+%%%%% -----------------------------------------------------------------------------------------------------------------------------
+\add{A correction of the final image cannot remove one effect of the single-temperature fits on the images of \emph{hires}. The
 reconstruction \citep{Menshchikov2021method} forms its base image and all its differential terms with the temperatures
-$\mathcal{T}_{n}$ fitted at the resolutions $O_{250}$, $O_{350}$, and $O_{500}$. At these resolutions, a cold compact structure is
-diluted by the beam, its temperature is even more overestimated than at $O = 13.5{\arcsec}$, and the differential terms built with
-$\mathcal{T}_{n}$ add too little at its center. The structure becomes wider and fainter in $\Dim_{13.5}$, and the factor
-$\mathcal{F}_{13.5}$, which multiplies each pixel by a function of its value, raises its peak but does not restore its shape. In
-\emph{hires}, the correction is therefore applied at each of these resolutions. Denoting $\lambda_{n}$ the longest waveband of the
-fit at $O_{n}$ ($250$, $350$, and $500${\um} at $O_{250}$, $O_{350}$, and $O_{500}$), the fitted surface density $\Dim_{n} =
-\mathcal{I}_{\lambda_{n}}/(\kappa_{\lambda_{n}} \eta \muH \mH B_{\lambda_{n}}(\mathcal{T}_{n}))$ is corrected with the factor
-$f_{G_0}$ for the wavebands of that fit, and the fitted temperatures are replaced by the corrected ones,
+$\mathcal{T}_{n}$ fitted at the resolutions $O_{n} = O_{250}$, $O_{350}$, and $O_{500}$. At these resolutions, a cold compact
+structure is diluted by the beam, its temperature is even more overestimated than at $O = 13.5{\arcsec}$, and the differential terms
+built with $\mathcal{T}_{n}$ add too little at its center. The structure becomes wider and fainter in $\Dim_{13.5}$, and the factor
+$\mathcal{F}_{13.5}$, which multiplies each pixel by a function of its value, raises its peak but does not restore its shape.}
+
+\add{In \emph{hires}, the correction is therefore applied to the fits at each of these resolutions. The fitted surface density
+$\Dim_{n} = \mathcal{I}_{\lambda_{n}}/(\kappa_{\lambda_{n}} \eta \muH \mH B_{\lambda_{n}}(\mathcal{T}_{n}))$, where
+$\lambda_{n}$ is the longest waveband of the fit at $O_{n}$ ($250$, $350$, and $500${\um}), gives the image of correction factors
+$\mathcal{F}_{n} = f_{G_0}(\Dim_{n})$, with the factor for the wavebands of that fit ($160$--$250$, $160$--$350$, and
+$160$--$500${\um}). Every surface density that the reconstruction derives from an image $\mathcal{I}_{\lambda}$ with the
+temperatures $\mathcal{T}_{n}$, in its base image and in the differential terms of all wavebands, is multiplied by the factors of
+that fit,}
 \begin{equation}
-  \mathcal{T}_{{\rm C}n} = B_{\lambda_{n}}^{-1} \left(\frac{B_{\lambda_{n}}(\mathcal{T}_{n})}{f_{G_0}(\Dim_{n})}\right),
-\label{eq:tcorrn}
+  \Dim_{{\rm C}\lambda n} = \mathcal{F}_{n}\,\frac{\mathcal{I}_{\lambda}}{\kappa_{\lambda} \eta \muH \mH B_{\lambda}(\mathcal{T}_{n})}.
+\label{eq:hirescorr}
 \end{equation}
-where $B_{\lambda}^{-1}$ is the inverse of the Planck function at the wavelength $\lambda$. The corrected temperatures reproduce
-the intensities $\mathcal{I}_{\lambda_{n}}$ with the corrected surface densities $f_{G_0}(\Dim_{n})\,\Dim_{n}$. The whole
-reconstruction then uses $\mathcal{T}_{{\rm C}n}$ in place of $\mathcal{T}_{n}$, and its images are corrected at all resolutions
-and must not be corrected again. On the models of the subdivision grid, the half-maximum widths of the cores in $\Dim_{13.5}$ are
-overestimated by \draftnote{19}\% in the median for the compact cores ($H_{13.5} < 27{\arcsec}$) when the final image is corrected,
-and by \draftnote{4}\% when the temperatures are corrected; their peak surface densities are recovered to \draftnote{0.73} and
-\draftnote{0.88}, respectively. The images of this paper were derived with \emph{hires} in this way, unless stated otherwise.
+\add{The temperatures themselves are not changed. A temperature corrected so that it reproduces $\mathcal{I}_{\lambda_{n}}$ with
+the corrected surface density would multiply the surface densities derived at shorter wavelengths, where the Planck function is
+steeper, by much more than $\mathcal{F}_{n}$: the structures would become too sharp, and at $70${\um} the differential terms would
+grow by orders of magnitude. The factors of the fits at $160$--$250$ and $160$--$350${\um} reach $5.4$ and $2.8$, and they would
+amplify the noise of the observed images in the differential terms; the fitted temperatures are therefore filtered with a median
+and then a mean filter over one beam. The two sets were calibrated on the diffuse cloud (Sect.~\ref{sec:diffuse}) as the standard
+set. The images of \emph{hires} are then corrected at all resolutions and must not be corrected again.}
+
+\add{On the simulated star-forming region (Sect.~\ref{sec:modcloud}), the compact cores (contrasts above $5$, true half-maximum
+widths of ${\sim}17{\arcsec}$ at $O = 13.5{\arcsec}$) have widths of $\draftnote{0.99}$ of the truth in the median, against
+$\draftnote{1.24}$ when the final image is corrected and $\draftnote{1.35}$ without the correction. Their peak surface densities
+are recovered to $\draftnote{0.51}$ of the truth, against $\draftnote{0.44}$, and their masses to $\draftnote{0.57}$, against
+$\draftnote{0.60}$. The masses of the resolved cores are $\draftnote{1.01}$--$\draftnote{1.04}$ of the truth, against
+$\draftnote{0.98}$--$\draftnote{1.01}$, and the total surface density of the region is the same within $0.5$\%. The correction
+within \emph{hires} therefore removes the broadening of compact structures, while their masses remain as underestimated as with the
+correction of the final image, because the compact cores are diluted in the coarse fits from which the factors are evaluated. The
+images of this paper were derived with \emph{hires} in this way, unless stated otherwise.}
 
 The correction method is implemented in the \emph{Fortran} utility \emph{hicorrect}, which belongs to the source and filament
 extraction method \emph{getsf} and is available on its webpage\footnote{\url{https://irfu.cea.fr/Pisp/alexander.menshchikov/} and\\
 \url{https://amenshch.github.io/getsf/}}. It corrects any surface density image given to it (Eq.~(\ref{eq:correction})). The
-\emph{hires} method \citep{Menshchikov2021method} and its script in \emph{getsf} were improved accordingly: \emph{hires} now calls
-\emph{hicorrect} at the three coarse resolutions and creates all its images with the corrected temperatures of
-Eq.~(\ref{eq:tcorrn}). Its images are therefore corrected at all resolutions, without the broadening of cold compact structures.
-The uncorrected images of the earlier versions are still available as an option of the script.
+\emph{hires} method \citep{Menshchikov2021method} and its script in \emph{getsf} were improved accordingly: \add{\emph{hires} now
+calls \emph{hicorrect} at the three coarse resolutions of its fits and multiplies all its surface densities by the factors of
+Eq.~(\ref{eq:hirescorr}). Its images are therefore corrected at all resolutions, without the broadening of cold compact structures.
+The uncorrected images, with or without the filtering of the temperatures, are still available as options of the script.}
 
 \subsection{Requirements of the correction method}
 \label{sec:needs}
@@ -640,8 +661,10 @@ percent (Appendix~\ref{app:colors}).
 
 The correction method can also be applied to images derived with other wavebands or weights. In this case, the code computes $f$
 for the uniform sphere and layer (Sect.~\ref{sec:factor}) with the specified wavebands and weights. At low $\Sigma_{\rm F}$, it
-combines $f$ with the calibration on the model cloud (Sect.~\ref{sec:diffuse}), which is available for five sets: $160$--$500${\um}
-with the standard or equal weights, $250$--$500${\um}, $100$--$500${\um}, and $70$--$500${\um}. The field factor was measured with
+combines $f$ with the calibration on the model cloud (Sect.~\ref{sec:diffuse}), which is available for \add{seven} sets:
+$160$--$500${\um} with the standard or equal weights, $250$--$500${\um}, $100$--$500${\um}, and $70$--$500${\um}\add{, as well
+as $160$--$350$ and $160$--$250${\um} with the standard weights, the fits of \emph{hires} at its coarse resolutions
+(Sect.~\ref{sec:apply})}. The field factor was measured with
 the standard set only. For $160$--$500$ and $250$--$500${\um} it is accurate to within $5$\% in fields $G_0 \lesssim 50$ and to
 within $16$\% in the strongest fields. For sets that include $70$ or $100${\um}, the error reaches $17$\%. The effects of noise and
 of calibration errors are discussed in Appendix~\ref{sec:calerr}.
@@ -957,10 +980,11 @@ single modified blackbody, which suffers from the same single-temperature bias \
 correction will be presented in a forthcoming paper.
 
 The correction leads to an improvement of the \emph{hires} method \citep{Menshchikov2021method}, which largely removes the
-broadening of structures in its high-resolution images. Applied to the temperatures fitted at the coarse resolutions of
-\emph{hires}, it gives corrected images, in which cores, filaments, and fluctuations of the background become much sharper. The
-half-maximum widths of compact cores at $O = 13.5{\arcsec}$ are overestimated by only \draftnote{4}\% in the median, instead of
-\draftnote{19}\%, and their peak surface densities are recovered to \draftnote{0.88} of the truth, instead of \draftnote{0.73}.
+broadening of structures in its high-resolution images. \add{Applied to the surface densities of the fits at the coarse
+resolutions of \emph{hires}, it gives corrected images, in which cores, filaments, and fluctuations of the background become much
+sharper. On the simulated star-forming region, the half-maximum widths of compact cores at $O = 13.5{\arcsec}$ are recovered to
+$\draftnote{0.99}$ of the truth in the median, instead of $\draftnote{1.24}$ with the correction of the final image, whereas their
+masses remain underestimated as much.}
 
 The crests of filaments remain underestimated by $6$--$22$\% and the centers of cores by $13$\% in the median, and more for
 unresolved cores and cores of high contrast, because they are colder than a uniform structure with the same surface density.
