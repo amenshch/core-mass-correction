@@ -745,42 +745,47 @@ the $1815$ models. The dashed line marks $O/2$ for $O = 13.5{\arcsec}$.}
 %%%%% NUMBERS (2026-10-20): Table tab:cyl and the numbers of Sect. 5.2 from python/paper_numbers/cylinder_table.py on the seven
 %%%%% *_isolated directories (mc.surfdens.fits and hi.surface.density.r13p5.fits; the factor is applied to the median profile,
 %%%%% as in fig_cylinders).
+%%%%% NUMBERS (2026-12-07): columns 'hires' with the functions of hicorrect/cylinder_table.py on the median profiles of
+%%%%% data/filaments/261005_RT_*_isolated/+hires/+results/hi.surface.density.r13p5.correct.fits (hires complete -g0=10, the
+%%%%% factors of the coarse fits, temperatures filtered over one beam); orig. and corr. reproduced from the .nocorr images of
+%%%%% complete-nosmooth-nocorr (corr.: the script's factor; hicorrect on them gives the same values within 0.01).
 %%%%% -----------------------------------------------------------------------------------------------------------------------------
 \caption{Validation of the correction method on the radiative transfer models of isolated cylindrical filaments.}
 \label{tab:cyl}
 \centering
-\begin{tabular}{@{}l@{\hspace{5pt}}cc@{\hspace{20pt}}cc@{\hspace{20pt}}ccc@{\hspace{20pt}}ccc@{}}
+\begin{tabular}{@{}l@{\hspace{5pt}}ccc@{\hspace{16pt}}ccc@{\hspace{16pt}}cccc@{\hspace{16pt}}cccc@{}}
 \hline\hline
 \noalign{\smallskip}
-\,\,$\Sigma_0$ (cm$^{-2}$)\tablefootmark{a} & \multicolumn{2}{c}{\!\!\!\!\!\!\!\!\!Crest\tablefootmark{b}}
- & \multicolumn{2}{c}{\!\!\!\!\!\!\!\!$\Lambda$\tablefootmark{c}}
- & \multicolumn{3}{c}{\!\!\!\!\!\!\!\!$H_{13.5}$ (${\arcsec}$)\tablefootmark{d}}
- & \multicolumn{3}{c}{$\alpha_{13.5}$\tablefootmark{e}}\,\,\\
+\,\,$\Sigma_0$ (cm$^{-2}$)\tablefootmark{a} & \multicolumn{3}{c}{\!\!\!\!\!\!\!\!\!Crest\tablefootmark{b}}
+ & \multicolumn{3}{c}{\!\!\!\!\!\!\!\!$\Lambda$\tablefootmark{c}}
+ & \multicolumn{4}{c}{\!\!\!\!\!\!\!\!$H_{13.5}$ (${\arcsec}$)\tablefootmark{d}}
+ & \multicolumn{4}{c}{$\alpha_{13.5}$\tablefootmark{e}}\,\,\\
 \noalign{\smallskip}
-\cline{2-3}\cline{4-5}\cline{6-8}\cline{9-11}
+\cline{2-4}\cline{5-7}\cline{8-11}\cline{12-15}
 \noalign{\smallskip}
-\,\, & orig. & corr. & orig. & corr. & true & orig. & corr. & true & orig. & corr.\,\,\\
+\,\, & orig. & corr. & \add{hires} & orig. & corr. & \add{hires} & true & orig. & corr. & \add{hires} & true & orig. & corr. & \add{hires}\,\,\\
 \noalign{\smallskip}
 \hline
 \noalign{\smallskip}
-\,\,$3{\times}10^{21}$                  & 0.86 & 0.94 & 0.96 & 1.01 & 48 & 58          & 55 & 0.89 & 0.88 & 0.90\,\,\\
-\,\,$1{\times}10^{22}$                  & 0.66 & 0.83 & 0.87 & 0.97 & 48 & 71          & 61 & 0.89 & 0.81 & 0.87\,\,\\
-\,\,$3{\times}10^{22}$                  & 0.50 & 0.80 & 0.75 & 0.94 & 48 & 79          & 60 & 0.89 & 0.70 & 0.85\,\,\\
-\,\,$5{\times}10^{22}$                  & 0.46 & 0.81 & 0.68 & 0.94 & 48 & 75          & 60 & 0.89 & 0.67 & 0.87\,\,\\
-\,\,$1{\times}10^{23}$                  & 0.42 & 0.78 & 0.60 & 0.93 & 48 & 68          & 63 & 0.89 & 0.70 & 0.89\,\,\\
-\,\,$3{\times}10^{22}$, $\beta=2$           & 0.50 & 0.80 & 0.73 & 0.93 & 47 & 72          & 57 & 1.07 & 0.86 & 1.02\,\,\\
-\,\,$3{\times}10^{22}$, $H=80{\arcsec}$ & 0.53 & 0.88 & 0.71 & 0.95 & 85 &\!\!\!\! 122 & 92 & 0.80 & 0.59 & 0.76\,\,\\
+\,\,$3{\times}10^{21}$                  & 0.86 & 0.94 & \add{0.93} & 0.96 & 1.01 & \add{1.00} & 48 & 58          & 55 & \add{56} & 0.89 & 0.88 & 0.90 & \add{0.90}\,\,\\
+\,\,$1{\times}10^{22}$                  & 0.66 & 0.83 & \add{0.83} & 0.87 & 0.97 & \add{0.96} & 48 & 71          & 61 & \add{61} & 0.89 & 0.81 & 0.87 & \add{0.86}\,\,\\
+\,\,$3{\times}10^{22}$                  & 0.50 & 0.80 & \add{0.83} & 0.75 & 0.94 & \add{0.94} & 48 & 79          & 60 & \add{57} & 0.89 & 0.70 & 0.85 & \add{0.84}\,\,\\
+\,\,$5{\times}10^{22}$                  & 0.46 & 0.81 & \add{0.83} & 0.68 & 0.94 & \add{0.94} & 48 & 75          & 60 & \add{57} & 0.89 & 0.67 & 0.87 & \add{0.87}\,\,\\
+\,\,$1{\times}10^{23}$                  & 0.42 & 0.78 & \add{0.80} & 0.60 & 0.93 & \add{0.92} & 48 & 68          & 63 & \add{61} & 0.89 & 0.70 & 0.89 & \add{0.89}\,\,\\
+\,\,$3{\times}10^{22}$, $\beta=2$           & 0.50 & 0.80 & \add{0.81} & 0.73 & 0.93 & \add{0.92} & 47 & 72          & 57 & \add{54} & 1.07 & 0.86 & 1.02 & \add{1.01}\,\,\\
+\,\,$3{\times}10^{22}$, $H=80{\arcsec}$ & 0.53 & 0.88 & \add{0.88} & 0.71 & 0.95 & \add{0.95} & 85 &\!\!\!\! 122 & 92 & \add{91} & 0.80 & 0.59 & 0.76 & \add{0.76}\,\,\\
 \noalign{\smallskip}
 \hline
 \end{tabular}
 \tablefoot{The $7$ filaments have $\beta = 1.75$ and intrinsic $H = 40{\arcsec}$, except where noted (cf. Table~\ref{tab:cylpar}),
-and were convolved to $O = 13.5{\arcsec}$.
+and were convolved to $O = 13.5{\arcsec}$. \add{The columns give the uncorrected images of \emph{hires} (orig.), the same images
+corrected with $\mathcal{F}_{13.5}$ (corr.), and the images of \emph{hires} corrected at its coarse resolutions with the factors of
+Eq.~(\ref{eq:hirescorr}) (hires).}
 \tablefoottext{a}{The true surface density on the axis.}
-\tablefoottext{b}{The accuracy ratio of the surface density on the axis, before and after the correction.}
-\tablefoottext{c}{The accuracy ratio of the linear density within $\pm300{\arcsec}$, before and after the correction.}
-\tablefoottext{d}{The half-maximum width of the true, the uncorrected, and the corrected profile.}
-\tablefoottext{e}{The slope of $\log\Sigma$ against $\log r$ between $20$ and $120{\arcsec}$ from the crest, for the same three
-profiles.}
+\tablefoottext{b}{The accuracy ratio of the surface density on the axis.}
+\tablefoottext{c}{The accuracy ratio of the linear density within $\pm300{\arcsec}$.}
+\tablefoottext{d}{The half-maximum width of the true profile and of the profiles of the three images.}
+\tablefoottext{e}{The slope of $\log\Sigma$ against $\log r$ between $20$ and $120{\arcsec}$ from the crest, for the same profiles.}
 }
 \end{table*}
 
@@ -841,6 +846,12 @@ $\alpha_{13.5}$ of the profiles within $0.05$. The crests remain underestimated 
 with $H_{13.5} = 47$--$48{\arcsec}$ (intrinsic $H = 40{\arcsec}$) are overestimated by $15$--$31$\%, because the axis of a
 filament, like the center of a core, is colder than the middle of a uniform structure with the same surface density. Beyond
 ${\sim}20{\arcsec}$ from the crest, the corrected profiles are within $8$\% of the truth (Fig.~\ref{fig:cylinders}).
+
+\add{The images of \emph{hires} corrected at its coarse resolutions (Sect.~\ref{sec:apply}) give almost the same results for these
+filaments (Table~\ref{tab:cyl}). Their crests are higher by up to $2$\% and their widths smaller by up to $3{\arcsec}$, whereas
+$\Lambda$ and $\alpha_{13.5}$ are unchanged, and their profiles beyond ${\sim}20{\arcsec}$ from the crest are within $9$\% of the
+truth. The filaments are wider than even the largest beam of the coarse fits ($36.3{\arcsec}$), so they are not broadened by the
+fits, and their remaining errors come from the cold axes, which the correction factor underestimates at any resolution.}
 
 \subsection{Tests on the simulated star-forming region}
 \label{sec:sim}
