@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """validate_calib3.py -- compare the corrections on the models, where the answer is known.
 
-The simulated sky cannot decide between the corrections. It is built from the analytic prescription that hicorrect2 embodies, so it
+The simulated sky cannot decide between the corrections. It is built from the analytic prescription that hicorrect embodies, so it
 agrees with that correction by construction wherever the prescription is right, and it carries its own superposition bias
 everywhere else. The grid of radiative transfer models is the only ground truth. This script applies the corrections to each node
 and measures what is left. Run it on grids that did not enter the calibration: the subdivision grid, whose parameters lie between
@@ -11,14 +11,17 @@ it.
 For every node it forms
 
     uncorrected:            C = Sigma_fine ,
-    hicorrect2, coarse:     C = Sigma_fine + ( f( Sigma_coarse ) - 1 ) Sigma_coarse ,
-    hicorrect2, fine:       C = f( Sigma_fine ) Sigma_fine ,
-    hicorrect2, reshaped:   C = Sigma_fine + D ,  D the coarse correction redistributed with the shape of the fine one ,
+    hicorrect, coarse:      C = Sigma_fine + ( f( Sigma_coarse ) - 1 ) Sigma_coarse ,
+    hicorrect, fine:        C = f( Sigma_fine ) Sigma_fine ,
+    hicorrect, reshaped:    C = Sigma_fine + D ,  D the coarse correction redistributed with the shape of the fine one ,
     hicorrect3:             C = f( Sigma_fine, T_fine, log10 ( Sigma_fine / Sigma_coarse ) ) Sigma_fine ,
+    hires, corrected:       C = the image that hires corrected within the reconstruction (no factor applied here) ,
 
-with f the analytic relation of hicorrect2.py, and the last factor the harvested
-table applied exactly as hicorrect3.py applies it. It reports the relative residual against the true surface density at the fine
-resolution in three forms.
+with f the analytic relation of hicorrect.py, and the factor of hicorrect3 the harvested table applied exactly as hicorrect3.py
+applies it. The first five start from the uncorrected images of hires (hi.surface.density.r*.nocorr.fits and
+hi.temperature.r*.nocorr.fits); the images of earlier versions of hires, without the suffixes .nocorr and .correct, are used
+when the uncorrected ones are absent, and the last row is then undefined. It reports the relative residual against the true
+surface density at the fine resolution in three forms.
 
   Integrated over the mask, the corrected divided by the true surface density, its median and percentiles over the nodes.
 
@@ -51,7 +54,7 @@ resolution in three forms.
   (within 3 arcsec), the ring residual (between 0.5 and 1.5 r_h) and the largest residual of the radial profile within 3 r_h. They
   allow the results to be split by the size of the core.
 
-Requires hicorrect2.py and hicorrect3.py in the same directory, and the harvested calibration table.
+Requires hicorrect.py (or the earlier hicorrect2.py) and hicorrect3.py in the same directory, and the harvested calibration table.
 
 Usage:
 
@@ -66,7 +69,10 @@ from astropy.io import fits
 from scipy import ndimage
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from hicorrect2 import build_relation_t
+try:
+    from hicorrect import build_relation_t
+except ImportError:
+    from hicorrect2 import build_relation_t
 from hicorrect3 import Calibration
 
 BANDS = [160.0, 250.0, 350.0, 500.0]
@@ -74,13 +80,14 @@ CFG = ["+hires/+hires.cfg", "+hires.cfg", "+hires/+results/+hires.cfg"]
 RESULTS = ["+hires/+results", "+hires", "+results", ""]
 TRUE_FINE = "nc.surfdens.r%sx0.rs3p0as.fits"
 MASK = "nc.surfdens.bsl.r%sx0.rs3p0as.mask.fits"
-SD = "hi.surface.density.r%s.fits"
-TEMP = "hi.temperature.r%s.fits"
+SD = ("hi.surface.density.r%s.nocorr.fits", "hi.surface.density.r%s.fits")     # uncorrected; earlier name second
+TEMP = ("hi.temperature.r%s.nocorr.fits", "hi.temperature.r%s.fits")
+SDHIRES = "hi.surface.density.r%s.correct.fits"                                 # corrected within hires
 
 PIX = 3.0
 REDGE = np.arange(0.0, 240.0, 6.0)        # annuli about the center of the core, arcsec
-KEYS = ("u", "h2c", "h2f", "h2r", "h3")
-LABELS = ("uncorrected", "hicorrect2, coarse", "hicorrect2, fine", "hicorrect2, reshaped", "hicorrect3")
+KEYS = ("u", "h2c", "h2f", "h2r", "h3", "hh")
+LABELS = ("uncorrected", "hicorrect, coarse", "hicorrect, fine", "hicorrect, reshaped", "hicorrect3", "hires, corrected")
 NRESHAPE = 3                              # iterations of the reshaping of the coarse correction
 BGWIDTH = 5                               # width in pixels of the ring outside the mask where the background is measured
 FOOTSHIFT = (-0.5, -0.25, 0.25, 0.5, 1.0) # footprint errors tested, in units of the equivalent radius of the footprint:
@@ -109,6 +116,7 @@ def find(node, name):
 
 
 def resolve(node):
+    """The files of one node, or the reason why it cannot be measured."""
     cfg = None
     for rel in CFG:
         p = os.path.join(node, *rel.split("/"))
@@ -116,19 +124,22 @@ def resolve(node):
             cfg = p
             break
     if cfg is None:
-        return None
+        return "no +hires.cfg"
     rows = [r for r in read_cfg(cfg) if r["use"]]
     if len(rows) < 3:
-        return None
+        return "fewer than three wavebands marked '+'"
     rows.sort(key=lambda r: r["wave"])
     coarse, fine = rows[-1]["beam"], rows[0]["beam"]
     out = {"coarse": coarse, "fine": fine}
-    for key, name in (("sd_f", SD % tag(fine)), ("sd_c", SD % tag(coarse)), ("t_f", TEMP % tag(fine)),
+    nocorr = find(node, SD[0] % tag(fine)) is not None
+    k = 0 if nocorr else 1
+    for key, name in (("sd_f", SD[k] % tag(fine)), ("sd_c", SD[k] % tag(coarse)), ("t_f", TEMP[k] % tag(fine)),
                       ("true", TRUE_FINE % tag(fine)), ("mask", MASK % tag(fine))):
         p = find(node, name)
         if p is None and key != "mask":
-            return None
+            return "missing " + name
         out[key] = p
+    out["sd_h"] = find(node, SDHIRES % tag(fine)) if nocorr else None
     return out
 
 
@@ -191,20 +202,27 @@ def main():
     pernode = []
     perfoot = []                          # node, contrast, peak contrast, footprint radius, mass ratios of KEYS at each FOOTSHIFT
     used = 0
+    skipped = {}
     for nd in nodes:
         info = resolve(nd)
-        if info is None:
+        if isinstance(info, str):
+            skipped[info] = skipped.get(info, 0) + 1
             continue
         try:
             sf, sc = getdata(info["sd_f"]), getdata(info["sd_c"])
             tf, tr = getdata(info["t_f"]), getdata(info["true"])
-        except Exception:
+            sh = getdata(info["sd_h"]) if info["sd_h"] is not None else np.full(sf.shape, np.nan)
+        except Exception as exc:
+            why = "unreadable image (%s)" % type(exc).__name__
+            skipped[why] = skipped.get(why, 0) + 1
             continue
         valid = (sf > 0.0) & (sc > 0.0) & (tf > 0.0) & (tr > 0.0)
         valid &= np.isfinite(sf) & np.isfinite(sc) & np.isfinite(tf) & np.isfinite(tr)
         inmask = getdata(info["mask"]) > 0.0 if info["mask"] is not None else valid.copy()
         good = valid & inmask
         if good.sum() < 100:
+            why = "fewer than 100 valid pixels in the mask"
+            skipped[why] = skipped.get(why, 0) + 1
             continue
         sf1, sc1, tf1 = np.where(valid, sf, 1.0e21), np.where(valid, sc, 1.0e21), np.where(valid, tf, 14.0)
         fc = np.interp(np.log10(sc1), np.log10(fitted), factor, left=factor[0], right=factor[-1])
@@ -213,7 +231,7 @@ def main():
         dc = np.where(valid, (fc - 1.0) * sc, 0.0)
         cur = {"u": sf, "h2c": sf + dc, "h2f": ff * sf,
                "h2r": sf + reshape(np.where(valid, (ff - 1.0) * sf, 0.0), dc, info["fine"], info["coarse"]),
-               "h3": f3 * sf}
+               "h3": f3 * sf, "hh": sh}
         iy, ix = np.unravel_index(int(np.argmax(np.where(good, tr, 0.0))), tr.shape)
         ny, nx = tr.shape
         gy, gx = np.mgrid[0:ny, 0:nx]
@@ -266,6 +284,13 @@ def main():
         if used % 100 == 0:
             print(" %d nodes" % used)
 
+    if skipped:
+        print("\n nodes not measured:")
+        for why, n in sorted(skipped.items(), key=lambda x: -x[1]):
+            print("   %6d  %s" % (n, why))
+    if used == 0:
+        print("\n no node could be measured; nothing is written")
+        return
     for k in prof:
         prof[k] = np.array(prof[k])
     integ, rings, cmass = np.array(integ), np.array(rings), np.array(cmass)
@@ -290,13 +315,13 @@ def main():
         fh.write("!\n")
         fh.write("! integrated over the mask, corrected divided by true: median, 16th and 84th percentiles over the nodes\n")
         for k, lab in enumerate(LABELS):
-            q = np.percentile(integ[:, k], [16, 50, 84])
+            q = np.nanpercentile(integ[:, k], [16, 50, 84])
             fh.write("!   %-24s %.4f  %.4f %.4f\n" % (lab, q[1], q[0], q[2]))
         fh.write("!\n! core mass over the mask, less the median of a ring of %d pixels just outside it, divided by the same\n"
                  % BGWIDTH)
         fh.write("! measurement on the true image, %d nodes: median, 16th and 84th percentiles over the nodes\n" % len(cmass))
         for k, lab in enumerate(LABELS):
-            q = np.percentile(cmass[:, k], [16, 50, 84])
+            q = np.nanpercentile(cmass[:, k], [16, 50, 84])
             fh.write("!   %-24s %.4f  %.4f %.4f\n" % (lab, q[1], q[0], q[2]))
         fh.write("!\n! the same core mass with the footprint misjudged: the mask shrunk (negative) or grown (positive) by the\n")
         fh.write("! fraction s of its equivalent radius (median %.0f arcsec, 16th and 84th percentiles %.0f and %.0f), the\n"
@@ -308,7 +333,7 @@ def main():
             row = ""
             for n in FOOTSHIFT:
                 if shifted[n]:
-                    q = np.percentile(np.array(shifted[n])[:, k], [50, 16, 84])
+                    q = np.nanpercentile(np.array(shifted[n])[:, k], [50, 16, 84])
                     row += "   %6.3f [%5.3f %5.3f]" % tuple(q)
                 else:
                     row += " %22s" % "-"
@@ -317,9 +342,10 @@ def main():
         con = np.array([p[1] for p in perfoot])
         edges = np.percentile(con, np.linspace(0.0, 100.0, 6))
         fh.write("!\n! the same, in five bins of the contrast of the core (true core mass over the background within the correct\n")
-        fh.write("! footprint), with equal numbers of nodes; hicorrect2, fine and coarse: median, then 16th and 84th percentiles\n")
+        fh.write("! footprint), with equal numbers of nodes; hicorrect, fine and coarse, and hires, corrected: median, then\n")
+        fh.write("! 16th and 84th percentiles\n")
         fh.write("!   %-24s %22.2f" % ("contrast       s", 0.0) + "".join(" %22.2f" % n for n in FOOTSHIFT) + "\n")
-        for k in (KEYS.index("h2f"), KEYS.index("h2c")):
+        for k in (KEYS.index("h2f"), KEYS.index("h2c"), KEYS.index("hh")):
             fh.write("!   %s\n" % LABELS[k])
             for b in range(5):
                 inb = (con >= edges[b]) & ((con < edges[b + 1]) if b < 4 else (con <= edges[b + 1]))
@@ -332,11 +358,12 @@ def main():
         fh.write("!\n! ring minus center of each node (residual between 0.5 and 1.5 half radii minus residual within 3 arcsec),\n")
         fh.write("! %d nodes: median, 16th and 84th percentiles, and the fraction of nodes above 0.1\n" % len(rings))
         for k, lab in enumerate(LABELS):
-            q = np.percentile(rings[:, k], [16, 50, 84])
-            fh.write("!   %-24s %+.4f  %+.4f %+.4f   %.3f\n" % (lab, q[1], q[0], q[2], np.mean(rings[:, k] > 0.1)))
+            q = np.nanpercentile(rings[:, k], [16, 50, 84])
+            above = np.nanmean(rings[:, k] > 0.1) if np.isfinite(rings[:, k]).any() else np.nan
+            fh.write("!   %-24s %+.4f  %+.4f %+.4f   %.3f\n" % (lab, q[1], q[0], q[2], above))
         fh.write("!\n! relative residual against the radius from the center of the core, median over the nodes\n")
-        fh.write("!%9s" % "radius" + "".join(" %12s" % k for k in ("uncorrect", "h2 coarse", "h2 fine", "h2 reshaped",
-                                                              "hicorrect3"))
+        fh.write("!%9s" % "radius" + "".join(" %12s" % k for k in ("uncorrect", "hc coarse", "hc fine", "hc reshaped",
+                                                              "hicorrect3", "hires corr"))
                  + "\n")
         for i in range(len(REDGE) - 1):
             fh.write(" %9.1f" % (0.5 * (REDGE[i] + REDGE[i + 1]))
