@@ -146,6 +146,39 @@ BANDS = [160.0, 250.0, 350.0, 500.0]
 g = lambda f: np.array(fits.getdata(f), float).squeeze()
 
 
+def hires_images(results, res="13p5", old_correct=None, g0=10.0):
+    """The uncorrected and corrected surface densities of a hires run, and the factor image that relates them.
+
+    The current hires writes hi.surface.density.r<res>.nocorr.fits (uncorrected, without the filtering of the temperatures) and
+    hi.surface.density.r<res>.correct.fits (corrected within the reconstruction), but no factor image at the final resolution;
+    the factor is then the ratio of the two, undefined where the uncorrected image is below 10^19 cm^-2. Earlier runs wrote only the
+    uncorrected hi.surface.density.r<res>.fits: the corrected image is then read from old_correct, if given, or computed from it
+    with the factor of hicorrect.py for the standard wavebands and the field g0. The last value returned says which case applied.
+    """
+    unc = os.path.join(results, "hi.surface.density.r%s.nocorr.fits" % res)
+    cor = os.path.join(results, "hi.surface.density.r%s.correct.fits" % res)
+    if os.path.isfile(unc) and os.path.isfile(cor):
+        u, c = g(unc), g(cor)
+        new = True
+    else:
+        u = g(os.path.join(results, "hi.surface.density.r%s.fits" % res))
+        if old_correct is not None:
+            c = g(os.path.join(results, old_correct))
+        else:
+            import hicorrect as hc
+            fitted, factor = hc.build_relation([160.0, 250.0, 350.0, 500.0])
+            factor = np.maximum.accumulate(factor)
+            if g0 != 10.0:
+                factor = factor * hc.field_factor(np.log10(fitted), g0)
+            c = u * np.interp(np.log10(np.maximum(u, 1.0e18)), np.log10(fitted), factor)
+        new = False
+    # the ratio is meaningful only where both images hold material: below 10^19 cm^-2 (the empty sky of the isolated models, or the
+    # border of an observed map) the two images differ by the noise of the reconstruction, and the ratio by orders of magnitude
+    ok = np.isfinite(u) & np.isfinite(c) & (u >= 1.0e19) & (c > 0.0)
+    f = np.where(ok, c / np.where(ok, u, 1.0), np.nan)
+    return u, c, f, new
+
+
 def planck(t, w):
     nu = C / (w * 1.0e-4)
     x = np.clip(H * nu / (K * np.asarray(t, float)), 1e-8, 500.0)
@@ -1540,10 +1573,14 @@ def fig_aquila(out="fig_aquila.pdf"):
     by the corrected surface density at the coarsest resolution.
     """
 
-    dd = g("/Users/amenshch/Astronomy/+HERSCHEL_EXTRACTIONS/+AQUILA~260pc/+Images/260625_Herschel-zoom2/+hires_cutout/+results/hi.surface.density.r%s.fits" % ("%.1f" % FINE).replace(".", "p"))
-    cc = g("/Users/amenshch/Astronomy/+HERSCHEL_EXTRACTIONS/+AQUILA~260pc/+Images/260625_Herschel-zoom2/+hires_cutout/+results/hi.surface.density.r%s.correct_G0=33.fits" % ("%.1f" % FINE).replace(".", "p"))
-    ff = g("/Users/amenshch/Astronomy/+HERSCHEL_EXTRACTIONS/+AQUILA~260pc/+Images/260625_Herschel-zoom2/+hires_cutout/+results/hi.surface.density.r%s.cfactor_G0=33.fits" % ("%.1f" % FINE).replace(".", "p"))
-    tt = g("/Users/amenshch/Astronomy/+HERSCHEL_EXTRACTIONS/+AQUILA~260pc/+Images/260625_Herschel-zoom2/+hires_cutout/+results/hi.temperature.r%s.correct_G0=33.fits" % ("%.1f" % FINE).replace(".", "p"))
+    res = "/Users/amenshch/Astronomy/+HERSCHEL_EXTRACTIONS/+AQUILA~260pc/+Images/260625_Herschel-zoom2/+hires_cutout/+results"
+    fine = ("%.1f" % FINE).replace(".", "p")
+    # the current hires (-g0=33) writes .nocorr and .correct images and no factor image, which is then their ratio; the earlier
+    # run was corrected afterwards by hicorrect with -g0=33, whose outputs carry the suffix _G0=33
+    dd, cc, ff, new = hires_images(res, fine, old_correct="hi.surface.density.r%s.correct_G0=33.fits" % fine)
+    if not new:
+        ff = g(os.path.join(res, "hi.surface.density.r%s.cfactor_G0=33.fits" % fine))
+    tt = g(os.path.join(res, ("hi.temperature.r%s.correct.fits" if new else "hi.temperature.r%s.correct_G0=33.fits") % fine))
 
     from matplotlib.colors import PowerNorm
 
@@ -1628,8 +1665,11 @@ def read_grid_validation(table):
     """The radial profiles and the core masses with misjudged footprints, read from the output of validate_calib3.py."""
 
     names = {"uncorrected": r"$\mathcal{D}_{13.5}$", "hicorrect, coarse": r"$\mathcal{F}_{36.3}\,\mathcal{D}_{13.5}$",
-             "hicorrect, fine": r"$\mathcal{F}_{13.5}\,\mathcal{D}_{13.5}$"}
-    cols = {"uncorrected": CCURVE[2], "hicorrect, coarse": CCURVE[1], "hicorrect, fine": CCURVE[0]}
+             "hicorrect, fine": r"$\mathcal{F}_{13.5}\,\mathcal{D}_{13.5}$", "hires, corrected": r"$\mathcal{D}_{13.5\,\rm C}$ (hires)"}
+    cols = {"uncorrected": CCURVE[2], "hicorrect, coarse": CCURVE[1], "hicorrect, fine": CCURVE[0], "hires, corrected": "magenta"}
+    # the columns of the radial profiles: radius, then uncorrected, coarse, fine, reshaped, hicorrect3 and (in the tables of the
+    # current validate_calib3.py) the images corrected within hires
+    pcol = {"uncorrected": 1, "hicorrect, coarse": 2, "hicorrect, fine": 3, "hires, corrected": 6}
     lines = open(table).read().splitlines()
     mass0, foot, prof = {}, {}, []
     svals, sect = None, None
@@ -1657,7 +1697,14 @@ def read_grid_validation(table):
                         v = [float(x.strip("[]")) for x in rest]
                         foot[key] = np.array(v).reshape(-1, 3)
 
-    return names, cols, np.array(prof), np.array(svals[:2] + [0.0] + svals[2:]), mass0, foot
+    prof = np.array(prof)
+    # the row of hires is kept only if the table has it and it is defined
+    if prof.shape[1] <= pcol["hires, corrected"] or not np.isfinite(prof[:, pcol["hires, corrected"]]).any() \
+       or "hires, corrected" not in mass0 or not np.isfinite(mass0["hires, corrected"]).all():
+        for d in (names, cols, pcol, mass0, foot):
+            d.pop("hires, corrected", None)
+    prof = np.column_stack([prof[:, 0]] + [prof[:, pcol[k]] for k in names])
+    return names, cols, prof, np.array(svals[:2] + [0.0] + svals[2:]), mass0, foot
 
 
 def fig_grid_validation(table="/Users/amenshch/Astronomy/+SIMULATIONS_IMAGES/260910_RT_BES_radmc3d_subdivision/validate3_finRTlaw.txt",
@@ -1671,7 +1718,7 @@ def fig_grid_validation(table="/Users/amenshch/Astronomy/+SIMULATIONS_IMAGES/260
     """
 
     names, cols, prof, s, mass0, foot = read_grid_validation(table)
-    order = [0, 2, 1]                     # legend order as in Table 1; the columns of the profiles follow the order of names
+    order = [0, 2, 1] + list(range(3, len(names)))   # legend order as in Table 1, then the row of hires if present
 
     fig, ax = plt.subplots(1, 1, figsize=(3.5, 2.8))
     for k, key in enumerate(names):
@@ -1710,7 +1757,7 @@ def fig_footprint(table="/Users/amenshch/Astronomy/+SIMULATIONS_IMAGES/260910_RT
     """
 
     names, cols, prof, s, mass0, foot = read_grid_validation(table)
-    order = [0, 2, 1]
+    order = [0, 2, 1] + list(range(3, len(names)))
 
     fig, ax = plt.subplots(1, 1, figsize=(3.5, 2.8))
     for key in names:
@@ -1821,14 +1868,15 @@ def fig_cylinders(dirs=None, out="fig_cylinders.pdf"):
 
     for k, (d, lab) in enumerate(dirs):
         t0 = g(os.path.join(d, "mc.surfdens.fits"))
-        u = g(os.path.join(d, "+hires/+results/hi.surface.density.r13p5.fits"))
+        u, c, _, new = hires_images(os.path.join(d, "+hires/+results"))
         ny = u.shape[0]
         rows = slice(ny // 2 - 400, ny // 2 + 401)
         pt0 = np.nanmedian(t0[rows], 0)
         pu = np.nanmedian(u[rows], 0)
         x0 = int(np.nanargmax(pt0))
         pt = gaussian_filter1d(pt0, 13.5 / 2.3548 / PIX, mode="nearest")
-        pc = pu * np.interp(np.log10(np.maximum(pu, 1.0e18)), np.log10(fitted), factor)
+        # corrected within hires when the run provides it, otherwise the median profile corrected with F_13.5
+        pc = np.nanmedian(c[rows], 0) if new else pu * np.interp(np.log10(np.maximum(pu, 1.0e18)), np.log10(fitted), factor)
 
         if d.startswith("/Users/amenshch/Astronomy/+SIMULATIONS_IMAGES/261005_RT_cylinder_"):
             for p, col, l in ((pt, CCURVE[1], r"true $3{\times}10^{22}$"), (pu, CCURVE[2], "uncorrected"), (pc, CCURVE[0], "corrected")):
@@ -1881,12 +1929,12 @@ def fig_simsky6(sky="simsky6_RT_enh_nocrater", cirrus="simsky6_RT_enh_cirronly",
     cor = lambda u: u * np.interp(np.log10(np.maximum(u, 1.0e18)), np.log10(fitted), factor)
 
     T = g(os.path.join(sky, "/Users/amenshch/Astronomy/+SIMULATIONS_IMAGES/261007_simsky6_RT_enh_cirrdepth=2_nocrater/simsky6.w40.surfdens.r13p5.cores.fits"))
-    U = g(os.path.join(sky, "/Users/amenshch/Astronomy/+SIMULATIONS_IMAGES/261007_simsky6_RT_enh_cirrdepth=2_nocrater/+hires/+results/hi.surface.density.r13p5.fits"))
+    _, C, _, _ = hires_images("/Users/amenshch/Astronomy/+SIMULATIONS_IMAGES/261007_simsky6_RT_enh_cirrdepth=2_nocrater/+hires/+results")
     Tc = g(os.path.join(cirrus, "/Users/amenshch/Astronomy/+SIMULATIONS_IMAGES/261007_simsky6_RT_enh_cirrdepth=2_cirronly/simsky6.w40.surfdens.r13p5.fits"))
-    Uc = g(os.path.join(cirrus, "/Users/amenshch/Astronomy/+SIMULATIONS_IMAGES/261007_simsky6_RT_enh_cirrdepth=2_cirronly/+hires/+results/hi.surface.density.r13p5.fits"))
+    _, Cc, _, _ = hires_images("/Users/amenshch/Astronomy/+SIMULATIONS_IMAGES/261007_simsky6_RT_enh_cirrdepth=2_cirronly/+hires/+results")
 
-    R = cor(U) / T - 1.0
-    Rc = cor(Uc) / Tc - 1.0
+    R = C / T - 1.0
+    Rc = Cc / Tc - 1.0
     cat = [l.split() for l in open(os.path.join(sky, "/Users/amenshch/Astronomy/+SIMULATIONS_IMAGES/261007_simsky6_RT_enh_cirrdepth=2_nocrater/simsky6.w40.cores.cores.txt")) if not l.startswith("#") and l.strip()]
     mask = np.zeros(T.shape, bool)
 
