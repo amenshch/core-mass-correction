@@ -69,9 +69,6 @@
 ! relative calibration uncertainties (HIERRS), and the four constants of the temperature relation (HITMIN, HIT0, HISSTAR, HIGAMMA).
 !
 ! Usage:  hicorrect <dimage> [<timage>] [-bands=<waves>] [-errors=<relerrs>] [-g0=<field>] [-verb{0|1|2|3}]
-!         hicorrect -blend <dunc> <dbase> <dfine> <base> [-verb{0|1|2|3}]
-!
-!         The second form is used by hires to blend its corrected differential terms (see subroutine blend).
 !
 !         <dimage>     the surface density image to be corrected; the factor is evaluated on it and it is multiplied by it
 !                      (the file names of <dimage> and <timage> may be given without the extension '.fits', which is then added)
@@ -169,7 +166,7 @@
        data          cnan / 'NaN' /
 
        external      osystem, ftvers, planckf, rfits, wfits, interp, putima, invplanck, fieldfac, addkeys, estfield, istemp, lastc
-     &             , when, getfitshead, blend
+     &             , when, getfitshead
 !__________________________________________________________________________________________________________________________________
 !
 ! The field factor g, which adapts the correction factor to a radiation field other than G_0 = 10 in Habing units, measured on the
@@ -314,25 +311,11 @@
        if (cverbose .ge. '-verb2') write (iotty,'( a)') ' Alexander Men’shchikov, DAp IRFU CEA Saclay, France.'
        if (cverbose .ge. '-verb2') write (iotty,'( a)') ' Using '//clibname(lb:7)//' library version'//cfitsversion
      &                                                //' by William D Pence.'
-
-! The blending of the differential terms of hires (option -blend), used by hires itself; see subroutine blend.
-
-       if (arg1(1:ia1) .eq. '-blend') then
-         if (ia5 .eq. 0 .or. arg5(1:1) .eq. '-') then
-           write (iotty,'(/a/)') '   HICORRECT: ERROR: -blend needs four images: <dunc> <dbase> <dfine> <base>.'
-           stop 11
-         endif
-         call blend ( iotty, iolog, cverbose, cfitsversion, cdate, ctime, arg2(1:ia2), arg3(1:ia3), arg4(1:ia4), arg5(1:ia5) )
-         if (cverbose .gt. '-verb1') write (iotty,'(/a/)') ' Done.'
-         stop
-       endif
-
        if (ia1 .eq. 0) then
          write (iotty,'( )')
          write (iotty,'(a)') ' ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ USAGE ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~'
          write (iotty,'( )')
          write (iotty,'(a)') ' hicorrect <dimage> [<timage>] [-bands=<waves>] [-errors=<relerrs>] [-g0=<field>] [-verb{0|1|2|3}]'
-         write (iotty,'(a)') ' hicorrect -blend <dunc> <dbase> <dfine> <base> [-verb{0|1|2|3}]   (used by hires)'
          write (iotty,'( )')   
          write (iotty,'(a)') ' This utility corrects images of surface densities and temperatures derived'
          write (iotty,'(a)') ' from single-temperature fitting of Herschel images for the bias caused by'
@@ -2205,203 +2188,4 @@ cc!      bscale = abs ( funmax - bzero ) / 32767.0d0
        istemp = nlow .gt. nhigh
 
        return
-       end
-
-!||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||
-
-       subroutine blend
-
-     &            ( iotty, iolog, cverbose, cfitsversion, cdate, ctime, fu0, fb0, ff0, fs0 )
-!__________________________________________________________________________________________________________________________________
-!
-! GETSF • Multi-Scale Multi-Wavelength Source & Filament Extraction • Alexander Men'shchikov, DAp IRFU CEA Saclay
-!
-! The blending of one differential term of hires (option -blend). The term of waveband i made with the temperatures of a coarse
-! level j is D - G*D, where D is the surface density derived from the intensities of waveband i with those temperatures and G* the
-! convolution to the next coarser resolution. hires multiplies D by the correction factor of the level before the convolution. The
-! factors of the finer levels exceed that of the coarsest level (36.3 arcsec), and they vary from pixel to pixel with the noise of
-! the fit; multiplied by D, they turn the noise of the images into a noise of the corrected terms. Where the term holds no
-! significant structure, this noise is all that the factor of the finer level adds. The term is therefore blended:
-!
-!   dterm = dbase + w (dfine - dbase),   w = min ( 1, max ( 0, (|dunc| / sigma - a) / (b - a) ) ),
-!
-! where dunc is the uncorrected term (D - G*D), dbase the term corrected with the factor of the coarsest level, dfine the term
-! corrected with the factor of its own level, and sigma the noise of dunc, 1.4826 times the median absolute deviation of dunc over
-! the faintest 20% of the base image (the surface density at the coarsest resolution). Where the uncorrected term is significant
-! (above b sigma), the factor of its level is used fully; where it is below a sigma, only the factor of the coarsest level is used.
-! The thresholds a = 3 and b = 6 were chosen on the simulated star-forming region with noise added (Aquila-like and four times
-! stronger) and on an Aquila sub-field: they remove nearly all the noise that the factors of the finer levels add, while the
-! widths, peaks and masses of the cores stay within 0.01 of those of the unblended terms. Larger thresholds begin to broaden the
-! compact cores again. They are fixed and not meant to be changed.
-!
-! input:  fu0 uncorrected term, fb0 term with the factor of the coarsest level, ff0 term with the factor of its level, fs0 base
-!         (the file names may be given without the extension '.fits', which is then added)
-! output: <ff0>.blend.fits, the blended term, in the directory of ff0
-!__________________________________________________________________________________________________________________________________
-!
-       implicit      none
-
-       character*(*) cverbose, cfitsversion, cdate, ctime, fu0, fb0, ff0, fs0
-       character*80  bunit, ctype1, ctype2, object, creator, history, chead(5), bunit2
-       character*256 fname, fu, fb, ff, fs
-
-       integer       iotty, iolog, nx, ny, nx2, ny2, blank, i, j, k, n, nw1, lf, lastc
-       real*8        dx, dy, crpix1, crpix2, crval1, crval2, ra, dec, beamkw, funmin, funmax, crota1, crota2, cd11, cd12, cd21
-     &             , cd22, equinox, bzero, bscale, wavekw, datamn, datamx, rhead(17), s20, xmed, sig, w, pctl, rnan, alow, bhigh
-       character*3   cnan
-       equivalence ( cnan, rnan )
-       data          cnan / 'NaN' /
-       parameter   ( alow = 3.0d0, bhigh = 6.0d0 )
-
-       real*8,  allocatable :: du(:,:), db(:,:), df(:,:), bs(:,:), out(:,:), tmp(:)
-       integer, allocatable :: valid(:,:)
-
-       external      getfitshead, rfits, putima, hsort, pctl, lastc
-!__________________________________________________________________________________________________________________________________
-!
-       fu = fu0
-       fb = fb0
-       ff = ff0
-       fs = fs0
-       lf = lastc ( fu )
-       if (lf .lt. 5 .or. fu(max(lf-4,1):lf) .ne. '.fits') fu = fu(1:lf)//'.fits'
-       lf = lastc ( fb )
-       if (lf .lt. 5 .or. fb(max(lf-4,1):lf) .ne. '.fits') fb = fb(1:lf)//'.fits'
-       lf = lastc ( ff )
-       if (lf .lt. 5 .or. ff(max(lf-4,1):lf) .ne. '.fits') ff = ff(1:lf)//'.fits'
-       lf = lastc ( fs )
-       if (lf .lt. 5 .or. fs(max(lf-4,1):lf) .ne. '.fits') fs = fs(1:lf)//'.fits'
-
-       call getfitshead ( ff(1:lastc ( ff )), nx, ny, dx, dy, bunit )
-       allocate ( du(nx,ny), db(nx,ny), df(nx,ny), bs(nx,ny), out(nx,ny), valid(nx,ny), tmp(nx*ny) )
-
-       call getfitshead ( fu(1:lastc ( fu )), nx2, ny2, dx, dy, bunit2 )
-       if (nx2 .ne. nx .or. ny2 .ne. ny) goto 900
-       call rfits ( nx, ny, bunit2, ctype1, ctype2, crpix1, crpix2, crval1, crval2, du, dx, dy, object, ra, dec, fu(1:lastc ( fu ))
-     &            , iotty, iolog, creator, beamkw, funmin, funmax, blank, crota1, crota2, cd11, cd12, cd21, cd22, equinox, bzero
-     &            , bscale, wavekw, datamn, datamx, history, cverbose )
-       call getfitshead ( fb(1:lastc ( fb )), nx2, ny2, dx, dy, bunit2 )
-       if (nx2 .ne. nx .or. ny2 .ne. ny) goto 900
-       call rfits ( nx, ny, bunit2, ctype1, ctype2, crpix1, crpix2, crval1, crval2, db, dx, dy, object, ra, dec, fb(1:lastc ( fb ))
-     &            , iotty, iolog, creator, beamkw, funmin, funmax, blank, crota1, crota2, cd11, cd12, cd21, cd22, equinox, bzero
-     &            , bscale, wavekw, datamn, datamx, history, cverbose )
-       call getfitshead ( fs(1:lastc ( fs )), nx2, ny2, dx, dy, bunit2 )
-       if (nx2 .ne. nx .or. ny2 .ne. ny) goto 900
-       call rfits ( nx, ny, bunit2, ctype1, ctype2, crpix1, crpix2, crval1, crval2, bs, dx, dy, object, ra, dec, fs(1:lastc ( fs ))
-     &            , iotty, iolog, creator, beamkw, funmin, funmax, blank, crota1, crota2, cd11, cd12, cd21, cd22, equinox, bzero
-     &            , bscale, wavekw, datamn, datamx, history, cverbose )
-
-! The term with the factor of its level is read last, so that the output image gets its header.
-
-       call rfits ( nx, ny, bunit, ctype1, ctype2, crpix1, crpix2, crval1, crval2, df, dx, dy, object, ra, dec, ff(1:lastc ( ff ))
-     &            , iotty, iolog, creator, beamkw, funmin, funmax, blank, crota1, crota2, cd11, cd12, cd21, cd22, equinox, bzero
-     &            , bscale, wavekw, datamn, datamx, history, cverbose )
-
-       rhead( 1) = crpix1
-       rhead( 2) = crpix2
-       rhead( 3) = crval1
-       rhead( 4) = crval2
-       rhead( 5) = crota1
-       rhead( 6) = crota2
-       rhead( 7) = cd11
-       rhead( 8) = cd12
-       rhead( 9) = cd21
-       rhead(10) = cd22
-       rhead(11) = dx
-       rhead(12) = dy
-       rhead(13) = equinox
-       rhead(14) = bzero
-       rhead(15) = bscale
-       rhead(16) = beamkw
-       rhead(17) = wavekw
-       chead( 1) = ctype1
-       chead( 2) = ctype2
-       chead( 3) = object
-       chead( 4) = creator
-       chead( 5) = history
-
-! The valid pixels: all four images defined and the base image positive.
-
-       n = 0
-       do j=1,ny
-         do i=1,nx
-           if (bs(i,j) .gt. 0.0d0 .and. .not.isnan ( bs(i,j) ) .and. .not.isnan ( du(i,j) ) .and. .not.isnan ( db(i,j) )
-     &         .and. .not.isnan ( df(i,j) )) then
-             valid(i,j) = 1
-             n = n + 1
-             tmp(n) = bs(i,j)
-           else
-             valid(i,j) = 0
-           endif
-         enddo
-       enddo
-       if (n .lt. 100) then
-         write (iotty,'(/a/)') '   HICORRECT: ERROR: -blend: too few valid pixels in the base image.'
-         stop
-       endif
-
-! The noise of the uncorrected term over the faintest 20% of the base image.
-
-       call hsort ( n, tmp )
-       s20 = pctl ( n, tmp, 20.0d0 )
-       k = 0
-       do j=1,ny
-         do i=1,nx
-           if (valid(i,j) .eq. 1 .and. bs(i,j) .lt. s20) then
-             k = k + 1
-             tmp(k) = du(i,j)
-           endif
-         enddo
-       enddo
-       call hsort ( k, tmp )
-       xmed = pctl ( k, tmp, 50.0d0 )
-       do i=1,k
-         tmp(i) = abs ( tmp(i) - xmed )
-       enddo
-       call hsort ( k, tmp )
-       sig = 1.4826d0 * pctl ( k, tmp, 50.0d0 )
-       if (.not. sig .gt. 0.0d0) then
-         write (iotty,'(/a/)') '   HICORRECT: ERROR: -blend: the noise of the uncorrected term is zero.'
-         stop
-       endif
-
-! The blended term.
-
-       nw1 = 0
-       do j=1,ny
-         do i=1,nx
-           if (valid(i,j) .eq. 1) then
-             w = min ( 1.0d0, max ( 0.0d0, (abs ( du(i,j) ) / sig - alow) / (bhigh - alow) ) )
-             if (w .ge. 1.0d0) nw1 = nw1 + 1
-             out(i,j) = db(i,j) + w * (df(i,j) - db(i,j))
-           else
-             out(i,j) = df(i,j)
-           endif
-         enddo
-       enddo
-
-       if (cverbose .gt. '-verb1') then
-         write (iotty,'(a,1pe11.4,a,0pf6.3)') '   Noise of the uncorrected term:', sig, ',  fraction with the full factor:'
-     &                                      , dble ( nw1 ) / dble ( n )
-       endif
-
-       lf = lastc ( ff )
-       if (ff(max(lf-4,1):lf) .eq. '.fits') lf = lf - 5
-       fname = ff(1:lf)//'.blend.fits'
-
-! putima makes the pixels with valid = 0 undefined; they are kept as in the term with the factor of its level instead.
-
-       do j=1,ny
-         do i=1,nx
-           valid(i,j) = 1
-         enddo
-       enddo
-       call putima ( iotty, cverbose, cfitsversion, nx, ny, out, valid, rnan, fname(1:lastc ( fname )), bunit, rhead, chead
-     &             , blank, cdate, ctime )
-
-       deallocate ( du, db, df, bs, out, valid, tmp )
-       return
-
-  900  write (iotty,'(/a/)') '   HICORRECT: ERROR: -blend: the four images must have the same dimensions.'
-       stop
        end

@@ -50,7 +50,7 @@ if [[ $action == 'complete-nosmooth-nocorr' || $action == 'complete-nocorr-nosmo
 then action='complete'; tcorrect='no'; smoothtemp='no'
 fi
 # complete blends each corrected differential term of the finer levels with that of the coarsest level, according to the
-# significance of the uncorrected term (HICORRECT -blend); complete-nosmooth does not.
+# significance of the uncorrected term; complete-nosmooth does not.
 blendterm='no'
 if [[ $tcorrect == 'yes' && $smoothtemp == 'yes' ]]; then blendterm='yes'; fi
 ##trap 'killhandler' SIGINT; trap 'errorhandler' SIGTERM; trapfirst='yes'
@@ -651,6 +651,18 @@ then
 ##  ('operate' $loresden x $surfdenmask -o $loresden $verb; echo $? > .rc) | 'tehi'
   \cp -f $loresden'.fits' $hiresden'.fits'; chk_rc
   if [[ $tcorrect == 'no' ]]; then \cp -f $loresden'.fits' $hiresdhc'.fits'; chk_rc; fi     # high contrast: complete-nocorr only
+
+# The mask of the fainter half of the base image, for the noise of the terms to be blended (complete only).
+
+  if [[ $blendterm == 'yes' ]]
+  then
+    faintmask=$subdir'/surface.density.faintmask'
+    ('imgstat' save $loresden '-verb0'; echo $? > .rc) | 'tehi' >> $hell
+    read -r min max mea medbase rest < '.+imgstat1'; chk_rc; \rm -f '.+imgstat1' 2>$hell
+    ('modfits' multiply 0 $loresden -o $faintmask $verb; echo $? > .rc) | 'tehi'
+    ('modfits' add $medbase $faintmask -o $faintmask $verb; echo $? > .rc) | 'tehi'
+    ('operate' $faintmask o $loresden -o $faintmask $verb; echo $? > .rc) | 'tehi'      # median where base <= median, else 0
+  fi
   ip1=$(( nwaves + 1 )); beam[$ip1]=${beam[nwaves]}
   
   for (( i=$nwaves; i >= 1; i-- ))
@@ -676,11 +688,13 @@ then
 
 # The blending of the corrected terms (complete only). The correction factors of the finer levels exceed that of the coarsest one
 # and vary from pixel to pixel with the noise of their fits; multiplied by the surface density before the convolution, they turn
-# the noise of the images into a noise of the corrected terms (in the Aquila images, it doubles the pixel noise of the corrected
-# image). Besides the term corrected with the factor of its level (dfine), the uncorrected term (dunc) and the term corrected with
-# the factor of the coarsest level (dbase) are made, and HICORRECT -blend replaces dfine with dbase + w (dfine - dbase), where w
-# goes from 0 to 1 as |dunc| goes from 3 to 6 times its noise in the faintest 20% of the base image. The structures keep the
-# factor of their level, while the noise gets that of the coarsest level. The thresholds are fixed (see hicorrect.for).
+# the noise of the images into a noise of the corrected terms (in the Aquila images, it nearly triples the pixel noise of the
+# corrected image). Besides the term corrected with the factor of its level (dfine), the uncorrected term (dunc) and the term
+# corrected with the factor of the coarsest level (dbase) are made, and dfine is replaced with dbase + w (dfine - dbase), where w
+# goes from 0 to 1 as |dunc| goes from 3 to 6 times its noise sigma, 1.4826 times the median absolute deviation of dunc over the
+# fainter half of the base image (faintmask). The structures keep the factor of their level, while the noise gets that of the
+# coarsest level. The thresholds were chosen on the simulated star-forming region with noise added and on an Aquila sub-field;
+# larger ones begin to broaden compact cores again. They are fixed.
 
         blendj='no'
         if [[ $blendterm == 'yes' && $j -lt $nwaves && $i -lt $nwaves ]]; then blendj='yes'; fi
@@ -713,13 +727,24 @@ then
             chk_rc
             ('operate' $monosden'.'$v - $monosden'.'$v'.r'${beam[ip1]/./p} -o $monosden'.'$v'.delta' $verb; echo $? > .rc) | 'tehi'
           done
-          ('hicorrect' -blend $monosden'.u.delta' $monosden'.b.delta' $monosden'.delta' $loresden $verb; echo $? > .rc) | 'tehi'
-          if [[ ! -e $monosden'.delta.blend.fits' ]]
-          then printlh
-            printlh ' '$scriptnameup': ERROR: HICORRECT did not produce '$monosden'.delta.blend.fits...'
-            printlh; exit 99
-          fi
-          \mv -f $monosden'.delta.blend.fits' $monosden'.delta.fits'; chk_rc
+          dunc=$monosden'.u.delta'; dbas=$monosden'.b.delta'; wimg=$monosden'.w'
+          ('imgstat' savein $dunc $faintmask '-verb0'; echo $? > .rc) | 'tehi' >> $hell
+          read -r min max mea medu rest < '.+imgstat2'; chk_rc; \rm -f '.+imgstat2' 2>$hell
+          ('modfits' subtract $medu $dunc -o $wimg $verb; echo $? > .rc) | 'tehi'
+          ('modfits' abs $wimg -o $wimg $verb; echo $? > .rc) | 'tehi'
+          ('imgstat' savein $wimg $faintmask '-verb0'; echo $? > .rc) | 'tehi' >> $hell
+          read -r min max mea madu rest < '.+imgstat2'; chk_rc; \rm -f '.+imgstat2' 2>$hell
+          printlh ' ••> blending '\'$monosden'.delta.fits'\'': noise of the uncorrected term '$(printf '%.3e' "$madu")' x 1.4826'
+          ('modfits' abs $dunc -o $wimg $verb; echo $? > .rc) | 'tehi'
+          ('modfits' divide $madu $wimg -o $wimg $verb; echo $? > .rc) | 'tehi'        # |dunc| / MAD
+          ('modfits' divide 4.4478 $wimg -o $wimg $verb; echo $? > .rc) | 'tehi'       # (|dunc| / sigma) / 3
+          ('modfits' subtract 1 $wimg -o $wimg $verb; echo $? > .rc) | 'tehi'          # (|dunc| / sigma - 3) / 3
+          ('modfits' minimum 0 n $wimg -o $wimg $verb; echo $? > .rc) | 'tehi'
+          ('modfits' maximum 1 n $wimg -o $wimg $verb; echo $? > .rc) | 'tehi'
+          ('operate' $monosden'.delta' - $dbas -o $monosden'.d' $verb; echo $? > .rc) | 'tehi'
+          ('operate' $monosden'.d' x $wimg -o $monosden'.d' $verb; echo $? > .rc) | 'tehi'
+          ('operate' $dbas + $monosden'.d' -o $monosden'.delta' $verb; echo $? > .rc) | 'tehi'
+          \rm -f $monosden'.w.fits' $monosden'.d.fits'
           \rm -f $monosden'.'[ub]'.fits' $monosden'.'[ub]'.r'*'.fits' $monosden'.'[ub]'.delta.fits'
         fi
 
