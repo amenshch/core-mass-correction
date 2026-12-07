@@ -49,6 +49,10 @@ if [[ $action == 'complete-nocorr' ]]; then action='complete'; tcorrect='no'; fi
 if [[ $action == 'complete-nosmooth-nocorr' || $action == 'complete-nocorr-nosmooth' ]]
 then action='complete'; tcorrect='no'; smoothtemp='no'
 fi
+# complete blends each corrected differential term of the finer levels with that of the coarsest level, according to the
+# significance of the uncorrected term (HICORRECT -blend); complete-nosmooth does not.
+blendterm='no'
+if [[ $tcorrect == 'yes' && $smoothtemp == 'yes' ]]; then blendterm='yes'; fi
 ##trap 'killhandler' SIGINT; trap 'errorhandler' SIGTERM; trapfirst='yes'
 #___________________________________________________________________________________________________________________________________
 
@@ -668,10 +672,29 @@ then
         monosden=$subdir'/surface.density.r'${beam[i]/./p}'.t'${wave[j]/./p}
 
         ('operate' $imgr d${wave[i]} ${tempermf[j]} -o $monosden $verb; echo $? > .rc) | 'tehi'
-        if [[ $tcorrect == 'yes' ]]
-        then ('operate' $monosden x ${cfac[j]} -o $monosden $verb; echo $? > .rc) | 'tehi'
-        fi
         ('modfits' keyword BUNIT 'H2/cm^2' $monosden -o $monosden $verb; echo $? > .rc) | 'tehi'
+
+# The blending of the corrected terms (complete only). The correction factors of the finer levels exceed that of the coarsest one
+# and vary from pixel to pixel with the noise of their fits; multiplied by the surface density before the convolution, they turn
+# the noise of the images into a noise of the corrected terms (in the Aquila images, it doubles the pixel noise of the corrected
+# image). Besides the term corrected with the factor of its level (dfine), the uncorrected term (dunc) and the term corrected with
+# the factor of the coarsest level (dbase) are made, and HICORRECT -blend replaces dfine with dbase + w (dfine - dbase), where w
+# goes from 0 to 1 as |dunc| goes from 3 to 6 times its noise in the faintest 20% of the base image. The structures keep the
+# factor of their level, while the noise gets that of the coarsest level. The thresholds are fixed (see hicorrect.for).
+
+        blendj='no'
+        if [[ $blendterm == 'yes' && $j -lt $nwaves && $i -lt $nwaves ]]; then blendj='yes'; fi
+        if [[ $blendj == 'yes' ]]
+        then
+          ('operate' $monosden x ${cfac[nwaves]} -o $monosden'.b' $verb; echo $? > .rc) | 'tehi'
+          ('modfits' keyword BUNIT 'H2/cm^2' $monosden'.b' -o $monosden'.b' $verb; echo $? > .rc) | 'tehi'
+          \cp -f $monosden'.fits' $monosden'.u.fits'; chk_rc
+        fi
+        if [[ $tcorrect == 'yes' ]]
+        then
+          ('operate' $monosden x ${cfac[j]} -o $monosden $verb; echo $? > .rc) | 'tehi'
+          ('modfits' keyword BUNIT 'H2/cm^2' $monosden -o $monosden $verb; echo $? > .rc) | 'tehi'
+        fi
       
         if [[ $i -eq $nwaves ]]
         then 
@@ -681,6 +704,24 @@ then
           'convolve' ${beam[i]} ${beam[ip1]} "$exponent" $monosden $surfdenmask -o $monosden'.r'${beam[ip1]/./p} $verb; chk_rc
         fi
         ('operate' $monosden - $monosden'.r'${beam[ip1]/./p} -o $monosden'.delta' $verb; echo $? > .rc) | 'tehi'
+
+        if [[ $blendj == 'yes' ]]
+        then
+          for v in u b
+          do
+            'convolve' ${beam[i]} ${beam[ip1]} "$exponent" $monosden'.'$v $surfdenmask -o $monosden'.'$v'.r'${beam[ip1]/./p} $verb
+            chk_rc
+            ('operate' $monosden'.'$v - $monosden'.'$v'.r'${beam[ip1]/./p} -o $monosden'.'$v'.delta' $verb; echo $? > .rc) | 'tehi'
+          done
+          ('hicorrect' -blend $monosden'.u.delta' $monosden'.b.delta' $monosden'.delta' $loresden $verb; echo $? > .rc) | 'tehi'
+          if [[ ! -e $monosden'.delta.blend.fits' ]]
+          then printlh
+            printlh ' '$scriptnameup': ERROR: HICORRECT did not produce '$monosden'.delta.blend.fits...'
+            printlh; exit 99
+          fi
+          \mv -f $monosden'.delta.blend.fits' $monosden'.delta.fits'; chk_rc
+          \rm -f $monosden'.'[ub]'.fits' $monosden'.'[ub]'.r'*'.fits' $monosden'.'[ub]'.delta.fits'
+        fi
 
 # Use only positive delta at short wavelengths, otherwise there may be deep negatives around strong peaks.
 
