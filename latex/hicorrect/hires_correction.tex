@@ -704,6 +704,10 @@ $3{\arcsec}$) and at $21{\arcsec}$ from it, and its radial profile is shown in F
 %%%%% Sect. 5.1 are from validate3_finRTlaw.txt, written by
 %%%%% validate_calib3.py on the subdivision grid: rows 'hicorrect2, fine' (factor at 13.5 arcsec) and 'hicorrect2, coarse' (36.3);
 %%%%% Center and 21 arcsec from the radial table at 3 and 21 arcsec; the footprint errors from the table of the misjudged footprint.
+%%%%% NUMBERS (2026-12-07): the row of the images corrected within hires from validate3_finRTlaw_new.txt (validate_calib3.py with
+%%%%% the row 'hires, corrected', which reads hi.surface.density.r13p5.correct.fits of hires complete -g0=10 on the subdivision
+%%%%% grid, and .nocorr.fits of complete-nosmooth-nocorr for the other rows; the other rows agree with validate3_finRTlaw.txt
+%%%%% within 0.003; the ring residual of Sect. 5.1 from its table 'ring minus center').
 %%%%% -----------------------------------------------------------------------------------------------------------------------------
 \caption{Validation of the correction method on the radiative transfer models of embedded spherical cores.}
 \label{tab:valgrid}
@@ -719,11 +723,14 @@ $3{\arcsec}$) and at $21{\arcsec}$ from it, and its radial profile is shown in F
 \,$\Dim_{13.5}$                     & 0.78 (0.56--0.93) & 0.63 (0.46--0.86) &\!\!\! $-0.44$ &\!\!\! $-0.21$\,\\
 \,$\mathcal{F}_{13.5\,}\Dim_{13.5}$ & 0.99 (0.92--1.03) & 0.98 (0.75--1.11) &\!\!\! $-0.13$ &\!\!\! $0.02$\,\\
 \,$\mathcal{F}_{36.3\,}\Dim_{13.5}$ & 0.98 (0.90--1.02) & 0.93 (0.70--1.08) &\!\!\! $-0.16$ &\!\!\! $0.01$\,\\
+\,\add{\emph{hires}}                    & \add{0.99 (0.90--1.02)} & \add{0.97 (0.71--1.13)} &\!\!\! \add{$-0.11$} &\!\!\! \add{$0.01$}\,\\
 \noalign{\smallskip}
 \hline
 \end{tabular}
 \tablefoot{These $1815$ models were not used to fit the relation of Eq.~(\ref{eq:law}).
-\tablefoottext{a}{The images before the correction and after it, with $\mathcal{F}_{13.5}$ or $\mathcal{F}_{36.3}$.}
+\tablefoottext{a}{The images before the correction and after it, with $\mathcal{F}_{13.5}$ or $\mathcal{F}_{36.3}$\add{, and the
+images of \emph{hires} corrected at its coarse resolutions with the factors of Eq.~(\ref{eq:hirescorr}), labeled
+\emph{hires}}.}
 \tablefoottext{b}{The accuracy ratio of the total surface density over the true model footprint: the median over the models, with
 the 16th and 84th percentiles in parentheses.}
 \tablefoottext{c}{The accuracy ratio of the core mass, for the $1750$ models in which it can be measured: the median and
@@ -809,6 +816,13 @@ by about $2$\% (Fig.~\ref{fig:valgrid}). There, $\Sigma$ is dominated by the uni
 Sect.~\ref{sec:diffuse} slightly over-corrects. An underestimation of $13$\% remains at the core centers. No correction that
 depends on the surface density alone can remove it, because the center of a core is colder than the center of a uniform structure
 with the same $\Sigma$, and $\Sigma$ does not reveal this.
+
+\add{The images of \emph{hires} corrected at its coarse resolutions (Sect.~\ref{sec:apply}) give the same median total $\Sigma$
+($99$\%) and a median $M$ of $97$\% of the truth, with a slightly larger spread (Table~\ref{tab:valgrid}). Their profiles are
+closer to the true shapes: the underestimation at the core centers is $11$\% instead of $13$\%, the overestimation beyond
+$15{\arcsec}$ is $1$--$2$\% (Fig.~\ref{fig:valgrid}), and the ring of over-correction around the centers, measured as the residual
+between $0.5$ and $1.5$ half radii minus that at the center, is $0.05$ in the median instead of $0.09$, exceeding $0.1$ for $31$\%
+of the models instead of $47$\%.}
 
 The errors of individual models are larger than the median errors. The corrected mass is underestimated by more than $25$\% for
 one-sixth of the cores and overestimated by more than $11$\% for another one-sixth (Table~\ref{tab:valgrid}). The errors depend on
