@@ -1210,6 +1210,76 @@ def fig_fieldfactor(out="fig_fieldfactor.pdf"):
     print("written %s" % out)
 
 
+
+def fig_hiresfits(gdir=os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "data", "gfield"),
+                  out="fig_hiresfits.pdf"):
+
+    """The correction factors of the three fits of hires (a) and their field factors (b).
+
+    (a) The factor f against the fitted surface density at G_0 = 10 for the fits of hires at 160-250 um (18.2 arcsec), 160-350 um
+    (24.9 arcsec), and 160-500 um (36.3 arcsec): the adopted relations of hicorrect (solid), the relations of uniform bodies and
+    the diffuse cloud before their dense parts were replaced by the radiative transfer models (dashed, for the first two sets), and
+    the models of the grid (circles: the pixels of all models binned in their true surface density, the mean ln f against the mean
+    log10 of the fitted surface density, bins of at least 200 pixels; harvest_gfield.py). (b) The field factor g of each fit for
+    three radiation fields, from the tables of hicorrect (make_gfield.py).
+    """
+
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "hicorrect"))
+    import hicorrect as h2
+
+    sets = (("160-250", [160.0, 250.0], ((160.0, 250.0), (2.0, 1.0)), CCURVE[0], r"160$-$250 $\mu$m, 18.2$''$"),
+            ("160-350", [160.0, 250.0, 350.0], ((160.0, 250.0, 350.0), (2.0, 1.0, 1.0)), CCURVE[1],
+             r"160$-$350 $\mu$m, 24.9$''$"),
+            ("160-500", [160.0, 250.0, 350.0, 500.0], h2.STANDARD_KEY, CCURVE[2], r"160$-$500 $\mu$m, 36.3$''$"))
+    fig, (a, b) = plt.subplots(1, 2, figsize=(7.1, 2.8))
+
+    d10 = np.load(os.path.join(gdir, "gfield_G0=10.npz"))
+    for name, waves, key, col, lab in sets:
+        fit, f = h2.relation_for(waves)
+        a.plot(fit, f, "-", color=col, label=lab)
+        if key in h2.DENSE_TABLES:
+            saved = h2.DENSE_TABLES.pop(key)          # the relation of uniform bodies and the cloud alone
+            try:
+                fit0, f0 = h2.relation_for(waves)
+            finally:
+                h2.DENSE_TABLES[key] = saved
+            a.plot(fit0, f0, "--", color=col, lw=0.75)
+        s = name.replace("-", "_")
+        n, sx, sf = d10[s + "_n_t"], d10[s + "_sx_t"], d10[s + "_sf_t"]
+        ok = n >= 200
+        a.plot(10.0 ** (sx[ok] / n[ok]), 10.0 ** (sf[ok] / n[ok]), "o", ms=1.8, mew=0, color=col, alpha=0.8)
+    a.set_xscale("log")
+    a.set_xlim(1e21, 3.0e23)
+    a.set_ylim(0.9, 5.9)
+    a.set_xlabel(r"Fitted surface density $\Sigma_{\rm F}$ (cm$^{-2}$)", fontsize=7.7, labelpad=1.5)
+    a.set_ylabel(r"Correction factor $f$ ($G_0 = 10$)", fontsize=7.7, labelpad=1.5)
+    a.legend(loc="upper left", **LEG)
+
+    x = np.linspace(20.9, 23.5, 400)
+    for g0, ls in ((0.98, ":"), (47.1, "-"), (482.5, "--")):
+        for name, waves, key, col, lab in sets:
+            b.plot(10.0 ** x, h2.field_factor(x, g0, h2.GTABS.get(key)), linestyle=ls, color=col, lw=0.9)
+    hand = [matplotlib.lines.Line2D([], [], color="black", linestyle=ls, lw=0.9, label=r"$G_0 = %g$" % g0)
+            for g0, ls in ((47.1, "-"), (482.5, "--"), (0.98, ":"))]
+    b.axhline(1.0, lw=0.5, color="0.6")     # G_0 = 10 (thin gray, so as not to be mistaken for the dotted curves)
+    b.set_xscale("log")
+    b.set_xlim(1e21, 3.0e23)
+    b.set_ylim(0.45, 1.75)
+    b.set_xlabel(r"Fitted surface density $\Sigma_{\rm F}$ (cm$^{-2}$)", fontsize=7.7, labelpad=1.5)
+    b.set_ylabel(r"Field factor $g\,(\Sigma_{\rm F},\! G_0)$", fontsize=7.7, labelpad=1.5)
+    b.legend(handles=hand, loc="upper left", **LEG)
+
+    for ax, t in ((a, "a"), (b, "b")):
+        ax.tick_params(labelsize=7.7)
+        ax.set_box_aspect(1.0 / 1.25)
+        ax.text(0.96, 0.05, t, transform=ax.transAxes, ha="right", va="bottom", fontsize=FS_TITLE)
+        shift_top_labels(ax)
+
+    fig.tight_layout(pad=0, w_pad=1.5)
+    fig.savefig(out)
+    plt.close(fig)
+    print("written %s" % out)
+
 def fig_masses(stem="simsky4.w40", out="fig_masses.pdf"):
     """How accurately a mass is recovered, against the aperture over which it is measured.
 
@@ -2289,6 +2359,7 @@ if __name__ == "__main__":
 #    fig_method()
 #    fig_relation()
 #    fig_fieldfactor()
+#    fig_hiresfits()
 #    fig_grid_validation()
 #    fig_cylinders()
 #    fig_simsky6()
