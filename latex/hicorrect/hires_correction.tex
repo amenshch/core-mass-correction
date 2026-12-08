@@ -619,50 +619,13 @@ $\mathcal{F}_{n}$,}
 \label{eq:hirescorr}
 \end{equation}
 \add{The temperatures are not lowered to match the corrected surface densities, because that would raise the surface densities at
-shorter wavelengths, where the Planck function is steeper, by much more than $\mathcal{F}_{n}$. The factors of the two finer fits
-include the calibration on the diffuse cloud (Sect.~\ref{sec:diffuse}). Unless it is given, $G_0$ is estimated at the coarsest
-resolution (Appendix~\ref{app:fieldest}) and used at all three.}
-
-\add{At higher surface densities, the factors of the two finer fits were calibrated on the radiative transfer models of the grid
-(Sect.~\ref{sec:modcores}), because without the $500${\um} waveband, and even more without the $350${\um} one, the fit of a
-centrally concentrated core is warmed by its outer layers much more than that of a uniform body. The relation of uniform bodies
-overestimates their factors by up to $30$\% above $10^{22}$\,cm$^{-2}$ for $160$--$250${\um}, whereas for $160$--$500${\um} it
-agrees with the models within a few percent up to $2.5{\times}10^{22}$\,cm$^{-2}$ (Fig.~\ref{fig:hiresfits}a). Above
-$5{\times}10^{21}$\,cm$^{-2}$, the factors of the finer fits therefore change smoothly, up to $10^{22}$\,cm$^{-2}$, to the factors
-that the models of the grid require at $G_0 = 10$, obtained as for the field factor (Sect.~\ref{sec:g0corr}): the mean
-logarithms of the required factor and of $\Sigma_{\rm F}$ in bins of the true surface density, at the resolution of each fit. The
-field factors $g$ of the finer fits were measured in the same way as that of the standard set (Appendix~\ref{app:fieldR}). They
-depend much more strongly on the field (Fig.~\ref{fig:hiresfits}b): at $G_0 = 47$, the factor of the fit at $160$--$250${\um} is
-up to $1.6$ times that at $G_0 = 10$, and that of the standard set up to $1.24$ times.}
-
-\begin{figure*}
-\centering
-\includegraphics[width=0.96\textwidth]{fig_hiresfits.pdf}
-\caption{\add{Correction factors of the three fits of \emph{hires}, at $160$--$250${\um} ($O = 18.2{\arcsec}$), $160$--$350${\um}
-($24.9{\arcsec}$), and $160$--$500${\um} ($36.3{\arcsec}$), against the fitted surface density $\Sigma_{\rm F}$. Left: the adopted
-factors for $G_0 = 10$ (solid), the factors of uniform bodies and the diffuse cloud for the two finer fits (dashed), and the factors
-required by the radiative transfer models of the grid (dots; pixels binned in the true surface density, bins of at least $200$
-pixels). Right: the field factors $g$ of the three fits for $G_0 = 47.1$ (solid), $482.5$ (dashed), and $0.98$ (dotted).}}
-\label{fig:hiresfits}
-\end{figure*}
-
-\add{The factors of the two finer fits reach $5.4$ and $2.8$ and vary from pixel to pixel with the noise of the fitted
-temperatures, which they would amplify in the differences of Eq.~(\ref{eq:hirescorr}). Three steps prevent this. First, the
-temperatures $\mathcal{T}_{n}$ are filtered over one beam, with a median and then a mean filter. Second, the differential term
-$\Delta_{n}$ of each finer fit is blended with the same term $\Delta_{36.3}$ corrected with the factors of the coarsest fit,
-\begin{equation}
-  \Delta = \Delta_{36.3} + w\,(\Delta_{n} - \Delta_{36.3}),
-\label{eq:blend}
-\end{equation}
-where the weight $w$ grows linearly from $0$ to $1$ as the absolute value of the uncorrected term $\Delta_{\rm U}$ grows from
-$3\sigma_{\rm U}$ to $6\sigma_{\rm U}$, and $\sigma_{\rm U}$ is $1.4826$ times the median absolute deviation of $\Delta_{\rm U}$
-over the fainter half of the base image. Significant structures thus keep the factors of their own fits, whereas the noise gets the
-smoother factors of the coarsest fit. Third, the ratio of the corrected to the uncorrected image is filtered with a median over
-$3{\times}3$ pixels, which removes the spikes of one or two pixels left where the noise makes the fitted temperatures too cold. In
-the images of \object{Aquila} (Sect.~\ref{sec:aquila}), the pixel noise in the faintest areas is then $\draftnote{1.2}$\% of the
-corrected surface density, compared with $\draftnote{1.0}$\% without the correction and $\draftnote{2.7}$\% without the last two
-steps. On the simulated star-forming region with noise added at levels up to four times that of \object{Aquila}, lower thresholds
-left more noise, and higher ones broadened the barely resolved cores again.}
+shorter wavelengths by much more than $\mathcal{F}_{n}$. The factors of the two finer fits are calibrated on the radiative transfer
+models of the grid above $5{\times}10^{21}$\,cm$^{-2}$, and their field factors were measured on the models as well, because the
+relations of uniform bodies do not hold for these sets of wavebands (Appendix~\ref{app:hires}). The factors of the finer fits
+are larger than those of the coarsest one, and they would amplify the noise of the images. The fitted temperatures are therefore
+filtered over one beam, the factors of the finer fits are applied only to the significant structures of their differential terms,
+and the ratio of the corrected to the uncorrected image is filtered over $3{\times}3$ pixels (Appendix~\ref{app:hiresnoise}).
+Unless it is given, $G_0$ is estimated at the coarsest resolution (Appendix~\ref{app:fieldest}) and used at all three.}
 
 \add{On the simulated star-forming region (Sect.~\ref{sec:modcloud}), the improved \emph{hires} restores the median half-maximum
 width of its barely resolved cores (contrasts above $5$, true widths of ${\sim}17{\arcsec}$ at $O = 13.5{\arcsec}$) to
@@ -1467,16 +1430,6 @@ $\Sigma_{\rm F}$ (Fig.~\ref{fig:fielderr}). This agreement is not an independent
 models. When a field is left out of the calculation of $g$, and $g$ is interpolated for it, the errors of the corrected
 $\Sigma$ in that field change by up to $6$\% from those with the full $g$ and differ by up to $8$\% from those at $G_0 = 10$.
 
-\add{The field factors of the fits of \emph{hires} at $160$--$250$ and $160$--$350${\um} were derived in the same way, from the
-images of the grid of each field at the resolutions of those fits ($18.2$ and $24.9{\arcsec}$), with the true surface density
-convolved to the same resolution and the temperatures that \emph{hires} fits there. Applied to the fit at $160$--$500${\um} at
-$36.3{\arcsec}$, the same derivation reproduces the field factor of the standard set within $1$\% over most of its range and within
-$3$\% everywhere. With their own field factors and the factors calibrated on the models (Sect.~\ref{sec:apply}), the median
-errors of the corrected surface densities of the grid pixels in all fields are within ${-}3$ to $7$\% for $160$--$350${\um} and
-${-}11$ to $17$\% for $160$--$250${\um}, where the largest error comes from holding the factor at its maximum above
-$2.5{\times}10^{22}$\,cm$^{-2}$. With the field factor of the standard set and the factors of uniform bodies, they were up to $52$\%
-and $128$\%.}
-
 The shape of $g(\Sigma_{\rm F}, G_0)$ follows from the changes of the relation $T(\Sigma_{\rm A})$ of Eq.~(\ref{eq:law}), refitted
 on the models of each value of $G_0$ (Fig.~\ref{fig:fielderr}). The constants of the refitted relations are available at the CDS.
 For $G_0 = 10$, they differ from those of Eq.~(\ref{eq:law}), which was fitted to the main grid and the filaments, so only their
@@ -1559,6 +1512,71 @@ region, with its filaments and cores, gives $G_0 = 4.3$ ($2.7$ and $6.1$). The e
 contain the outer parts of filaments, which are colder than cloud material of the same surface density. The field of a cloud rich
 in filaments may therefore be underestimated by a factor of about $2$, which is included in the uncertainties of
 Appendix~\ref{sec:field}.
+
+\section{\add{Correction within \emph{hires}}}
+\label{app:hires}
+
+\add{This appendix describes the calibration of the two finer fits of the improved \emph{hires} (Sect.~\ref{sec:apply}) and the
+suppression of the noise that their correction factors would add to the images.}
+
+\subsection{\add{Calibration of the finer fits}}
+\label{app:hirescal}
+
+\add{Above about $5{\times}10^{21}$\,cm$^{-2}$, the factors of the two finer fits of \emph{hires}
+(Sect.~\ref{sec:apply}) were calibrated on the radiative transfer models of the grid
+(Sect.~\ref{sec:modcores}), because without the $500${\um} waveband, and even more without the $350${\um} one, the fit of a
+centrally concentrated core is warmed by its outer layers much more than that of a uniform body. The relation of uniform bodies
+overestimates their factors by up to $30$\% above $10^{22}$\,cm$^{-2}$ for $160$--$250${\um}, whereas for $160$--$500${\um} it
+agrees with the models within a few percent up to $2.5{\times}10^{22}$\,cm$^{-2}$ (Fig.~\ref{fig:hiresfits}a). Above
+$5{\times}10^{21}$\,cm$^{-2}$, the factors of the finer fits therefore change smoothly, up to $10^{22}$\,cm$^{-2}$, to the factors
+that the models of the grid require at $G_0 = 10$, obtained as for the field factor (Sect.~\ref{sec:g0corr}): the mean
+logarithms of the required factor and of $\Sigma_{\rm F}$ in bins of the true surface density, at the resolution of each fit. The
+field factors $g$ of the finer fits were measured in the same way as that of the standard set (Appendix~\ref{app:fieldR}). They
+depend much more strongly on the field (Fig.~\ref{fig:hiresfits}b): at $G_0 = 47$, the factor of the fit at $160$--$250${\um} is
+up to $1.6$ times that at $G_0 = 10$, and that of the standard set up to $1.24$ times.}
+
+\begin{figure*}
+\centering
+\includegraphics[width=0.96\textwidth]{fig_hiresfits.pdf}
+\caption{\add{Correction factors of the three fits of \emph{hires}, at $160$--$250${\um} ($O = 18.2{\arcsec}$), $160$--$350${\um}
+($24.9{\arcsec}$), and $160$--$500${\um} ($36.3{\arcsec}$), against the fitted surface density $\Sigma_{\rm F}$. Left: the adopted
+factors for $G_0 = 10$ (solid), the factors of uniform bodies and the diffuse cloud for the two finer fits (dashed), and the factors
+required by the radiative transfer models of the grid (dots; pixels binned in the true surface density, bins of at least $200$
+pixels). Right: the field factors $g$ of the three fits for $G_0 = 47.1$ (solid), $482.5$ (dashed), and $0.98$ (dotted).}}
+\label{fig:hiresfits}
+\end{figure*}
+
+\add{These field factors were derived from the images of the grid of each field at the resolutions of those fits ($18.2$ and
+$24.9{\arcsec}$), with the true surface density convolved to the same resolution and the temperatures that \emph{hires} fits there. Applied to the fit at $160$--$500${\um} at
+$36.3{\arcsec}$, the same derivation reproduces the field factor of the standard set within $1$\% over most of its range and within
+$3$\% everywhere. With their own field factors and the factors calibrated on the models, the median
+errors of the corrected surface densities of the grid pixels in all fields are within ${-}3$ to $7$\% for $160$--$350${\um} and
+${-}11$ to $17$\% for $160$--$250${\um}, where the largest error comes from holding the factor at its maximum above
+$2.5{\times}10^{22}$\,cm$^{-2}$. With the field factor of the standard set and the factors of uniform bodies, they were up to $52$\%
+and $128$\%.}
+
+\subsection{\add{Noise of the correction factors}}
+\label{app:hiresnoise}
+
+\add{The factors of the two finer fits are up to about $2.5$ times those of the coarsest fit (Fig.~\ref{fig:hiresfits}a), and
+they vary from pixel to pixel with the noise of the fitted
+temperatures, which they would amplify in the differences of Eq.~(\ref{eq:hirescorr}). Three steps prevent this. First, the
+temperatures $\mathcal{T}_{n}$ are filtered over one beam, with a median and then a mean filter. Second, the differential term
+$\Delta_{n}$ of each finer fit is blended with the same term $\Delta_{36.3}$ corrected with the factors of the coarsest fit,
+\begin{equation}
+  \Delta = \Delta_{36.3} + w\,(\Delta_{n} - \Delta_{36.3}),
+\label{eq:blend}
+\end{equation}
+where the weight $w$ grows linearly from $0$ to $1$ as the absolute value of the uncorrected term $\Delta_{\rm U}$ grows from
+$3\sigma_{\rm U}$ to $6\sigma_{\rm U}$. The noise $\sigma_{\rm U}$ is the standard deviation of $\Delta_{\rm U}$, estimated from
+the median of $|\Delta_{\rm U} - \tilde{\Delta}_{\rm U}|$ over the fainter half of the base image ($\tilde{\Delta}_{\rm U}$ is the
+median of $\Delta_{\rm U}$ there), which for Gaussian noise is $0.6745\,\sigma_{\rm U}$ and is little affected by the structures. Significant structures thus keep the factors of their own fits, whereas the noise gets the
+smoother factors of the coarsest fit. Third, the ratio of the corrected to the uncorrected image is filtered with a median over
+$3{\times}3$ pixels, which removes the spikes of one or two pixels left where the noise makes the fitted temperatures too cold. In
+the images of \object{Aquila} (Sect.~\ref{sec:aquila}), the pixel noise in the faintest areas is then $\draftnote{1.2}$\% of the
+corrected surface density, compared with $\draftnote{1.0}$\% without the correction and $\draftnote{2.7}$\% without the last two
+steps. On the simulated star-forming region with noise added at levels up to four times that of \object{Aquila}, lower thresholds
+left more noise, and higher ones broadened the barely resolved cores again.}
 
 \section{Inadequacy of the observed colors and fitted temperatures for the correction}
 \label{app:onlysigma}
