@@ -848,12 +848,12 @@
            hicards(nhicard) = hicard2(ihk)
          endif
        enddo
+       call sethikeys ( nhicard, hicards, .false., ' ', ' ' )
 
        call wfits ( cfitsversion, nx, ny, bunit, ctype1, ctype2, crpix1, crpix2, crval1, crval2, funb, dx, dy, object, crval1
      &            , crval2, outname(1:ion), cdate, ctime, creator, beam, blank, crota1, crota2, cd11, cd12, cd21, cd22
      &            , equinox, bzero, bscale, wave, datamin, datamax, history )
 
-       call puthikeys ( outname(1:ion), nhicard, hicards, iotty, 'OPERATE' )
 
        deallocate ( funa, funb, tdust, bbodyx )
        
@@ -1303,6 +1303,8 @@ cc!      bscale = dabs ( funmax - bzero ) / 32767.0d0
 
 ! Close the file.
 
+       call wrhikeys ( unit )
+
        call ftclos ( unit, status )
 
 ! Free the unit number.
@@ -1366,55 +1368,93 @@ cc!      bscale = dabs ( funmax - bzero ) / 32767.0d0
 
 !||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||
 
-       subroutine puthikeys
+       subroutine sethikeys
 
-     &            ( fname, ncard, cards, iotty, cname )
+     &            ( ncard, cards, lxk, xkname, xkvalue )
 !__________________________________________________________________________________________________________________________________
 !
 ! GETSF • Multi-Scale Multi-Wavelength Source & Filament Extraction • Alexander Men'shchikov, DAp IRFU CEA Saclay
 !
-! Writes the header cards read by GETHIKEYS to the output image (updating any keyword that it already has).
+! Stores the header cards read by GETHIKEYS (and, if lxk, one more keyword xkname with the value xkvalue) for WFITS, which writes
+! them to the output image through WRHIKEYS before closing it.
 !__________________________________________________________________________________________________________________________________
 !
        implicit      none
 
-       character*(*) fname, cname
-       character*80  cards(*), card
-       character*30  errtext
-       integer       ncard, iotty, iu, ist, ibl, k, lk, i
+       character*(*) cards(*), xkname, xkvalue
+       logical       lxk
+       integer       ncard, k
 
-       if (ncard .le. 0) return
-       ist = 0
-       call ftgiou ( iu, ist )
-       call ftopen ( iu, fname, 1, ibl, ist )
-       if (ist .ne. 0) goto 90
-       do k=1,ncard
+       integer       nhikc
+       character*80  hikc(20), xkn, xkv
+       logical       lxkey
+       common       /hikeysc/ nhikc, hikc, lxkey, xkn, xkv
 
-! Characters that a header card may not contain (e.g., the micro sign in the comments of earlier versions of HICORRECT) are
-! replaced with spaces.
+       nhikc = min ( ncard, 20 )
+       do k=1,nhikc
+         hikc(k) = cards(k)
+       enddo
+       lxkey = lxk
+       xkn = xkname
+       xkv = xkvalue
 
-         card = cards(k)
+       end
+
+!||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||
+
+       subroutine wrhikeys
+
+     &            ( unit )
+!__________________________________________________________________________________________________________________________________
+!
+! GETSF • Multi-Scale Multi-Wavelength Source & Filament Extraction • Alexander Men'shchikov, DAp IRFU CEA Saclay
+!
+! Writes the header cards stored by SETHIKEYS to the FITS file open on unit (called by WFITS). Characters that a header card may
+! not contain (e.g., the micro sign in the comments of earlier versions of HICORRECT) are replaced with spaces. The cards are only a
+! record: any trouble with them is ignored, so that the image itself is always written.
+!__________________________________________________________________________________________________________________________________
+!
+       implicit      none
+
+       integer       unit, ist, k, i, ios, lk
+       character*80  card
+       real*8        dval
+
+       integer       nhikc
+       character*80  hikc(20), xkn, xkv
+       logical       lxkey
+       common       /hikeysc/ nhikc, hikc, lxkey, xkn, xkv
+
+       do k=1,nhikc
+         card = hikc(k)
          do i=1,80
            if (ichar ( card(i:i) ) .lt. 32 .or. ichar ( card(i:i) ) .gt. 126) card(i:i) = ' '
          enddo
-         lk = index ( card(1:8), ' ' ) - 1
-         if (lk .le. 0) lk = 8
          ist = 0
-         call ftucrd ( iu, card(1:lk), card, ist )
-         if (ist .ne. 0) goto 90
+         call ftprec ( unit, card, ist )
        enddo
-       call ftclos ( iu, ist )
-       call ftfiou ( iu, ist )
-       return
 
-! The keywords are only a record: a failure is reported, but the image is kept.
+! The keyword given to MODFITS keyword: a number is written as a number, anything else as a string (replacing a copied one).
 
-  90   call ftgerr ( ist, errtext )
-       write (iotty,'(/a,i4,a/)') '   '//cname//': WARNING: Trouble copying the keywords of HICORRECT to '''//fname
-     &                          //''' (FITSIO status', ist, ': '//errtext(1:max(len_trim ( errtext ),1))//').'
-       ist = 0
-       call ftclos ( iu, ist )
-       ist = 0
-       call ftfiou ( iu, ist )
+       if (lxkey) then
+         lk = max ( len_trim ( xkn ), 1 )
+         ist = 0
+         read (xkv,*,iostat=ios) dval
+         if (ios .eq. 0 .and. index ( xkv, ',' ) .eq. 0) then
+           call ftukyd ( unit, xkn(1:lk), dval, 10, ' ', ist )
+         else
+           call ftukys ( unit, xkn(1:lk), xkv(1:max(len_trim ( xkv ),1)), ' ', ist )
+         endif
+       endif
 
+       end
+
+!||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||
+
+       block data hikeysinit
+       integer       nhikc
+       character*80  hikc(20), xkn, xkv
+       logical       lxkey
+       common       /hikeysc/ nhikc, hikc, lxkey, xkn, xkv
+       data          nhikc / 0 /, lxkey / .false. /
        end
