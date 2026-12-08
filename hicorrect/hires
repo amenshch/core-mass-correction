@@ -766,6 +766,15 @@ then
           ('modfits' abs $wimg -o $wimg $verb; echo $? > .rc) | 'tehi'
           ('imgstat' savein $wimg $faintmask '-verb0'; echo $? > .rc) | 'tehi' >> $hell
           read -r min max mea madu rest < '.+imgstat2'; chk_rc; \rm -f '.+imgstat2' 2>$hell
+          if ! awk -v m="$madu" 'BEGIN { exit !(m + 0 > 0) }'
+          then
+
+# No noise in the fainter half (a noiseless model, or a term that is zero there): the blending weight is 1 everywhere, so the term
+# keeps the factor of its level, as it would for any noise much lower than its structures.
+
+            printlh ' ••> blending '\'$monosden'.delta.fits'\'': no noise of the uncorrected term in the fainter half, not blended'
+            \rm -f $monosden'.w.fits'
+          else
           printlh ' ••> blending '\'$monosden'.delta.fits'\'': noise of the uncorrected term '$(printf '%.3e' "$madu")' x 1.4826'
           ('modfits' abs $dunc -o $wimg $verb; echo $? > .rc) | 'tehi'
           ('modfits' divide $madu $wimg -o $wimg $verb; echo $? > .rc) | 'tehi'        # |dunc| / MAD
@@ -777,6 +786,7 @@ then
           ('operate' $monosden'.d' x $wimg -o $monosden'.d' $verb; echo $? > .rc) | 'tehi'
           ('operate' $dbas + $monosden'.d' -o $monosden'.delta' $verb; echo $? > .rc) | 'tehi'
           \rm -f $monosden'.w.fits' $monosden'.d.fits'
+          fi
         fi
 
 # Use only positive delta at short wavelengths, otherwise there may be deep negatives around strong peaks.
