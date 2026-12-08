@@ -59,7 +59,7 @@ region built from radiative transfer models of a cloud, filaments, and cores sho
 integrated over the corrected image, from $0.63$ to $0.98$ of the true mass, the linear densities of filaments from $0.60$--$0.96$
 to $0.93$--$1.01$, and the total $\Sigma$ of the simulated region from $0.67$ to $0.98$ of the truth. Core masses can thus be
 measured in corrected images, as an alternative to fitting the integrated fluxes of cores. Applied to a dense sub-region of the
-\object{Aquila} cloud, the correction raises the total $\Sigma$ by a factor of $1.86$. For the adopted dust properties and known
+\object{Aquila} cloud, the correction raises the total $\Sigma$ by a factor of \add{$1.89$}. For the adopted dust properties and known
 radiation fields, the errors of the method are ${\sim}20$\% in diffuse material and ${\sim}25$\% in dense structures.}
 
 \keywords{ISM: clouds -- ISM: structure -- Dust, extinction
@@ -581,14 +581,16 @@ surface density to $0.99$--$1.00$ of the truth and the median core mass to $0.94
 to $\Dim_{13.5}$, give core masses lower by about $5$\% (Table~\ref{tab:valgrid}).}
 
 %%%%% -----------------------------------------------------------------------------------------------------------------------------
-%%%%% NUMBERS (2026-12-08, PRELIMINARY): the simulated star-forming region 261007_simsky6_RT_enh_cirrdepth=2 (G_0 = 10), the 86
-%%%%% cores of its catalog grouped by contrast; widths, peaks and excesses on the radial profiles above the local background, the
-%%%%% excess within the true half-maximum radius. Corrected hires of 8 December 2026 (factors of the coarse fits, temperatures
-%%%%% filtered over one beam, terms blended with a = 3, b = 6 and the noise over the fainter half of the base image, the ratio
-%%%%% filtered with a 3x3 median): the Python reconstruction (/tmp/hx/noisy_sim.py, build3q), which reproduces the Bash hires of 7
-%%%%% December (0.99, 0.52, 0.57 for the compact cores). Noise: Aquila sub-field (data/clouds/Aquila), pixel-scale rms (structure
-%%%%% below 7 pixels) relative to the image over the faintest 40%: uncorrected 0.96%, corrected without blending and ratio filter
-%%%%% 2.72%, with both 1.17%. To be confirmed with the Bash hires and replaced by the subdivision grid when the reruns are harvested.
+%%%%% NUMBERS (2026-12-09): the simulated star-forming region 261007_simsky6_RT_enh_cirrdepth=2 (G_0 = 10), improved hires
+%%%%% complete -g0=10 (patches 0040, 0046) in data/simsky/261007_simsky6_RT_enh_cirrdepth=2: corrected
+%%%%% hi.surface.density.r13p5.correct.fits and uncorrected hi.surface.density.r13p5.fits; the latter corrected with F_13.5 of
+%%%%% hicorrect.py (standard set, G_0 = 10) stands for the original hires (its temperatures are filtered over one beam, unlike
+%%%%% those of the original hires). The 87 cores are the connected areas where the truth with cores exceeds the truth without
+%%%%% them (data/injections/261129_simsky/simsky6.w40.surfdens.r13p5.fits) by 1e20, scored as in /tmp/hx/sim_setup.py: widths,
+%%%%% peaks and excesses on the radial profiles above the local background, the excess within the true half-maximum radius. The
+%%%%% barely resolved cores are the 26 with contrasts of at least 5 (median true width 17 arcsec): width 1.04 (improved) and 1.29
+%%%%% (uncorrected x F_13.5), uncorrected 1.40; peak 0.48 and 0.32; excess (mass) 0.56 and 0.47. The 61 resolved cores: widths
+%%%%% 0.96-1.02 in both.
 %%%%% -----------------------------------------------------------------------------------------------------------------------------
 \add{Correcting the final image $\Dim_{13.5}$ cannot undo one effect of the single-temperature fits inside the original \emph{hires}
 \citep{Menshchikov2021method}. Its base image and differential terms are built with the temperatures $\mathcal{T}_{n}$ fitted at the
@@ -618,10 +620,9 @@ and the ratio of the corrected to the uncorrected image is filtered over $3{\tim
 Unless it is given, $G_0$ is estimated at the coarsest resolution (Appendix~\ref{app:fieldest}) and used at all three.}
 
 \add{On the simulated star-forming region (Sect.~\ref{sec:modcloud}), the improved \emph{hires} restores the median half-maximum
-width of its barely resolved cores (true widths of ${\sim}17{\arcsec}$ at $O = 13.5{\arcsec}$) to $\draftnote{1.03}$ of the truth,
-compared with $\draftnote{1.24}$ for the original \emph{hires} corrected with $\mathcal{F}_{13.5}$, whereas their masses remain
-underestimated as much as with the original \emph{hires}, because the factors are evaluated in the coarse fits that do not resolve
-them. Elsewhere in this paper, the images $\Dim_{13.5}$ of the original
+width of its barely resolved cores (true widths of ${\sim}17{\arcsec}$ at $O = 13.5{\arcsec}$) to $1.04$ of the truth,
+compared with $1.29$ when its uncorrected image is corrected with $\mathcal{F}_{13.5}$, and raises their masses from $0.47$ to
+$0.56$ of the truth. They remain underestimated, because the factors are evaluated in the coarse fits that do not resolve them. Elsewhere in this paper, the images $\Dim_{13.5}$ of the original
 \emph{hires} are corrected with $\mathcal{F}_{13.5}$, unless stated otherwise.}
 
 The correction method is implemented in the \emph{Fortran} utility \emph{hicorrect}, which belongs to the source and filament
@@ -739,10 +740,11 @@ the $1815$ models. The dashed line marks $O/2$ for $O = 13.5{\arcsec}$.}
 %%%%% NUMBERS (2026-10-20): Table tab:cyl and the numbers of Sect. 5.2 from python/paper_numbers/cylinder_table.py on the seven
 %%%%% *_isolated directories (mc.surfdens.fits and hi.surface.density.r13p5.fits; the factor is applied to the median profile,
 %%%%% as in fig_cylinders).
-%%%%% NUMBERS (2026-12-07): columns 'hires' with the functions of hicorrect/cylinder_table.py on the median profiles of
-%%%%% data/filaments/261005_RT_*_isolated/+hires/+results/hi.surface.density.r13p5.correct.fits (hires complete -g0=10, the
-%%%%% factors of the coarse fits, temperatures filtered over one beam); orig. and corr. reproduced from the .nocorr images of
-%%%%% complete-nosmooth-nocorr (corr.: the script's factor; hicorrect on them gives the same values within 0.01).
+%%%%% NUMBERS (2026-12-09): columns 'impr.' with the functions of hicorrect/cylinder_table.py on the median profiles of
+%%%%% data/filaments/261005_RT_*_isolated/+hires/+results/hi.surface.density.r13p5.correct.fits (improved hires of 8 December
+%%%%% 2026 with patches 0040 and 0046, complete -g0=10: calibrated finer fits, temperatures filtered over one beam, no blending
+%%%%% because the models have no noise, ratio filter); orig. and corr. from the earlier .nocorr images of complete-nosmooth-nocorr
+%%%%% (the uncorrected images of the new run, with filtered temperatures, give crest ratios lower by up to 0.02).
 %%%%% -----------------------------------------------------------------------------------------------------------------------------
 \caption{Validation of the correction method on the radiative transfer models of isolated cylindrical filaments.}
 \label{tab:cyl}
@@ -763,11 +765,11 @@ the $1815$ models. The dashed line marks $O/2$ for $O = 13.5{\arcsec}$.}
 \noalign{\smallskip}
 \,\,$3{\times}10^{21}$                  & 0.86 & 0.94 & \add{0.93} & 0.96 & 1.01 & \add{1.00} & 48 & 58          & 55 & \add{56} & 0.89 & 0.88 & 0.90 & \add{0.90}\,\,\\
 \,\,$1{\times}10^{22}$                  & 0.66 & 0.83 & \add{0.83} & 0.87 & 0.97 & \add{0.96} & 48 & 71          & 61 & \add{61} & 0.89 & 0.81 & 0.87 & \add{0.86}\,\,\\
-\,\,$3{\times}10^{22}$                  & 0.50 & 0.80 & \add{0.83} & 0.75 & 0.94 & \add{0.94} & 48 & 79          & 60 & \add{57} & 0.89 & 0.70 & 0.85 & \add{0.84}\,\,\\
-\,\,$5{\times}10^{22}$                  & 0.46 & 0.81 & \add{0.83} & 0.68 & 0.94 & \add{0.94} & 48 & 75          & 60 & \add{57} & 0.89 & 0.67 & 0.87 & \add{0.87}\,\,\\
-\,\,$1{\times}10^{23}$                  & 0.42 & 0.78 & \add{0.80} & 0.60 & 0.93 & \add{0.92} & 48 & 68          & 63 & \add{61} & 0.89 & 0.70 & 0.89 & \add{0.89}\,\,\\
-\,\,$3{\times}10^{22}$, $\beta=2$           & 0.50 & 0.80 & \add{0.81} & 0.73 & 0.93 & \add{0.92} & 47 & 72          & 57 & \add{54} & 1.07 & 0.86 & 1.02 & \add{1.01}\,\,\\
-\,\,$3{\times}10^{22}$, $H=80{\arcsec}$ & 0.53 & 0.88 & \add{0.88} & 0.71 & 0.95 & \add{0.95} & 85 &\!\!\!\! 122 & 92 & \add{91} & 0.80 & 0.59 & 0.76 & \add{0.76}\,\,\\
+\,\,$3{\times}10^{22}$                  & 0.50 & 0.80 & \add{0.82} & 0.75 & 0.94 & \add{0.94} & 48 & 79          & 60 & \add{58} & 0.89 & 0.70 & 0.85 & \add{0.84}\,\,\\
+\,\,$5{\times}10^{22}$                  & 0.46 & 0.81 & \add{0.81} & 0.68 & 0.94 & \add{0.93} & 48 & 75          & 60 & \add{60} & 0.89 & 0.67 & 0.87 & \add{0.87}\,\,\\
+\,\,$1{\times}10^{23}$                  & 0.42 & 0.78 & \add{0.78} & 0.60 & 0.93 & \add{0.92} & 48 & 68          & 63 & \add{63} & 0.89 & 0.70 & 0.89 & \add{0.89}\,\,\\
+\,\,$3{\times}10^{22}$, $\beta=2$           & 0.50 & 0.80 & \add{0.80} & 0.73 & 0.93 & \add{0.92} & 47 & 72          & 57 & \add{55} & 1.07 & 0.86 & 1.02 & \add{1.01}\,\,\\
+\,\,$3{\times}10^{22}$, $H=80{\arcsec}$ & 0.53 & 0.88 & \add{0.88} & 0.71 & 0.95 & \add{0.94} & 85 &\!\!\!\! 122 & 92 & \add{91} & 0.80 & 0.59 & 0.76 & \add{0.76}\,\,\\
 \noalign{\smallskip}
 \hline
 \end{tabular}
@@ -904,8 +906,9 @@ The correction method was applied to a dense sub-region of the \object{Aquila} s
 centered at $\alpha_{2000} = 18^{\rm h}29^{\rm m}54.4^{\rm s}$, $\delta_{2000} = -1\degr59\arcmin47\arcsec$) observed for the
 \emph{Herschel} Gould Belt survey \citep{Andre+2010, Konyves+2015}. The high-resolution surface density image $\Dim_{13.5}$ with
 $625{\times}625$ pixels of $3{\arcsec}$ was derived with \emph{hires} using the observed images at wavelengths of $160$, $250$,
-$350$, and $500${\um}. The correction factor was evaluated on $\Dim_{13.5}$ and applied to every pixel, including those toward
-protostars (Appendix~\ref{sec:notdo}).
+$350$, and $500${\um}. \add{The image was corrected within the improved \emph{hires} (Sect.~\ref{sec:apply}), and
+$\mathcal{F}_{13.5}$ is the ratio of the corrected to the uncorrected image; the correction applies to every pixel, including those
+toward protostars} (Appendix~\ref{sec:notdo}).
 
 The strength $G_0$ of the radiation field of the cloud was estimated by \emph{hicorrect} with the procedure of
 Appendix~\ref{app:fieldest}, from the diffuse material of the entire \object{Aquila} region, which contains $2.9{\times}10^{7}$
@@ -915,21 +918,26 @@ temperature. The correction method therefore used $G_0 = 33$ in Eq.~(\ref{eq:fac
 calibration of the method.
 
 %%%%% -----------------------------------------------------------------------------------------------------------------------------
-%%%%% NUMBERS (2026-10-20): Sect. 6 from python/paper_numbers/aquila_numbers.py on the images of hires/Aquila_cutout_g33
-%%%%% (hicorrect2 with -g0=33); the values for G_0 = 10 are recomputed by the same script from hicorrect2.py.
+%%%%% NUMBERS (2026-12-09): Sect. 6 on the images of the improved hires (complete -g0=33, patches 0040 and 0046) in
+%%%%% data/clouds/Aquila: corrected hi.surface.density.r13p5.correct.fits, factor hi.surface.density.r13p5.cfactor.fits, and the
+%%%%% uncorrected image as their ratio (625 x 625 pixels, 375769 valid). Median factor 1.696, 1st and 99th percentiles 1.201 and
+%%%%% 2.306; total corrected/uncorrected 1.888; pixels above 1e22, 3e22, 1e23: 178629 -> 314970, 17041 -> 89233, 666 -> 6115.
+%%%%% PENDING (magenta): the value for G_0 = 10 (needs an improved hires run with -g0=10) and the temperatures (need the images
+%%%%% hi.temperature.r13p5.correct.fits and hi.temperature.r13p5.fits); the values shown are from the original hires of
+%%%%% 2026-10-20.
 %%%%% -----------------------------------------------------------------------------------------------------------------------------
-The median correction factor over the sub-region is $1.70$. The factor is $1.21$--$2.10$ for $98$\% of the pixels, so the
-correction is significant everywhere in the image, and the total surface density increases by a factor of $1.86$ (\add{$1.61$ with
-the calibration field $G_0 = 10$}).
+The median correction factor over the sub-region is \add{$1.70$}. The factor is \add{$1.20$--$2.31$} for $98$\% of the pixels, so
+the correction is significant everywhere in the image, and the total surface density increases by a factor of \add{$1.89$}
+(\add{$\draftnote{1.61}$ with the calibration field $G_0 = 10$}).
 
 The distribution of surface densities in $\Dim_{13.5}$ changes more than the median factor suggests, because the correction factor
 rises with $\Sigma$. \add{The numbers of pixels with values above $10^{22}$, $3{\times}10^{22}$, and $10^{23}$\,cm$^{-2}$ increase
-by factors of $1.8$, $5.2$, and $8.1$, respectively.} This affects quantities defined by a surface density threshold, such as the
+by factors of $1.8$, $5.2$, and $9.2$, respectively.} This affects quantities defined by a surface density threshold, such as the
 mass of dense gas above the threshold for the formation of prestellar cores \citep{Andre+2010, Konyves+2015}.
 
 Figure~\ref{fig:aquila} shows the images before and after the correction, together with $\mathcal{F}_{13.5}$ and
-$\mathcal{T}_{13.5\,\rm C}$. The median of $\mathcal{T}_{13.5\,\rm C}$ is $12.2$\,K and its 1st and 99th percentiles are $9.6$ and
-$18.6$\,K, against a median of $15.0$\,K for the original $\mathcal{T}_{13.5}$. The correction factor is smallest in the diffuse
+$\mathcal{T}_{13.5\,\rm C}$. The median of $\mathcal{T}_{13.5\,\rm C}$ is $\draftnote{12.2}$\,K and its 1st and 99th percentiles are
+$\draftnote{9.6}$ and $\draftnote{18.6}$\,K, against a median of $\draftnote{15.0}$\,K for the original $\mathcal{T}_{13.5}$. The correction factor is smallest in the diffuse
 material between the structures and largest along the crests of the filaments and at the cores, so the correction raises the
 contrast of the image as well as its overall level. \add{The warm corner in the upper left of $\mathcal{T}_{13.5\,\rm C}$ is the
 edge of the \ion{H}{ii} region of the massive \object{W40} cluster \citep{Konyves+2015}, where the single field $G_{0} = 33$ adopted
@@ -960,8 +968,7 @@ $0.67$ to $0.98$. Masses of cores can therefore be measured on corrected images,
 their integrated fluxes, which suffers from the same bias \citep{Menshchikov2016}. This application will be presented in a
 forthcoming paper. Applied within \emph{hires}
 to its coarse fits, the correction also largely removes the broadening of unresolved and partially resolved structures: on the
-simulated region, the widths of barely resolved cores are recovered to $\draftnote{1.03}$ of the truth instead of
-$\draftnote{1.24}$.}
+simulated region, the widths of barely resolved cores are recovered to $1.04$ of the truth instead of $1.29$.}
 
 \add{The centers of cores and the crests of filaments remain underestimated by $13$\% in the median and by $6$--$22$\%,
 respectively, because they are colder than uniform structures with the same surface density. Structures superposed on a cloud are
@@ -969,7 +976,7 @@ under-corrected where the cloud is tenuous and over-corrected where it is dense,
 in a cloud like \object{Aquila}. After the correction, the median core mass is underestimated by only $2$\%, less than the error
 from a core footprint whose radius is misjudged by a quarter ($-15$\% and $+8$\%).}
 
-\add{In a dense part of \object{Aquila} ($G_0 \approx 33$), the correction raises the total surface density by a factor of $1.86$.
+\add{In a dense part of \object{Aquila} ($G_0 \approx 33$), the correction raises the total surface density by a factor of $1.89$.
 The errors of the method itself are about $20$\% in diffuse material and $25$\% in dense structures. With the uncertainties of the
 radiation field, of the floor temperature $T_{\rm min}$, and of the calibration, which was made only for $G_0 = 10$ on the diffuse
 cloud, the uncertainties of corrected surface densities are about $30$\% and $50$\%, and those of corrected temperatures about
@@ -1461,6 +1468,12 @@ $52$\% and $128$\%.}
 
 \subsection{\add{Noise of the correction factors}}
 \label{app:hiresnoise}
+%%%%% -----------------------------------------------------------------------------------------------------------------------------
+%%%%% NUMBERS (2026-12-09): Aquila images of the improved hires (Sect. 6 comment): pixel-scale noise = 1.4826 MAD of the image minus
+%%%%% its 7x7 median filter, over the faintest 40% of the uncorrected image (eroded by 5 pixels, 110990 pixels), relative to the
+%%%%% median there: corrected 0.88%, uncorrected 0.76% (faintest 20%: 0.95% and 0.84%). Without blending and ratio filter: the
+%%%%% Python reconstruction of 7 December (/tmp/hx/noisy_sim.py), 2.72% against 0.96% uncorrected in its own measure (ratio 2.8).
+%%%%% -----------------------------------------------------------------------------------------------------------------------------
 
 \add{The factors of the two finer fits are up to about $2.5$ times those of the coarsest fit (Fig.~\ref{fig:hiresfits}a), and
 they vary from pixel to pixel with the noise of the fitted
@@ -1478,8 +1491,9 @@ median of $\Delta_{\rm U}$ there), which for Gaussian noise is $0.6745\,\sigma_{
 Significant structures thus keep the factors of their own fits, whereas the noise gets the smoother factors of the coarsest fit.
 Third, the ratio of the corrected to the uncorrected image is filtered with a median over $3{\times}3$ pixels, which removes the
 spikes of one or two pixels left where the noise makes the fitted temperatures too cold. In the images of \object{Aquila}
-(Sect.~\ref{sec:aquila}), the pixel noise in the faintest areas is then $\draftnote{1.2}$\% of the corrected surface density,
-compared with $\draftnote{1.0}$\% without the correction and $\draftnote{2.7}$\% without the last two steps. On the simulated
+(Sect.~\ref{sec:aquila}), the pixel noise in the faintest $40$\% of the image is then $0.9$\% of the corrected surface density,
+compared with $0.8$\% without the correction, whereas without the last two steps a reconstruction of \emph{hires} in Python gives
+nearly $3$ times the noise of the uncorrected image. On the simulated
 star-forming region with noise added at levels up to four times that of \object{Aquila}, lower thresholds left more noise, and
 higher ones broadened the barely resolved cores again.}
 
