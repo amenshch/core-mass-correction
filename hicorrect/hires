@@ -40,10 +40,10 @@ done
 smoothtemp='yes'
 if [[ $action == 'complete-smooth' ]]; then action='complete'; fi
 if [[ $action == 'complete-nosmooth' ]]; then action='complete'; smoothtemp='no'; fi
-# complete-nocorr gives the uncorrected images, with the suffix '.nocorr': the fitted temperatures filtered over one beam as with
+# complete-nocorr gives only the uncorrected images, without a suffix: the fitted temperatures filtered over one beam as with
 # complete, so that the two differ by the correction alone (the unfiltered images of earlier versions are those of their complete).
-# complete-nosmooth-nocorr (or complete-nocorr-nosmooth) gives the uncorrected images without the filtering, as the complete of
-# earlier versions did, also with the suffix '.nocorr'.
+# complete-nosmooth-nocorr (or complete-nocorr-nosmooth) gives only the uncorrected images without the filtering, as the complete
+# of earlier versions did.
 tcorrect='yes'
 if [[ $action == 'complete-nocorr' ]]; then action='complete'; tcorrect='no'; fi
 if [[ $action == 'complete-nosmooth-nocorr' || $action == 'complete-nocorr-nosmooth' ]]
@@ -51,7 +51,8 @@ then action='complete'; tcorrect='no'; smoothtemp='no'
 fi
 # complete blends each corrected differential term of the finer levels with that of the coarsest level, according to the
 # significance of the uncorrected term, and filters the ratio of the corrected to the uncorrected image with a 3x3 median;
-# complete-nosmooth does neither. Both complete modes write the uncorrected images (.nocorr) together with the corrected ones.
+# complete-nosmooth does neither. Both complete modes write the uncorrected images (no suffix) together with the corrected ones
+# (.correct) and their ratio (.cfactor).
 blendterm='no'
 if [[ $tcorrect == 'yes' && $smoothtemp == 'yes' ]]; then blendterm='yes'; fi
 ##trap 'killhandler' SIGINT; trap 'errorhandler' SIGTERM; trapfirst='yes'
@@ -120,8 +121,8 @@ then
   printlh ' resolution are corrected for the single-temperature bias with the factors'
   printlh ' that HICORRECT computes for the fit of that resolution, so that the resulting'
   printlh ' hi.surface.density.r*.correct.fits are corrected images. They must not be'
-  printlh ' corrected again with HICORRECT. The factor images are kept as'
-  printlh ' hi.cfactor.r*.fits.'
+  printlh ' corrected again with HICORRECT. The factor images of the fits are kept as'
+  printlh ' hi.cfactor.r*.fits (18.2, 24.9 and 36.3 arcsec).'
   printlh
   printlh ' The action "complete" filters the fitted temperatures with a median and then'
   printlh ' a mean filter over one beam ("complete-smooth" is its other name). This removes'
@@ -130,10 +131,11 @@ then
   printlh ' finer resolutions to the significant structures and filters the ratio of the'
   printlh ' corrected to the uncorrected image with a 3x3 median, to remove the noise that'
   printlh ' the factors would add. "complete-nosmooth" does none of this.'
-  printlh ' Both write the uncorrected images hi.surface.density.r*.nocorr.fits together'
-  printlh ' with the corrected ones.'
-  printlh ' The action "complete-nocorr" produces only the uncorrected images, named'
-  printlh ' hi.surface.density.r*.nocorr.fits, with the fitted temperatures filtered over'
+  printlh ' Both write the uncorrected images hi.surface.density.r*.fits together with'
+  printlh ' the corrected ones and the images of their ratios, the correction factors'
+  printlh ' hi.surface.density.r*.cfactor.fits.'
+  printlh ' The action "complete-nocorr" produces only the uncorrected images,'
+  printlh ' hi.surface.density.r*.fits, with the fitted temperatures filtered over'
   printlh ' one beam as with "complete", so that the two differ by the correction alone.'
   printlh ' The action "complete-nosmooth-nocorr" produces the uncorrected images without'
   printlh ' that filtering, as the action "complete" of earlier versions did.'
@@ -652,7 +654,7 @@ then
   ('modfits' keyword BUNIT 'H2/cm^2' $loresden -o $loresden $verb; echo $? > .rc) | 'tehi'
 
 # With the correction (complete), the uncorrected image is accumulated as well (hiresdeu, from loresdeu), from the same terms
-# before their multiplication by the factors, and written with the suffix '.nocorr'.
+# before their multiplication by the factors, and written without a suffix, as in the uncorrected modes.
 
   if [[ $tcorrect == 'yes' ]]
   then
@@ -818,7 +820,7 @@ then
       ('operate' $hiresdhc + $monosdhc -o $hiresdhc $verb; echo $? > .rc) | 'tehi'
     fi
 
-    if [[ $tcorrect == 'yes' ]]; then sfx='.correct'; else sfx='.nocorr'; fi
+    if [[ $tcorrect == 'yes' ]]; then sfx='.correct'; else sfx=''; fi
     hiresdenx=$subdir'/hi.surface.density.r'${beam[i]/./p}$sfx
     hiresdhcx=$subdir'/hi.c.surface.density.r'${beam[i]/./p}$sfx
     \cp -f $hiresden'.fits' $hiresdenx'.fits' 2>&1; chk_rc
@@ -829,7 +831,7 @@ then
 # correction factors, at a small cost in the narrowing of compact cores (their widths 1.03 of the truth instead of 0.99 on the
 # simulated star-forming region).
 
-    hiresdeux=$subdir'/hi.surface.density.r'${beam[i]/./p}'.nocorr'
+    hiresdeux=$subdir'/hi.surface.density.r'${beam[i]/./p}
     if [[ $tcorrect == 'yes' ]]
     then
       \cp -f $hiresdeu'.fits' $hiresdeux'.fits' 2>&1; chk_rc
@@ -845,13 +847,14 @@ then
       fi
     fi
 
-    sfxlist=$sfx
-    if [[ $tcorrect == 'yes' ]]; then sfxlist='.correct .nocorr'; fi
-    for sfy in $sfxlist
+    sfxlist='u'
+    if [[ $tcorrect == 'yes' ]]; then sfxlist='c u'; fi
+    for kind in $sfxlist
     do
+      sfy=''; lores=$loresden
+      if [[ $kind == 'c' ]]; then sfy='.correct'; fi
+      if [[ $tcorrect == 'yes' && $kind == 'u' ]]; then lores=$loresdeu; fi
       hiresdeny=$subdir'/hi.surface.density.r'${beam[i]/./p}$sfy
-      lores=$loresden
-      if [[ $tcorrect == 'yes' && $sfy == '.nocorr' ]]; then lores=$loresdeu; fi
       ('operate' $hiresdeny \~ $lores -o $subdirc'/hi.surface.density.r'${beam[i]/./p}$sfy'~'${beam[nwaves]/./p} $verb
        echo $? > .rc) | 'tehi'
       ('operate' $subdirc'/hi.surface.density.r'${beam[i]/./p}$sfy'~'${beam[nwaves]/./p} x $surfdenmask \
@@ -861,6 +864,16 @@ then
       ('operate' $hiresdeny x $surfdenmask -o $hiresdeny $verb; echo $? > .rc) | 'tehi'
       ('operate' $hirestemy x $surfdenmask -o $hirestemy $verb; echo $? > .rc) | 'tehi'
     done
+
+# The correction factors of the image: the ratio of the corrected to the uncorrected image (filtered with complete).
+
+    if [[ $tcorrect == 'yes' ]]
+    then
+      hirescfx=$subdir'/hi.surface.density.r'${beam[i]/./p}'.cfactor'
+      ('operate' $hiresdenx % $hiresdeux -o $hirescfx $verb; echo $? > .rc) | 'tehi'
+      ('modfits' nanzero $hirescfx -o $hirescfx $verb; echo $? > .rc) | 'tehi'
+      ('modfits' keyword BUNIT 'ratio' $hirescfx -o $hirescfx $verb; echo $? > .rc) | 'tehi'
+    fi
     hirestemx=$subdir'/hi.temperature.r'${beam[i]/./p}$sfx
     hiresthcx=$subdir'/hi.c.temperature.r'${beam[i]/./p}$sfx
     if [[ $tcorrect == 'no' ]]
@@ -887,8 +900,9 @@ then
     printlh ' ••> '\'$hirestemx'.fits'\'
     if [[ $tcorrect == 'yes' ]]
     then
+      printlh ' ••> '\'$hirescfx'.fits'\'
       printlh ' ••> '\'$hiresdeux'.fits'\'
-      printlh ' ••> '\'$subdir'/hi.temperature.r'${beam[i]/./p}'.nocorr.fits'\'
+      printlh ' ••> '\'$subdir'/hi.temperature.r'${beam[i]/./p}'.fits'\'
     fi
     printlh ' ______________________________________________________________________________'
     if [[ $verb != '-verb2' ]]; then printlh; fi
