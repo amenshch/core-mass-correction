@@ -1654,19 +1654,19 @@ def fig_aquila(out="fig_aquila.pdf"):
     fine = ("%.1f" % FINE).replace(".", "p")
     # the current hires (-g0=33) writes .nocorr and .correct images and no factor image, which is then their ratio; the earlier
     # run was corrected afterwards by hicorrect with -g0=33, whose outputs carry the suffix _G0=33
-    dd, cc, ff, new = hires_images(res, fine, old_correct="hi.surface.density.r%s.correct_G0=33.fits" % fine)
+    dd, cc, ff, new = hires_images(res, fine, old_correct="hi.surface.density.r%s.correct.fits" % fine)
     if not new:
-        ff = g(os.path.join(res, "hi.surface.density.r%s.cfactor_G0=33.fits" % fine))
-    tt = g(os.path.join(res, ("hi.temperature.r%s.correct.fits" if new else "hi.temperature.r%s.correct_G0=33.fits") % fine))
+        ff = g(os.path.join(res, "hi.surface.density.r%s.cfactor.fits" % fine))
+    tt = g(os.path.join(res, ("hi.temperature.r%s.correct.fits" if new else "hi.temperature.r%s.correct.fits") % fine))
 
     from matplotlib.colors import PowerNorm
 
-    lo, hi = np.nanpercentile(dd[dd > 0.0], 0.0), np.nanpercentile(cc[cc > 0.0], 99.9)
+    lo, hi = np.nanpercentile(dd[dd > 0.0], 0.0), np.nanpercentile(cc[cc > 0.0], 99.9955)
     n = dd.shape[0]
     ext = [-n * PIX / 120.0, n * PIX / 120.0] * 2
     tv = tt[np.isfinite(tt) & (tt > 0.0)]
-    tlo, thi = np.percentile(tv, [0.1, 99.5])
-    tlo = 9.0
+    tlo, thi = np.percentile(tv, [0.0, 99.5])
+    tlo = 9.7
 
     fig = plt.figure(figsize=(7.1, 6.9))
     gs = fig.add_gridspec(2, 2, wspace=0.075, hspace=0.0, left=0.010, right=0.940, bottom=0.015, top=0.955)
@@ -1674,7 +1674,6 @@ def fig_aquila(out="fig_aquila.pdf"):
     panels = [(dd, r"Surface density $\mathcal{D}_{13.5}$ (cm$^{-2}$)", SD_CMAP, LogNorm(vmin=lo, vmax=hi), ""),
               (cc, r"Corrected surface density $\mathcal{D}_{13.5\,\rm C}$ (cm$^{-2}$)", SD_CMAP, LogNorm(vmin=lo, vmax=hi), ""),
               (ff, r"Correction factors $\mathcal{F}_{13.5}$", SD_CMAP, None, ""),
-##              (tt, r"Corrected dust temperature $T$ (K)", SD_CMAP, None, "")]
               (tt, r"Corrected dust temperature $\mathcal{T}_{13.5\,C}$ (K)", SD_CMAP, PowerNorm(gamma=0.5, vmin=tlo, vmax=thi), "")]
 
 #    ax.set_xticks([0.1, 0.2, 0.5, 1.0, 2.0])
@@ -1698,9 +1697,9 @@ def fig_aquila(out="fig_aquila.pdf"):
         cb.ax.tick_params(which='major', length=4.0)
         cb.ax.tick_params(which='minor', length=2.8)
         if k == 3:
-            cb.set_ticks([9.0, 10, 12, 14, 16, 18])
+            cb.set_ticks([9.7, 10, 12, 14, 16, 18, 20, 22])
             cb.ax.yaxis.set_major_formatter(matplotlib.ticker.FormatStrFormatter("%g"))
-            cb.ax.yaxis.set_minor_locator(matplotlib.ticker.FixedLocator(np.arange(9.0, 20.0, 1.0)))
+            cb.ax.yaxis.set_minor_locator(matplotlib.ticker.FixedLocator(np.arange(9.0, 22.0, 1.0)))
                         
     fig.savefig(out)
     plt.close(fig)
@@ -2370,11 +2369,11 @@ if __name__ == "__main__":
 #    fig_grid_validation()
 #    fig_cylinders()
 #    fig_simsky6()
-#    fig_aquila()
+    fig_aquila()
 #    fig_cube3d()
 #    fig_cube()           #   fig_cube_tall()
 #    fig_angular()
 #    fig_superposition()
 #    fig_field_errors()  #   fig_field_errors_tall()
-    fig_mixing()
+#    fig_mixing()
 #    fig_footprint()
