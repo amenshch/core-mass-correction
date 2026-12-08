@@ -923,9 +923,9 @@ calibration of the method.
 %%%%% uncorrected image as their ratio (625 x 625 pixels, 375769 valid). Median factor 1.696, 1st and 99th percentiles 1.201 and
 %%%%% 2.306; total corrected/uncorrected 1.888; pixels above 1e22, 3e22, 1e23: 178629 -> 314970, 17041 -> 89233, 666 -> 6115.
 %%%%% G_0 = 10: hi.surface.density.r13p5.correct_G0=10.fits of an improved hires run with -g0=10, total ratio 1.632.
-%%%%% Temperatures: hi.temperature.r13p5.correct.fits (median 13.88 K, 1st and 99th percentiles 11.14 and 21.11 K) and
-%%%%% hi.temperature.r13p5.fits (median 15.02 K); hires derives the corrected one from the corrected surface density and the
-%%%%% 160 um image (operate t160), whereas hicorrect matches the longest fitted waveband (the earlier 12.2 K, 9.6-18.6 K).
+%%%%% Temperatures: from hi.temperature.r13p5.fits (uncorrected, median 15.02 K) and the factor image, B_500(T_C) = B_500(T_U)/F
+%%%%% as in hicorrect and in hires since patch 0049: median 12.18 K, 1st and 99th percentiles 9.38 and 18.61 K. The image
+%%%%% hi.temperature.r13p5.correct.fits of the run of 8 December (before 0049) matches the 160 um intensity instead (13.88 K).
 %%%%% -----------------------------------------------------------------------------------------------------------------------------
 The median correction factor over the sub-region is \add{$1.70$}. The factor is \add{$1.20$--$2.31$} for $98$\% of the pixels, so
 the correction is significant everywhere in the image, and the total surface density increases by a factor of \add{$1.89$}
@@ -938,8 +938,8 @@ mass of dense gas above the threshold for the formation of prestellar cores \cit
 
 Figure~\ref{fig:aquila} shows the images before and after the correction, together with $\mathcal{F}_{13.5}$ and
 $\mathcal{T}_{13.5\,\rm C}$. \add{The corrected temperature $\mathcal{T}_{13.5\,\rm C}$, with which the corrected surface density reproduces the intensity at
-$160${\um}, the waveband of this resolution, has a median of $13.9$\,K and 1st and 99th percentiles of $11.1$ and $21.1$\,K, against
-a median of $15.0$\,K for the uncorrected $\mathcal{T}_{13.5}$.} The correction factor is smallest in the diffuse
+$500${\um}, has a median of $12.2$\,K and 1st and 99th percentiles of $9.4$ and $18.6$\,K, against a median of $15.0$\,K for the
+uncorrected $\mathcal{T}_{13.5}$.} The correction factor is smallest in the diffuse
 material between the structures and largest along the crests of the filaments and at the cores, so the correction raises the
 contrast of the image as well as its overall level. \add{The warm corner in the upper left of $\mathcal{T}_{13.5\,\rm C}$ is the
 edge of the \ion{H}{ii} region of the massive \object{W40} cluster \citep{Konyves+2015}, where the single field $G_{0} = 33$ adopted
