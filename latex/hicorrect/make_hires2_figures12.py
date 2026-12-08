@@ -79,8 +79,16 @@ for _reg, _ita in FONTS:
         plt.rcParams['mathtext.bf'] = "%s:bold" % _er.name
         break
 
+# The repository core-mass-correction, for hicorrect.py and the data of the figures: the directory in the environment variable
+# CORE_MASS_REPO if set, else that on the author's machine, else two levels above this script (latex/hicorrect in the repository).
+REPO = next((d for d in (os.environ.get("CORE_MASS_REPO", ""), "/Users/amenshch/Astronomy/+GITHUB/core-mass-correction",
+                         os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+             if os.path.isfile(os.path.join(d, "hicorrect", "hicorrect.py"))),
+            "/Users/amenshch/Astronomy/+GITHUB/core-mass-correction")
+
 sys.path.insert(0, "/mnt/project")
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))     # the codes next to this script come first
+sys.path.insert(0, os.path.join(REPO, "hicorrect"))                # except hicorrect.py, always that of the repository
 try:
     import aa_plotstyle
     from dkbluered import my_cmap as SD_CMAP
@@ -1211,8 +1219,7 @@ def fig_fieldfactor(out="fig_fieldfactor.pdf"):
 
 
 
-def fig_hiresfits(gdir=os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "data", "gfield"),
-                  out="fig_hiresfits.pdf"):
+def fig_hiresfits(gdir=os.path.join(REPO, "data", "gfield"), out="fig_hiresfits.pdf"):
 
     """The correction factors of the three fits of hires (a) and their field factors (b).
 
@@ -1224,7 +1231,7 @@ def fig_hiresfits(gdir=os.path.join(os.path.dirname(os.path.abspath(__file__)), 
     three radiation fields, from the tables of hicorrect (make_gfield.py).
     """
 
-    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "hicorrect"))
+    sys.path.insert(0, os.path.join(REPO, "hicorrect"))
     import hicorrect as h2
 
     sets = (("160-250", [160.0, 250.0], ((160.0, 250.0), (2.0, 1.0)), CCURVE[0], r"160$-$250 $\mu$m, 18.2$''$"),

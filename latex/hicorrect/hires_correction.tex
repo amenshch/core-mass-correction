@@ -623,6 +623,29 @@ shorter wavelengths, where the Planck function is steeper, by much more than $\m
 include the calibration on the diffuse cloud (Sect.~\ref{sec:diffuse}). Unless it is given, $G_0$ is estimated at the coarsest
 resolution (Appendix~\ref{app:fieldest}) and used at all three.}
 
+\add{At higher surface densities, the factors of the two finer fits were calibrated on the radiative transfer models of the grid
+(Sect.~\ref{sec:modcores}), because without the $500${\um} waveband, and even more without the $350${\um} one, the fit of a
+centrally concentrated core is warmed by its outer layers much more than that of a uniform body. The relation of uniform bodies
+overestimates their factors by up to $30$\% above $10^{22}$\,cm$^{-2}$ for $160$--$250${\um}, whereas for $160$--$500${\um} it
+agrees with the models within a few percent up to $2.5{\times}10^{22}$\,cm$^{-2}$ (Fig.~\ref{fig:hiresfits}a). Above
+$5{\times}10^{21}$\,cm$^{-2}$, the factors of the finer fits therefore change smoothly, up to $10^{22}$\,cm$^{-2}$, to the factors
+that the models of the grid require at $G_0 = 10$, obtained as for the field factor (Sect.~\ref{sec:g0corr}): the mean
+logarithms of the required factor and of $\Sigma_{\rm F}$ in bins of the true surface density, at the resolution of each fit. The
+field factors $g$ of the finer fits were measured in the same way as that of the standard set (Appendix~\ref{app:fieldR}). They
+depend much more strongly on the field (Fig.~\ref{fig:hiresfits}b): at $G_0 = 47$, the factor of the fit at $160$--$250${\um} is
+up to $1.6$ times that at $G_0 = 10$, and that of the standard set up to $1.24$ times.}
+
+\begin{figure*}
+\centering
+\includegraphics[width=0.96\textwidth]{fig_hiresfits.pdf}
+\caption{\add{Correction factors of the three fits of \emph{hires}, at $160$--$250${\um} ($O = 18.2{\arcsec}$), $160$--$350${\um}
+($24.9{\arcsec}$), and $160$--$500${\um} ($36.3{\arcsec}$), against the fitted surface density $\Sigma_{\rm F}$. Left: the adopted
+factors for $G_0 = 10$ (solid), the factors of uniform bodies and the diffuse cloud for the two finer fits (dashed), and the factors
+required by the radiative transfer models of the grid (dots; pixels binned in the true surface density, bins of at least $200$
+pixels). Right: the field factors $g$ of the three fits for $G_0 = 47.1$ (solid), $482.5$ (dashed), and $0.98$ (dotted).}}
+\label{fig:hiresfits}
+\end{figure*}
+
 \add{The factors of the two finer fits reach $5.4$ and $2.8$ and vary from pixel to pixel with the noise of the fitted
 temperatures, which they would amplify in the differences of Eq.~(\ref{eq:hirescorr}). Three steps prevent this. First, the
 temperatures $\mathcal{T}_{n}$ are filtered over one beam, with a median and then a mean filter. Second, the differential term
@@ -681,7 +704,8 @@ combines $f$ with the calibration on the model cloud (Sect.~\ref{sec:diffuse}), 
 $160$--$500${\um} with the standard or equal weights, $250$--$500${\um}, $100$--$500${\um}, and $70$--$500${\um}\add{, as well
 as $160$--$350$ and $160$--$250${\um} with the standard weights, used in the coarse fits of the improved \emph{hires}
 (Sect.~\ref{sec:apply})}. The field factor was measured with
-the standard set only. For $160$--$500$ and $250$--$500${\um} it is accurate to within $5$\% in fields $G_0 \lesssim 50$ and to
+the standard set \add{and the two finer fits of \emph{hires} (Appendix~\ref{app:fieldR})}. For $160$--$500$ and $250$--$500${\um}
+it is accurate to within $5$\% in fields $G_0 \lesssim 50$ and to
 within $16$\% in the strongest fields. For sets that include $70$ or $100${\um}, the error reaches $17$\%. The effects of noise and
 of calibration errors are discussed in Appendix~\ref{sec:calerr}.
 
@@ -1442,6 +1466,16 @@ the corrected $\Sigma$ are within $4$\% of those at $G_0 = 10$ (the errors of th
 $\Sigma_{\rm F}$ (Fig.~\ref{fig:fielderr}). This agreement is not an independent test, because $g$ was derived from the same
 models. When a field is left out of the calculation of $g$, and $g$ is interpolated for it, the errors of the corrected
 $\Sigma$ in that field change by up to $6$\% from those with the full $g$ and differ by up to $8$\% from those at $G_0 = 10$.
+
+\add{The field factors of the fits of \emph{hires} at $160$--$250$ and $160$--$350${\um} were derived in the same way, from the
+images of the grid of each field at the resolutions of those fits ($18.2$ and $24.9{\arcsec}$), with the true surface density
+convolved to the same resolution and the temperatures that \emph{hires} fits there. Applied to the fit at $160$--$500${\um} at
+$36.3{\arcsec}$, the same derivation reproduces the field factor of the standard set within $1$\% over most of its range and within
+$3$\% everywhere. With their own field factors and the factors calibrated on the models (Sect.~\ref{sec:apply}), the median
+errors of the corrected surface densities of the grid pixels in all fields are within ${-}3$ to $7$\% for $160$--$350${\um} and
+${-}11$ to $17$\% for $160$--$250${\um}, where the largest error comes from holding the factor at its maximum above
+$2.5{\times}10^{22}$\,cm$^{-2}$. With the field factor of the standard set and the factors of uniform bodies, they were up to $52$\%
+and $128$\%.}
 
 The shape of $g(\Sigma_{\rm F}, G_0)$ follows from the changes of the relation $T(\Sigma_{\rm A})$ of Eq.~(\ref{eq:law}), refitted
 on the models of each value of $G_0$ (Fig.~\ref{fig:fielderr}). The constants of the refitted relations are available at the CDS.
