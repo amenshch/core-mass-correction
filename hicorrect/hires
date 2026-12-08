@@ -657,7 +657,8 @@ then
   if [[ $tcorrect == 'yes' ]]
   then
     hiresdeu=$subdir'/hi.surface.density.accum.u'
-    loresdeu=$loresden'.u'
+    loresdeu=$subdir'/surface.density.r'${beam[nwaves]/./p}'.base.u'     # not $loresden'.u': the terms of the coarsest
+                                                                         # resolution have the name of $loresden
     \cp -f $loresden'.fits' $loresdeu'.fits'; chk_rc
     \cp -f $loresden'.fits' $hiresdeu'.fits'; chk_rc
     ('operate' $loresden x ${cfac[nwaves]} -o $loresden $verb; echo $? > .rc) | 'tehi'
