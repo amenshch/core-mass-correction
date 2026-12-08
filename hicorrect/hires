@@ -625,6 +625,11 @@ then
       cfac[j]=$subdir'/hi.cfactor.r'${beam[j]/./p}
       \mv -f $sdenfit'.cfactor.fits' ${cfac[j]}'.fits'; chk_rc
 
+# HICORRECT needs the fitted temperatures to estimate the field; the copy and the temperatures that it derives from the corrected
+# surface density at this coarse resolution are not used further (hi.temperature.r*.correct.fits are the corrected temperatures).
+
+      \rm -f $tempfit'.fits' $tempfit'.correct.fits'
+
     fi
 
 # The fitted temperatures are filtered over one beam by default. The correction factors, up to 5.4 for the fit of 160-250 µm,
