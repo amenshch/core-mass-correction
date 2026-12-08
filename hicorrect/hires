@@ -891,11 +891,14 @@ then
 # The surface densities are corrected already (by the factors of HICORRECT above): mark them as made by HICORRECT, which refuses
 # such images, so that they cannot be corrected again, and record the radiation field of the correction.
 
-    for img in $( [[ $tcorrect == 'yes' ]] && echo $hiresdenx )
-    do
-      ('modfits' keyword CREATOR 'HICORRECT' $img -o $img $verb; echo $? > .rc) | 'tehi'
-      ('modfits' keyword HIG0 ${g0use#-g0=} $img -o $img $verb; echo $? > .rc) | 'tehi'
-    done
+# MODFITS rewrites the header with its standard keywords, so HIG0 must be written last.
+
+    if [[ $tcorrect == 'yes' ]]
+    then
+      ('modfits' keyword CREATOR 'HICORRECT' $hiresdenx -o $hiresdenx $verb; echo $? > .rc) | 'tehi'
+      ('modfits' keyword HIG0 ${g0use#-g0=} $hiresdenx -o $hiresdenx $verb; echo $? > .rc) | 'tehi'
+      ('modfits' keyword HIG0 ${g0use#-g0=} $hirescfx -o $hirescfx $verb; echo $? > .rc) | 'tehi'
+    fi
 
     printlh ' ______________________________________________________________________________'
     printlh

@@ -14,6 +14,9 @@
        integer       inmx, iotty, nextrmax, nlevelmax
        parameter   ( iotty = 6, nextrmax = 10000000, nlevelmax = 1000000 )
 
+       logical       lextrakey
+       integer       iuextra, irwextra, iblextra, istextra, iosextra
+       real*8        dextra
        logical       inellipse, lfnama, changed, lunix, l1value, l4values, ldebug, l4conn, l8conn, lskeletons, lazimuthaverage
      &             , lnorthborder, lsouthborder, leastborder, lwestborder, l8simple, l4isolated, l8isolated, l4endpoint, l8endpoint
      &             , lfixdiags, lnoname, lmiss, lnobranches, lsknorm, lsmall, lcompact, lfilamen, lcutsources, lsources !!, lexist
@@ -150,6 +153,7 @@
        param = ' '
        icva = 0
        iact = 0
+       lextrakey = .false.
        ival = 0
        ipar = 1
        l1value = .true.
@@ -641,6 +645,11 @@
            changed = .true.
            goto 77
          endif
+
+! Any other keyword is added to (or updated in) the header of the output image after it is written (see below).
+
+         lextrakey = .true.
+         changed = .true.
  77      continue
        endif
 
@@ -5919,6 +5928,28 @@
          call wfits ( cfitsversion, inmx, nx, ny, bunit, ctype1, ctype2, crpix1, crpix2, crval1, crval2, funb, dx, dy, object
      &              , crval1, crval2, outname(1:ion), cdate, ctime, creator, beam, blank, crota1, crota2, cd11, cd12, cd21, cd22
      &              , equinox, bzero, bscale, wave, datamin, datamax, history, maction(1:iact) )
+
+! A keyword that the image header does not normally have: a number is written as a number, anything else as a string.
+
+         if (lextrakey) then
+           istextra = 0
+           call ftgiou ( iuextra, istextra )
+           irwextra = 1
+           call ftopen ( iuextra, outname(1:ion), irwextra, iblextra, istextra )
+           read (param(1:max(lastc(param),1)),*,iostat=iosextra) dextra
+           if (iosextra .eq. 0 .and. index ( param(1:max(lastc(param),1)), ',' ) .eq. 0) then
+             call ftukyd ( iuextra, cvalue(1:max(icva-1,1)), dextra, 10, ' ', istextra )
+           else
+             call ftukys ( iuextra, cvalue(1:max(icva-1,1)), param(1:max(lastc(param),1)), ' ', istextra )
+           endif
+           call ftclos ( iuextra, istextra )
+           call ftfiou ( iuextra, istextra )
+           if (istextra .ne. 0) then
+             write (iotty,'(/a/)') '   MODFITS: ERROR: Trouble writing keyword '//cvalue(1:max(icva-1,1))//' to '''
+     &                           //outname(1:ion)//'''.'
+             stop 99
+           endif
+         endif
                                                                     
          deallocate ( funa, funb, level )
          
