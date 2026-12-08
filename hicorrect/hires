@@ -50,7 +50,8 @@ if [[ $action == 'complete-nosmooth-nocorr' || $action == 'complete-nocorr-nosmo
 then action='complete'; tcorrect='no'; smoothtemp='no'
 fi
 # complete blends each corrected differential term of the finer levels with that of the coarsest level, according to the
-# significance of the uncorrected term; complete-nosmooth does not.
+# significance of the uncorrected term, and filters the ratio of the corrected to the uncorrected image with a 3x3 median;
+# complete-nosmooth does neither. Both complete modes write the uncorrected images (.nocorr) together with the corrected ones.
 blendterm='no'
 if [[ $tcorrect == 'yes' && $smoothtemp == 'yes' ]]; then blendterm='yes'; fi
 ##trap 'killhandler' SIGINT; trap 'errorhandler' SIGTERM; trapfirst='yes'
@@ -125,9 +126,13 @@ then
   printlh ' The action "complete" filters the fitted temperatures with a median and then'
   printlh ' a mean filter over one beam ("complete-smooth" is its other name). This removes'
   printlh ' the noise of the observed images, which the correction factors would amplify,'
-  printlh ' and keeps the structures at their widths. "complete-nosmooth" uses the fitted'
-  printlh ' temperatures as they are.'
-  printlh ' The action "complete-nocorr" produces the uncorrected images, named'
+  printlh ' and keeps the structures at their widths. It also limits the factors of the'
+  printlh ' finer resolutions to the significant structures and filters the ratio of the'
+  printlh ' corrected to the uncorrected image with a 3x3 median, to remove the noise that'
+  printlh ' the factors would add. "complete-nosmooth" does none of this.'
+  printlh ' Both write the uncorrected images hi.surface.density.r*.nocorr.fits together'
+  printlh ' with the corrected ones.'
+  printlh ' The action "complete-nocorr" produces only the uncorrected images, named'
   printlh ' hi.surface.density.r*.nocorr.fits, with the fitted temperatures filtered over'
   printlh ' one beam as with "complete", so that the two differ by the correction alone.'
   printlh ' The action "complete-nosmooth-nocorr" produces the uncorrected images without'
@@ -644,10 +649,20 @@ then
   imgr=${oimage[nwaves]}'.r'${wave[nwaves]}
   loresden=$subdir'/surface.density.r'${beam[nwaves]/./p}'.t'${wave[nwaves]/./p}
   ('operate' $imgr d${wave[nwaves]} ${tempermf[nwaves]} -o $loresden $verb; echo $? > .rc) | 'tehi'
-  if [[ $tcorrect == 'yes' ]]
-  then ('operate' $loresden x ${cfac[nwaves]} -o $loresden $verb; echo $? > .rc) | 'tehi'
-  fi
   ('modfits' keyword BUNIT 'H2/cm^2' $loresden -o $loresden $verb; echo $? > .rc) | 'tehi'
+
+# With the correction (complete), the uncorrected image is accumulated as well (hiresdeu, from loresdeu), from the same terms
+# before their multiplication by the factors, and written with the suffix '.nocorr'.
+
+  if [[ $tcorrect == 'yes' ]]
+  then
+    hiresdeu=$subdir'/hi.surface.density.accum.u'
+    loresdeu=$loresden'.u'
+    \cp -f $loresden'.fits' $loresdeu'.fits'; chk_rc
+    \cp -f $loresden'.fits' $hiresdeu'.fits'; chk_rc
+    ('operate' $loresden x ${cfac[nwaves]} -o $loresden $verb; echo $? > .rc) | 'tehi'
+    ('modfits' keyword BUNIT 'H2/cm^2' $loresden -o $loresden $verb; echo $? > .rc) | 'tehi'
+  fi
 ##  ('operate' $loresden x $surfdenmask -o $loresden $verb; echo $? > .rc) | 'tehi'
   \cp -f $loresden'.fits' $hiresden'.fits'; chk_rc
   if [[ $tcorrect == 'no' ]]; then \cp -f $loresden'.fits' $hiresdhc'.fits'; chk_rc; fi     # high contrast: complete-nocorr only
@@ -676,6 +691,7 @@ then
     then ('modfits' multiply 0 $loresden -o $monosdhc $verb; echo $? > .rc) | 'tehi'
     fi
     ('modfits' add -1e33 $monosdav -o $monosdav $verb; echo $? > .rc) | 'tehi'
+    if [[ $tcorrect == 'yes' ]]; then \cp -f $monosdav'.fits' $monosdav'.u.fits'; chk_rc; fi
 
     for (( j=$nwaves; j >= $i; j-- ))
     do
@@ -698,11 +714,11 @@ then
 
         blendj='no'
         if [[ $blendterm == 'yes' && $j -lt $nwaves && $i -lt $nwaves ]]; then blendj='yes'; fi
+        if [[ $tcorrect == 'yes' ]]; then \cp -f $monosden'.fits' $monosden'.u.fits'; chk_rc; fi
         if [[ $blendj == 'yes' ]]
         then
           ('operate' $monosden x ${cfac[nwaves]} -o $monosden'.b' $verb; echo $? > .rc) | 'tehi'
           ('modfits' keyword BUNIT 'H2/cm^2' $monosden'.b' -o $monosden'.b' $verb; echo $? > .rc) | 'tehi'
-          \cp -f $monosden'.fits' $monosden'.u.fits'; chk_rc
         fi
         if [[ $tcorrect == 'yes' ]]
         then
@@ -719,14 +735,22 @@ then
         fi
         ('operate' $monosden - $monosden'.r'${beam[ip1]/./p} -o $monosden'.delta' $verb; echo $? > .rc) | 'tehi'
 
-        if [[ $blendj == 'yes' ]]
-        then
-          for v in u b
-          do
+        vlist=''
+        if [[ $tcorrect == 'yes' ]]; then vlist='u'; fi
+        if [[ $blendj == 'yes' ]]; then vlist='u b'; fi
+        for v in $vlist
+        do
+          if [[ $i -eq $nwaves ]]
+          then \cp -f $monosden'.'$v'.fits' $monosden'.'$v'.r'${beam[ip1]/./p}'.fits'; chk_rc
+          else
             'convolve' ${beam[i]} ${beam[ip1]} "$exponent" $monosden'.'$v $surfdenmask -o $monosden'.'$v'.r'${beam[ip1]/./p} $verb
             chk_rc
-            ('operate' $monosden'.'$v - $monosden'.'$v'.r'${beam[ip1]/./p} -o $monosden'.'$v'.delta' $verb; echo $? > .rc) | 'tehi'
-          done
+          fi
+          ('operate' $monosden'.'$v - $monosden'.'$v'.r'${beam[ip1]/./p} -o $monosden'.'$v'.delta' $verb; echo $? > .rc) | 'tehi'
+        done
+
+        if [[ $blendj == 'yes' ]]
+        then
           dunc=$monosden'.u.delta'; dbas=$monosden'.b.delta'; wimg=$monosden'.w'
           ('imgstat' savein $dunc $faintmask '-verb0'; echo $? > .rc) | 'tehi' >> $hell
           read -r min max mea medu rest < '.+imgstat2'; chk_rc; \rm -f '.+imgstat2' 2>$hell
@@ -745,13 +769,16 @@ then
           ('operate' $monosden'.d' x $wimg -o $monosden'.d' $verb; echo $? > .rc) | 'tehi'
           ('operate' $dbas + $monosden'.d' -o $monosden'.delta' $verb; echo $? > .rc) | 'tehi'
           \rm -f $monosden'.w.fits' $monosden'.d.fits'
-          \rm -f $monosden'.'[ub]'.fits' $monosden'.'[ub]'.r'*'.fits' $monosden'.'[ub]'.delta.fits'
         fi
 
 # Use only positive delta at short wavelengths, otherwise there may be deep negatives around strong peaks.
 
         if [[ $i -lt $nwavefin ]]
-        then ('modfits' minimum 0 y $monosden'.delta' -o $monosden'.delta' $verb; echo $? > .rc) | 'tehi'
+        then
+          ('modfits' minimum 0 y $monosden'.delta' -o $monosden'.delta' $verb; echo $? > .rc) | 'tehi'
+          if [[ $tcorrect == 'yes' ]]
+          then ('modfits' minimum 0 y $monosden'.u.delta' -o $monosden'.u.delta' $verb; echo $? > .rc) | 'tehi'
+          fi
         fi
         if [[ $tcorrect == 'no' ]]
         then ('modfits' minimum 0 y $monosden'.delta' -o $monosden'.delta.c' $verb; echo $? > .rc) | 'tehi'
@@ -760,6 +787,11 @@ then
 # High-resolution density image.
 
         ('operate' $monosdav g $monosden'.delta' -o $monosdav $verb; echo $? > .rc) | 'tehi'
+        if [[ $tcorrect == 'yes' ]]
+        then
+          ('operate' $monosdav'.u' g $monosden'.u.delta' -o $monosdav'.u' $verb; echo $? > .rc) | 'tehi'
+          \rm -f $monosden'.'[ub]'.fits' $monosden'.'[ub]'.r'*'.fits' $monosden'.'[ub]'.delta.fits'
+        fi
 
 # Special hires density image with artificially increased contrast of structures.
 
@@ -776,6 +808,9 @@ then
     done
 
     ('operate' $hiresden + $monosdav -o $hiresden $verb; echo $? > .rc) | 'tehi'
+    if [[ $tcorrect == 'yes' ]]
+    then ('operate' $hiresdeu + $monosdav'.u' -o $hiresdeu $verb; echo $? > .rc) | 'tehi'
+    fi
     if [[ $tcorrect == 'no' ]]
     then
       ('operate' $hiresdhc + $monosdav -o $hiresdhc $verb; echo $? > .rc) | 'tehi'
@@ -787,22 +822,49 @@ then
     hiresdhcx=$subdir'/hi.c.surface.density.r'${beam[i]/./p}$sfx
     \cp -f $hiresden'.fits' $hiresdenx'.fits' 2>&1; chk_rc
     if [[ $tcorrect == 'no' ]]; then \cp -f $hiresdhc'.fits' $hiresdhcx'.fits' 2>&1; chk_rc; fi
-    ('operate' $hiresdenx \~ $loresden -o $subdirc'/hi.surface.density.r'${beam[i]/./p}$sfx'~'${beam[nwaves]/./p} $verb; echo $? > .rc) | 'tehi'
-    ('operate' $subdirc'/hi.surface.density.r'${beam[i]/./p}$sfx'~'${beam[nwaves]/./p} x $surfdenmask \
-            -o $subdirc'/hi.surface.density.r'${beam[i]/./p}$sfx'~'${beam[nwaves]/./p} $verb; echo $? > .rc) | 'tehi'
-    
+
+# The ratio of the corrected to the uncorrected image, filtered with a 3x3 median (complete only), replaces the correction. It
+# removes the spikes of one or two pixels that the noise of the fitted temperatures at the finest coarse level puts into the
+# correction factors, at a small cost in the narrowing of compact cores (their widths 1.03 of the truth instead of 0.99 on the
+# simulated star-forming region).
+
+    hiresdeux=$subdir'/hi.surface.density.r'${beam[i]/./p}'.nocorr'
+    if [[ $tcorrect == 'yes' ]]
+    then
+      \cp -f $hiresdeu'.fits' $hiresdeux'.fits' 2>&1; chk_rc
+      if [[ $blendterm == 'yes' ]]
+      then
+        cratio=$subdir'/surface.density.r'${beam[i]/./p}'.cratio'
+        ('operate' $hiresdenx % $hiresdeux -o $cratio $verb; echo $? > .rc) | 'tehi'
+        ('imgstat' median 1 $cratio $surfdenmask -o $cratio $verb; echo $? > .rc) | 'tehi'
+        \rm -f '.+imgstat2' 2>$hell
+        ('operate' $hiresdeux x $cratio -o $hiresdenx $verb; echo $? > .rc) | 'tehi'
+        ('modfits' nanzero $hiresdenx -o $hiresdenx $verb; echo $? > .rc) | 'tehi'
+        ('modfits' keyword BUNIT 'H2/cm^2' $hiresdenx -o $hiresdenx $verb; echo $? > .rc) | 'tehi'
+      fi
+    fi
+
+    sfxlist=$sfx
+    if [[ $tcorrect == 'yes' ]]; then sfxlist='.correct .nocorr'; fi
+    for sfy in $sfxlist
+    do
+      hiresdeny=$subdir'/hi.surface.density.r'${beam[i]/./p}$sfy
+      lores=$loresden
+      if [[ $tcorrect == 'yes' && $sfy == '.nocorr' ]]; then lores=$loresdeu; fi
+      ('operate' $hiresdeny \~ $lores -o $subdirc'/hi.surface.density.r'${beam[i]/./p}$sfy'~'${beam[nwaves]/./p} $verb
+       echo $? > .rc) | 'tehi'
+      ('operate' $subdirc'/hi.surface.density.r'${beam[i]/./p}$sfy'~'${beam[nwaves]/./p} x $surfdenmask \
+              -o $subdirc'/hi.surface.density.r'${beam[i]/./p}$sfy'~'${beam[nwaves]/./p} $verb; echo $? > .rc) | 'tehi'
+      hirestemy=$subdir'/hi.temperature.r'${beam[i]/./p}$sfy
+      ('operate' $imgr t${wave[i]} $hiresdeny -o $hirestemy $verb; echo $? > .rc) | 'tehi'
+      ('operate' $hiresdeny x $surfdenmask -o $hiresdeny $verb; echo $? > .rc) | 'tehi'
+      ('operate' $hirestemy x $surfdenmask -o $hirestemy $verb; echo $? > .rc) | 'tehi'
+    done
     hirestemx=$subdir'/hi.temperature.r'${beam[i]/./p}$sfx
     hiresthcx=$subdir'/hi.c.temperature.r'${beam[i]/./p}$sfx
-    ('operate' $imgr t${wave[i]} $hiresdenx -o $hirestemx $verb; echo $? > .rc) | 'tehi'
     if [[ $tcorrect == 'no' ]]
     then
       ('operate' $imgr t${wave[i]} $hiresdhcx -o $hiresthcx $verb; echo $? > .rc) | 'tehi'
-    fi
-
-    ('operate' $hiresdenx x $surfdenmask -o $hiresdenx $verb; echo $? > .rc) | 'tehi'
-    ('operate' $hirestemx x $surfdenmask -o $hirestemx $verb; echo $? > .rc) | 'tehi'
-    if [[ $tcorrect == 'no' ]]
-    then
       ('operate' $hiresdhcx x $surfdenmask -o $hiresdhcx $verb; echo $? > .rc) | 'tehi'
       ('operate' $hiresthcx x $surfdenmask -o $hiresthcx $verb; echo $? > .rc) | 'tehi'
     fi
@@ -822,6 +884,11 @@ then
     printlh
     printlh ' ••> '\'$hiresdenx'.fits'\'
     printlh ' ••> '\'$hirestemx'.fits'\'
+    if [[ $tcorrect == 'yes' ]]
+    then
+      printlh ' ••> '\'$hiresdeux'.fits'\'
+      printlh ' ••> '\'$subdir'/hi.temperature.r'${beam[i]/./p}'.nocorr.fits'\'
+    fi
     printlh ' ______________________________________________________________________________'
     if [[ $verb != '-verb2' ]]; then printlh; fi
   done
@@ -829,6 +896,7 @@ then
   ('modfits' keyword BUNIT 'H2/cm^2' $surfdenmask -o $surfdenmask $verb; echo $? > .rc) | 'tehi'
 
   \rm -f $hiresden'.fits' $hiresdhc'.fits'
+  if [[ $tcorrect == 'yes' ]]; then \rm -f $hiresdeu'.fits'; fi
 
   nwavehix=$nwaves
   for (( i=$nwaves; i >= 1; i-- ))
