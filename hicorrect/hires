@@ -674,7 +674,7 @@ then
 
   if [[ $blendterm == 'yes' ]]
   then
-    faintmask=$subdir'/surface.density.faintmask'
+    faintmask=$subdir'/surface.density.r'${beam[nwaves]/./p}'.faintmask'      # removed at the end with the others
     ('imgstat' save $loresden '-verb0'; echo $? > .rc) | 'tehi' >> $hell
     read -r min max mea medbase rest < '.+imgstat1'; chk_rc; \rm -f '.+imgstat1' 2>$hell
     ('modfits' multiply 0 $loresden -o $faintmask $verb; echo $? > .rc) | 'tehi'

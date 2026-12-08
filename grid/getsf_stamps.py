@@ -27,8 +27,10 @@ For every node and realization r:
      hi.surface.density.r13p5.correct.fits; with --hires new (default), the
      corrected image is the one that hires made with the corrected temperatures,
      <node>/+hires/+results/hi.surface.density.r13p5.correct.fits (hires complete),
-     and the uncorrected one is hi.surface.density.r13p5.nocorr.fits (hires
-     complete-nocorr; hi.surface.density.r13p5.fits if it is missing); the corrected image is prepared like the uncorrected one,
+     and the uncorrected one is hi.surface.density.r13p5.fits written by the same
+     run (identified by hi.surface.density.r13p5.cfactor.fits, since 8 December
+     2026), else hi.surface.density.r13p5.nocorr.fits (hires of 6-7 December),
+     else hi.surface.density.r13p5.fits; the corrected image is prepared like the uncorrected one,
      and its added noise and fluctuations are those of the uncorrected image
      multiplied by the ratio R of the two noiseless images (clipped to 1-3), as
      the correction would amplify them;
@@ -440,8 +442,8 @@ def main():
                          " (from its true footprint mask, at least %g)" % MAXSIZE_MIN)
     ap.add_argument('--fluct', type=float, default=FLUCT_REL)
     ap.add_argument('--hires', choices=('new', 'old'), default='new',
-                    help="new: the corrected image made by hires itself (hires complete, with complete-nocorr "
-                         "for the uncorrected one); old: hicorrect applied here to the uncorrected image")
+                    help="new: the corrected image made by hires itself (hires complete, which also writes the "
+                         "uncorrected one); old: hicorrect applied here to the uncorrected image")
     ap.add_argument('--min-peak-noise', type=float, default=5.0,
                     help='skip models whose central surface density ICSDbsl is below this many noise sigmas')
     ap.add_argument('--min-snr', type=float, default=10.0,
@@ -490,9 +492,11 @@ def main():
         n['maxsize'] = max(MAXSIZE_MIN, rf if np.isfinite(rf) else n['R_BE_as'])
         p = os.path.join(ndir(n), '+hires', '+results', IMAGE + '.fits')
         if a.hires == 'new':
-            # the uncorrected image of hires complete-nocorr (named .nocorr since December 2026)
+            # the uncorrected image of hires complete: no suffix when the run wrote the factors (since 8 December 2026),
+            # .nocorr for the versions of 6-7 December
+            pc = os.path.join(ndir(n), '+hires', '+results', IMAGE + '.cfactor.fits')
             pn = os.path.join(ndir(n), '+hires', '+results', IMAGE + '.nocorr.fits')
-            p = pn if os.path.exists(pn) else p
+            p = pn if (not os.path.exists(pc) and os.path.exists(pn)) else p
         n['img'] = p
         n['mb'] = os.path.getsize(p) / 1e6 if os.path.exists(p) else np.nan
     holes = grid_holes(a.grid_table)

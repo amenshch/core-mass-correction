@@ -18,9 +18,11 @@ For every node it forms
     hires, corrected:       C = the image that hires corrected within the reconstruction (no factor applied here) ,
 
 with f the analytic relation of hicorrect.py, and the factor of hicorrect3 the harvested table applied exactly as hicorrect3.py
-applies it. The first five start from the uncorrected images of hires (hi.surface.density.r*.nocorr.fits and
-hi.temperature.r*.nocorr.fits); the images of earlier versions of hires, without the suffixes .nocorr and .correct, are used
-when the uncorrected ones are absent, and the last row is then undefined. It reports the relative residual against the true
+applies it. The first five start from the uncorrected images of hires. Since 8 December 2026, hires complete writes them
+without a suffix (hi.surface.density.r*.fits and hi.temperature.r*.fits) together with the corrected image (.correct) and the
+factors (hi.surface.density.r*.cfactor.fits), and the presence of the factors identifies such a run; the versions of 6-7
+December named them with the suffix .nocorr, which is used next; the images of still earlier versions (no suffix, no factors)
+are used last, and the last row is then undefined. It reports the relative residual against the true
 surface density at the fine resolution in three forms.
 
   Integrated over the mask, the corrected divided by the true surface density, its median and percentiles over the nodes.
@@ -80,9 +82,10 @@ CFG = ["+hires/+hires.cfg", "+hires.cfg", "+hires/+results/+hires.cfg"]
 RESULTS = ["+hires/+results", "+hires", "+results", ""]
 TRUE_FINE = "nc.surfdens.r%sx0.rs3p0as.fits"
 MASK = "nc.surfdens.bsl.r%sx0.rs3p0as.mask.fits"
-SD = ("hi.surface.density.r%s.nocorr.fits", "hi.surface.density.r%s.fits")     # uncorrected; earlier name second
+SD = ("hi.surface.density.r%s.nocorr.fits", "hi.surface.density.r%s.fits")     # uncorrected: 6-7 December 2026; other
 TEMP = ("hi.temperature.r%s.nocorr.fits", "hi.temperature.r%s.fits")
 SDHIRES = "hi.surface.density.r%s.correct.fits"                                 # corrected within hires
+CFACTOR = "hi.surface.density.r%s.cfactor.fits"                                 # written by hires since 8 December 2026
 
 PIX = 3.0
 REDGE = np.arange(0.0, 240.0, 6.0)        # annuli about the center of the core, arcsec
@@ -131,7 +134,8 @@ def resolve(node):
     rows.sort(key=lambda r: r["wave"])
     coarse, fine = rows[-1]["beam"], rows[0]["beam"]
     out = {"coarse": coarse, "fine": fine}
-    nocorr = find(node, SD[0] % tag(fine)) is not None
+    current = find(node, CFACTOR % tag(fine)) is not None          # hires since 8 December 2026: no suffix
+    nocorr = not current and find(node, SD[0] % tag(fine)) is not None
     k = 0 if nocorr else 1
     for key, name in (("sd_f", SD[k] % tag(fine)), ("sd_c", SD[k] % tag(coarse)), ("t_f", TEMP[k] % tag(fine)),
                       ("true", TRUE_FINE % tag(fine)), ("mask", MASK % tag(fine))):
@@ -139,7 +143,7 @@ def resolve(node):
         if p is None and key != "mask":
             return "missing " + name
         out[key] = p
-    out["sd_h"] = find(node, SDHIRES % tag(fine)) if nocorr else None
+    out["sd_h"] = find(node, SDHIRES % tag(fine)) if (current or nocorr) else None
     return out
 
 
