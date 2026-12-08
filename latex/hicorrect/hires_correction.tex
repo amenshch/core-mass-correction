@@ -103,28 +103,21 @@ $500${\um} is underestimated by $24$\% and the one derived at $160${\um} is unde
 This systematic underestimation, called the bias below, cannot be removed by a constant factor: it grows with the surface density
 of the surrounding cloud, because denser clouds produce larger temperature contrasts along the line of sight, that is, larger
 ratios of the temperatures of the warmest and the coldest dust on it. The bias is also expected to grow with the concentration of a
-structure, because the central parts of a more concentrated structure are better shielded. The fitting therefore gives different
-surface densities for two structures with the same true $\Sigma$ but different surroundings or density profiles.
+structure, because the central parts of a more concentrated structure are better shielded.
 
 The bias has been studied with radiative transfer models of clouds, cores, and filaments \citep{Shetty+2009b, Malinen+2011,
-Juvela+Ysard2012, Juvela+2013}. These studies found that the single-temperature fitting underestimates the surface density toward
-the densest structures, by up to a factor of $3$ \citep{Juvela+2013}. Several methods have been proposed to recover the true
-surface densities by accounting for the temperature variations along the line of sight. The observed intensity profiles of a core
-can be inverted, under the assumption of spherical symmetry, into its radial profiles of volume density and temperature, which give
-its surface density \citep{Roy+2014}. The surface density along each line of sight can be distributed over several temperatures and
-derived by fitting the observed images of all wavebands simultaneously, each at its own resolution \citep{Marsh+2015}. Radiative
-transfer models can be fitted to the observed images of a whole region \citep{Juvela+2013}, and empirical models can be used to
-combine the wavebands of different resolutions \citep{Juvela+Montillaud2013}. These methods need an assumed geometry of a
-particular structure, a model of the whole region, or a multi-temperature fit, whose accuracy is limited by that of the photometry
-(Appendix~\ref{app:colors}), whereas the correction method developed in this paper needs none of them. It is calibrated on
-radiative transfer models and then applied to any surface density image, with a factor that depends on the value of each pixel and
-on the radiation field of the cloud.
+Juvela+Ysard2012, Juvela+2013}, which found that the fitting underestimates the surface density toward the densest structures by up
+to a factor of $3$ \citep{Juvela+2013}. \add{The proposed remedies invert the intensity profiles of a core assumed to be spherical
+\citep{Roy+2014}, distribute the surface density along each line of sight over several temperatures fitted to all wavebands at
+their own resolutions \citep{Marsh+2015}, or fit radiative transfer or empirical models to the images of a whole region
+\citep{Juvela+2013, Juvela+Montillaud2013}. They need an assumed geometry, a model of the region, or a multi-temperature fit, whose
+accuracy is limited by that of the photometry (Appendix~\ref{app:colors}). The method developed in this paper needs none of them:
+calibrated on radiative transfer models, it multiplies any surface density image by a factor that depends on the value of each
+pixel and on the radiation field of the cloud.}
 
-Section~\ref{sec:models} describes the radiative transfer models, Sect.~\ref{sec:law} derives the relation between the dust
-temperature and the shielding column, and Sect.~\ref{sec:corr} derives the correction factor from this relation.
-Section~\ref{sec:valid} tests the correction, and Sect.~\ref{sec:aquila} applies it to the \object{Aquila} cloud. The appendices
-give details of the models and the calibration for different radiation fields, and they discuss the arrangement of material along
-the line of sight, the observed colors and temperatures, and the uncertainties.
+\add{Sections~\ref{sec:models}--\ref{sec:corr} describe the models, the relation between the dust temperature and the shielding
+column, and the correction factor derived from it. Sections~\ref{sec:valid} and \ref{sec:aquila} test the correction and apply it
+to the \object{Aquila} cloud.}
 
 In this paper, images are denoted by calligraphic letters, e.g., $\Dim$ for a surface density image and $\mathcal{F}$ for an image
 of correction factors. The surface density along the line of sight of a pixel is denoted $\Sigma$, and the angular resolution of an
@@ -578,18 +571,14 @@ of the columns of the model cloud) and does not depend on the angular resolution
 the field factor $g$ and the model temperatures used to estimate $G_0$ of an observed cloud (Appendix~\ref{app:fieldest}) were
 obtained from the images at $O = 13.5{\arcsec}$.
 
-In practice, when no estimate of $G_0$ is available, the method applies the default $G_0 = 10$. This paper uses the images
-$\Dim_{13.5}$, the finest that are usually available. The \emph{hires} images at the even higher resolutions of $8.4$ and
-$9.4{\arcsec}$ require the observed images at $70$ and $100${\um}, which are usually too noisy in cold molecular clouds, although
-in bright regions such as \object{Cygnus X} even $\Dim_{8.4}$ is of good quality.
+\add{When no estimate of $G_0$ is available, the method applies the default $G_0 = 10$. This paper uses the images
+$\Dim_{13.5}$, the finest that are usually available, because the even finer \emph{hires} images need the observed images at $70$
+and $100${\um}, which are usually too noisy in cold molecular clouds.}
 
-The correction method applies to surface density images at any angular resolution. The \emph{hires} images of the models of the
-subdivision grid (Sect.~\ref{sec:modcores}) at the six resolutions $O = 8.4$--$36.3{\arcsec}$ were each corrected with their own
-factors $\mathcal{F}_{8.4}$ to $\mathcal{F}_{36.3}$. In all of them, the correction restores the median total surface density to
-$0.99$--$1.00$ of the truth and the median core mass to $0.94$--$1.02$. The factors evaluated on a coarser image give lower masses:
-applied to $\Dim_{13.5}$, the factors $\mathcal{F}_{36.3}$ give core masses $5$\% lower than $\mathcal{F}_{13.5}$, and a larger
-underestimation at the core centers (Table~\ref{tab:valgrid}). On the cloud of the simulated star-forming region
-(Sect.~\ref{sec:modcloud}), the two agree within $0.5$\%. These tests were made only for $G_0 = 10$.
+\add{The correction method applies to surface density images at any angular resolution. Applied to the \emph{hires} images of
+the subdivision grid (Sect.~\ref{sec:modcores}) at $O = 8.4$--$36.3{\arcsec}$ with their own factors, it restores the median total
+surface density to $0.99$--$1.00$ of the truth and the median core mass to $0.94$--$1.02$. The factors evaluated on a coarser image
+give core masses lower by about $5$\% (Table~\ref{tab:valgrid}).}
 
 %%%%% -----------------------------------------------------------------------------------------------------------------------------
 %%%%% NUMBERS (2026-12-08, PRELIMINARY): the simulated star-forming region 261007_simsky6_RT_enh_cirrdepth=2 (G_0 = 10), the 86
@@ -628,13 +617,10 @@ and the ratio of the corrected to the uncorrected image is filtered over $3{\tim
 Unless it is given, $G_0$ is estimated at the coarsest resolution (Appendix~\ref{app:fieldest}) and used at all three.}
 
 \add{On the simulated star-forming region (Sect.~\ref{sec:modcloud}), the improved \emph{hires} restores the median half-maximum
-width of its barely resolved cores (contrasts above $5$, true widths of ${\sim}17{\arcsec}$ at $O = 13.5{\arcsec}$) to
-$\draftnote{1.03}$ of the truth, compared with $\draftnote{1.24}$ for the original \emph{hires} corrected with $\mathcal{F}_{13.5}$
-and $\draftnote{1.35}$ without the correction. Their masses are $\draftnote{0.56}$ of the truth, compared with $\draftnote{0.60}$,
-because these cores are not resolved in the coarse fits, in which the factors are evaluated. The masses of the resolved cores become
-$\draftnote{1.00}$--$\draftnote{1.01}$ of the truth, compared with $\draftnote{0.98}$--$\draftnote{1.01}$, and the total surface
-density changes by less than $0.5$\%. Elsewhere in this paper, the images $\Dim_{13.5}$ of the original \emph{hires} are corrected
-with $\mathcal{F}_{13.5}$, unless stated otherwise.}
+width of its barely resolved cores to $\draftnote{1.03}$ of the truth, compared with $\draftnote{1.24}$ for the original
+\emph{hires} corrected with $\mathcal{F}_{13.5}$, whereas their masses remain underestimated as much, because the factors are
+evaluated in the coarse fits that do not resolve them. Elsewhere in this paper, the images $\Dim_{13.5}$ of the original
+\emph{hires} are corrected with $\mathcal{F}_{13.5}$, unless stated otherwise.}
 
 The correction method is implemented in the \emph{Fortran} utility \emph{hicorrect}, which belongs to the source and filament
 extraction method \emph{getsf} and is available on its webpage\footnote{\url{https://irfu.cea.fr/Pisp/alexander.menshchikov/} and\\
@@ -680,9 +666,7 @@ of calibration errors are discussed in Appendix~\ref{sec:calerr}.
 The correction was tested on radiative transfer models, in which the true surface densities are known. The tests used the grid of
 cores embedded in uniform envelopes, the isolated filaments, and the simulated star-forming region, in which a cloud, filaments,
 and cores overlap along the lines of sight (Sect.~\ref{sec:models}). All these models were computed for $G_0 = 10$, hence $g = 1$
-in Eq.~(\ref{eq:factorg0}). The correction for other fields was tested separately and only on the models of cores from which $g$
-was derived (Appendix~\ref{app:fieldR}), because the diffuse cloud and the simulated star-forming region were not computed for
-other fields.
+in Eq.~(\ref{eq:factorg0}). \add{Other fields were tested only on the models of cores (Appendix~\ref{app:fieldR}).}
 
 \subsection{Tests on the models of cores}
 \label{sec:valgrid}
@@ -692,12 +676,11 @@ spherical cores, which were not used to fit the relation of Eq.~(\ref{eq:law}). 
 corrected with the factors $\mathcal{F}_{13.5}$ evaluated on that image and, for comparison, with the factors $\mathcal{F}_{36.3}$
 evaluated on $\Dim_{36.3}$. The corrected images were compared with the true surface density at the same resolution.
 
-Table~\ref{tab:valgrid} presents four quantities. The total surface density was integrated over the true model footprint, defined
-as the area within the contour at $1$\% of the peak of the core in its true image at $O = 13.5{\arcsec}$. The core mass $M$ was
-integrated after subtraction of the background, defined as the median surface density in a ring $15{\arcsec}$ wide just outside the
-footprint. The mass could be measured for $1750$ of the models (Appendix~\ref{sec:grid}). Both are given as accuracy ratios, the
-derived value divided by the true one. The relative error of the corrected surface density is given at the core center (within
-$3{\arcsec}$) and at $21{\arcsec}$ from it, and its radial profile is shown in Fig.~\ref{fig:valgrid}.
+\add{The total surface density was integrated over the true footprint of each core, within the contour at $1$\% of its peak in the
+true image at $O = 13.5{\arcsec}$, and the core mass $M$ after subtraction of the background, the median surface density in a ring
+$15{\arcsec}$ wide just outside the footprint; the mass could be measured for $1750$ of the models (Appendix~\ref{sec:grid}).
+Table~\ref{tab:valgrid} gives both as accuracy ratios, together with the errors at the core centers and at $21{\arcsec}$, and
+Fig.~\ref{fig:valgrid} shows the radial profile of the error.}
 
 \begin{table}
 %%%%% -----------------------------------------------------------------------------------------------------------------------------
@@ -809,30 +792,21 @@ cylinder.}
 \label{fig:cylinders}
 \end{figure*}
 
-In the median, the uncorrected $\Dim_{13.5}$ contains $78$\% of the true total $\Sigma$ and $63$\% of the true $M$. The largest
-underestimation ($44$\%) is at the core centers. The correction restores the median total $\Sigma$ to $99$\% and the median $M$ to
-$98$\% of the true values (Table~\ref{tab:valgrid}). Beyond $15{\arcsec}$ from the center, the corrected $\Sigma$ is overestimated
-by about $2$\% (Fig.~\ref{fig:valgrid}). There, $\Sigma$ is dominated by the uniform envelope of the core, which the calibration of
-Sect.~\ref{sec:diffuse} slightly over-corrects. An underestimation of $13$\% remains at the core centers. No correction that
-depends on the surface density alone can remove it, because the center of a core is colder than the center of a uniform structure
-with the same $\Sigma$, and $\Sigma$ does not reveal this.
+In the median, the uncorrected $\Dim_{13.5}$ contains $78$\% of the true total $\Sigma$ and $63$\% of the true $M$, and the
+correction restores them to $99$\% and $98$\% (Table~\ref{tab:valgrid}). \add{Beyond $15{\arcsec}$ from the center, where the
+uniform envelope dominates, the corrected $\Sigma$ is overestimated by about $2$\% (Fig.~\ref{fig:valgrid}), because the calibration
+of Sect.~\ref{sec:diffuse} slightly over-corrects it.} An underestimation of $13$\% remains at the core centers. No correction that depends on the
+surface density alone can remove it, because the center of a core is colder than the center of a uniform structure with the same
+$\Sigma$, and $\Sigma$ does not reveal this. \add{The images of the improved \emph{hires} (Sect.~\ref{sec:apply}) give the same
+median total $\Sigma$ and mass within $1$\%, with profiles closer to the true shapes: the core centers are underestimated by
+$11$\%, and the ring of over-correction around them is about half as strong.}
 
-\add{The images of the improved \emph{hires} (Sect.~\ref{sec:apply}) give the same median total $\Sigma$
-($99$\%) and a median $M$ of $97$\% of the truth, with a slightly larger spread (Table~\ref{tab:valgrid}). Their profiles are
-closer to the true shapes: the underestimation at the core centers is $11$\% instead of $13$\%, the overestimation beyond
-$15{\arcsec}$ is $1$--$2$\% (Fig.~\ref{fig:valgrid}), and the ring of over-correction around the centers, measured as the residual
-between $0.5$ and $1.5$ half radii minus that at the center, is $0.05$ in the median instead of $0.09$, exceeding $0.1$ for $31$\%
-of the models instead of $47$\%.}
-
-The errors of individual models are larger than the median errors. The corrected mass is underestimated by more than $25$\% for
-one-sixth of the cores and overestimated by more than $11$\% for another one-sixth (Table~\ref{tab:valgrid}). The errors depend on
-the core contrast, the ratio of the peak surface density of a core to the surface density of its background in the true surface
-density image at $O = 13.5{\arcsec}$. Cores with contrasts above $10$ dominate the background along their lines of sight, and their
-cold interiors leave the surface density at their centers underestimated by $45$\% and their masses by $16$\%. Cores with contrasts
-below $1.5$ are nearly uniform, and their median mass is overestimated by $4$\%. This spread cannot be removed either, because cores
-with the same surface density differ in how their temperature varies along the line of sight. A footprint with its radius under- or
-overestimated by a quarter changes the median mass by $-15$\% and $8$\%, respectively, much more than the error of $2$\% that
-remains after the correction (Appendix~\ref{app:footprint}).
+\add{The errors of individual models are larger: the corrected mass is underestimated by more than $25$\% for one-sixth of the cores
+and overestimated by more than $11$\% for another one-sixth. Cores with contrasts above $10$ (the ratio of the peak surface density
+to that of the background) have cold interiors that leave their masses underestimated by $16$\%, whereas nearly uniform cores with
+contrasts below $1.5$ are overestimated by $4$\%. This spread cannot be removed either, because cores with the same surface density
+differ in how their temperature varies along the line of sight. It is still smaller than the effect of a footprint with its radius
+under- or overestimated by a quarter, which changes the median mass by $-15$\% and $8$\% (Appendix~\ref{app:footprint}).}
 
 \begin{figure*}
 \centering
@@ -863,11 +837,8 @@ with $H_{13.5} = 47$--$48{\arcsec}$ (intrinsic $H = 40{\arcsec}$) are overestima
 filament, like the center of a core, is colder than the middle of a uniform structure with the same surface density. Beyond
 ${\sim}20{\arcsec}$ from the crest, the corrected profiles are within $8$\% of the truth (Fig.~\ref{fig:cylinders}).
 
-\add{The images of the improved \emph{hires} (Sect.~\ref{sec:apply}) give almost the same results for these
-filaments (Table~\ref{tab:cyl}). Their crests are higher by up to $2$\% and their widths smaller by up to $3{\arcsec}$, whereas
-$\Lambda$ and $\alpha_{13.5}$ are unchanged, and their profiles beyond ${\sim}20{\arcsec}$ from the crest are within $9$\% of the
-truth. The filaments are wider than even the largest beam of the coarse fits ($36.3{\arcsec}$), so they are not broadened by the
-fits, and their remaining errors come from the cold axes, which the correction factor underestimates at any resolution.}
+\add{The improved \emph{hires} (Sect.~\ref{sec:apply}) gives almost the same results (Table~\ref{tab:cyl}), because these
+filaments are wider than even the largest beam of its coarse fits and are not broadened by them.}
 
 \subsection{Tests on the simulated star-forming region}
 \label{sec:sim}
@@ -885,22 +856,17 @@ alone was treated in the same way.
 %%%%% the whole image without masking (recomputed on 2026-11-09 with hicorrect2.py; with the cores masked, 0.968 and 0.663).
 %%%%% -----------------------------------------------------------------------------------------------------------------------------
 Figure~\ref{fig:simsky6} shows the relative error of the corrected surface density over the region, for the cloud alone, and across
-the filaments. The total surface density of the whole simulated star-forming region is corrected from $0.67$ to $0.98$ of the
-truth. For the cloud alone, the correction raises the median accuracy ratio from $0.76$ to $0.89$. The corrected $\Sigma$ is
-underestimated by $6$\% at $10^{21}$\,cm$^{-2}$ and by $14$\% at $10^{22}$\,cm$^{-2}$. The remaining underestimation of $\Sigma$ in
-the cloud is the consequence of the average of Sect.~\ref{sec:diffuse}, which gives half the weight to the sphere.
+the filaments. The total surface density of the region is corrected from $0.67$ to $0.98$ of the truth. \add{The cloud alone
+remains underestimated by $6$\% at $10^{21}$\,cm$^{-2}$ and by $14$\% at $10^{22}$\,cm$^{-2}$, a consequence of the average of
+Sect.~\ref{sec:diffuse}, which gives half the weight to the sphere.}
 
-In the outer parts of the simulated region, the cloud has $\Sigma \approx (2$--$5){\times}10^{21}$\,cm$^{-2}$. There the crests of
-the filaments are accurate to $4$--$17$\%, and their flanks to $5$\%. Their outer wings are under-corrected by $6$--$9$\%, as much
-as the cloud around them. In the center, the cloud reaches $\Sigma \approx (2$--$3){\times}10^{22}$\,cm$^{-2}$. There the flanks of
-the dense filaments are over-corrected by $10$--$16$\%, while the cloud alone at the same positions is under-corrected.
-
-Both effects come from the superposition of two structures, which a correction based on the surface density alone treats as one.
-They have the signs predicted in Appendix~\ref{app:arrange}: a structure in a tenuous cloud is under-corrected, and a structure in
-a dense cloud is over-corrected. The central cloud of the simulated star-forming region is $2$--$3$ times denser than the
-background of the filaments in \object{Aquila}, which \emph{getsf} determines to be $6{\times}10^{21}$--$10^{22}$\,cm$^{-2}$. In a
-region
-like \object{Aquila}, the over-correction of the filament flanks should therefore be at most ${\sim}10$\%.
+\add{In the outer parts of the region, where the cloud has $\Sigma \approx (2$--$5){\times}10^{21}$\,cm$^{-2}$, the crests of the
+filaments are accurate to $4$--$17$\%, their flanks to $5$\%, and their outer wings are under-corrected as much as the cloud. In the
+center, where the cloud reaches $(2$--$3){\times}10^{22}$\,cm$^{-2}$, the flanks of the dense filaments are over-corrected by
+$10$--$16$\%. A correction based on the surface density alone treats the two superposed structures as one, and the errors have the
+signs predicted in Appendix~\ref{app:arrange}. The background of the filaments in \object{Aquila}, $6{\times}10^{21}$--$10^{22}$\,cm$^{-2}$
+according to \emph{getsf}, is $2$--$3$ times less dense than this central cloud, so the over-correction of the filament flanks in
+such a region should be at most ${\sim}10$\%.}
 
 \subsection{Remaining errors}
 \label{sec:base}
@@ -910,14 +876,12 @@ like \object{Aquila}, the over-correction of the filament flanks should therefor
 %%%%% r_h below 13.5 arcsec, row 'hicorrect2, fine': median and 16th percentile of the central residual, median and 84th percentile
 %%%%% of the largest residual of the radial profile within 3 r_h.
 %%%%% -----------------------------------------------------------------------------------------------------------------------------
-Two kinds of structure cannot be corrected well by a factor that depends on the surface density alone. The first kind is the
-centers of concentrated structures. The crests of filaments remain underestimated by $6$--$22$\%, and the centers of cores by
-$13$\% in the median. Cores with $H_{13.5} < 27{\arcsec}$ \citep[relatively low resolvedness,][]{Menshchikov+Zhang2026},
-representing half of the grid, remain underestimated by $27$\% at their centers in the median and by more than $56$\% for one-sixth
-of them. They are surrounded by a ring that is over-corrected by $5$\% in the median and by more than $16$\% for one-sixth of them,
-because the beam spreads their cold centers over an area of lower surface density. The second kind is superposed structures of very
-different temperatures, which are under- or over-corrected by up to $9$ and $16$\%, respectively (Sect.~\ref{sec:sim}); see also
-Appendix~\ref{app:tcorr}.
+\add{Two kinds of structure cannot be corrected well by a factor that depends on the surface density alone. The first is the
+centers of concentrated structures (Sects.~\ref{sec:valgrid} and \ref{sec:cyl}). For the poorly resolved cores with $H_{13.5} <
+27{\arcsec}$ \citep{Menshchikov+Zhang2026}, half of the grid, the centers remain underestimated by $27$\% in the median and by more
+than $56$\% for one-sixth of them, and they are surrounded by a ring over-corrected by $5$\%, because the beam spreads their cold
+centers over an area of lower surface density. The second is superposed structures of very different temperatures
+(Sect.~\ref{sec:sim} and Appendix~\ref{app:tcorr}).}
 
 % =====================================================================
 
@@ -951,29 +915,23 @@ calibration of the method.
 %%%%% NUMBERS (2026-10-20): Sect. 6 from python/paper_numbers/aquila_numbers.py on the images of hires/Aquila_cutout_g33
 %%%%% (hicorrect2 with -g0=33); the values for G_0 = 10 are recomputed by the same script from hicorrect2.py.
 %%%%% -----------------------------------------------------------------------------------------------------------------------------
-The median correction factor over the sub-region is $1.70$. The factor is $1.21$--$2.10$ for $98$\% of the pixels and reaches its
-maximum of $2.10$ at $\Sigma_{\rm F}\approx 3{\times}10^{22}$\,cm$^{-2}$, so the correction is significant everywhere in the image.
-The total surface density of the image increases by a factor of $1.86$. With the calibration field $G_0 = 10$, the median factor
-would be $1.45$ and the total would increase by a factor of $1.61$.
+The median correction factor over the sub-region is $1.70$. The factor is $1.21$--$2.10$ for $98$\% of the pixels, so the
+correction is significant everywhere in the image, and the total surface density increases by a factor of $1.86$ (\add{$1.61$ with
+the calibration field $G_0 = 10$}).
 
 The distribution of surface densities in $\Dim_{13.5}$ changes more than the median factor suggests, because the correction factor
-rises with $\Sigma$. The median surface density of the image increases from $9.7{\times}10^{21}$ to
-$1.7{\times}10^{22}$\,cm$^{-2}$, and its 99th percentile from $5.6{\times}10^{22}$ to $1.1{\times}10^{23}$\,cm$^{-2}$. The numbers
-of pixels with values above $10^{22}$, $3{\times}10^{22}$, and $10^{23}$\,cm$^{-2}$ increase by factors of $1.8$, $5.2$, and $8.1$,
-respectively. The area and the mass above a given surface density therefore change strongly. This affects quantities defined by a
+rises with $\Sigma$. \add{The numbers of pixels with values above $10^{22}$, $3{\times}10^{22}$, and $10^{23}$\,cm$^{-2}$ increase by factors of $1.8$,
+$5.2$, and $8.1$, respectively.} This affects quantities defined by a
 surface density threshold, such as the mass of dense gas above the threshold for the formation of prestellar cores
 \citep{Andre+2010, Konyves+2015}.
 
 Figure~\ref{fig:aquila} shows the images before and after the correction, together with $\mathcal{F}_{13.5}$ and
 $\mathcal{T}_{13.5\,\rm C}$. The median of $\mathcal{T}_{13.5\,\rm C}$ is $12.2$\,K and its 1st and 99th percentiles are $9.6$ and
 $18.6$\,K, against a median of $15.0$\,K for the original $\mathcal{T}_{13.5}$. The correction factor is smallest in the diffuse
-material between the structures and largest along the crests of the filaments and at the cores. The correction therefore raises the
-contrast of the image as well as its overall level. For $\Sigma_{\rm F} > 3{\times}10^{22}$\,cm$^{-2}$, the factor decreases
-slightly from $2.10$ to $2.03$, so the densest crests and cores receive nearly the largest correction. The radiation field in
-\object{Aquila} is not uniform, mainly because of the massive stars of the \object{W40} cluster east of the sub-region
-\citep{Konyves+2015}. The warm corner in the upper left of $\mathcal{T}_{13.5\,\rm C}$ is the edge of the \object{W40} \ion{H}{ii}
-region. It is heated more strongly than the rest of the sub-region, and there the single field strength $G_{0} = 33$ adopted for
-the cloud underestimates the local field strength (Appendices~\ref{app:fieldest} and \ref{sec:field}).
+material between the structures and largest along the crests of the filaments and at the cores, so the correction raises the
+contrast of the image as well as its overall level. \add{The warm corner in the upper left of $\mathcal{T}_{13.5\,\rm C}$ is the edge of the \ion{H}{ii} region of the massive
+\object{W40} cluster \citep{Konyves+2015}, where the single field $G_{0} = 33$ adopted for the cloud underestimates the local field
+(Appendices~\ref{app:fieldest} and \ref{sec:field}).}
 
 \section{Conclusions}
 \label{sec:conclusions}
@@ -981,62 +939,37 @@ the cloud underestimates the local field strength (Appendices~\ref{app:fieldest}
 %%%%% NUMBERS: the values of the conclusions are copied from Sects. 3.2, 5, 6 and 7; see the comments there.
 %%%%% -----------------------------------------------------------------------------------------------------------------------------
 
-Surface densities of molecular clouds observed with \emph{Herschel} are derived by fitting a single-temperature modified blackbody
-to the intensities of each pixel. These surface densities are systematically underestimated wherever the dust temperature varies
-along the line of sight. The underestimation, which exceeds a factor of $2$ in the densest material, cannot be corrected using the
-observed colors (Appendix~\ref{app:colors}). The correction method is therefore based on radiative transfer models.
+\add{Surface densities derived from \emph{Herschel} images by single-temperature fits of each pixel are underestimated wherever the
+dust temperature varies along the line of sight, by more than a factor of $2$ in the densest material. The observed colors cannot
+correct this (Appendix~\ref{app:colors}), so the correction method is based on radiative transfer models.}
 
-Radiative transfer modeling provides a single relation $T(\Sigma_{\rm A})$, Eq.~(\ref{eq:law}), between the temperature and the
-effective column $\Sigma_{\rm A}$ that shields the dust. It reproduces the dust temperatures of $2086$ models of embedded
-Bonnor--Ebert spheres and $7$ models of filaments, with a scatter of $2.4$\%. A sphere, a cylinder, and a plane-parallel layer of
-the same fitted surface density need corrections within $10$\% of each other. The relation gives the correction factor
-$f(\Sigma_{\rm F})$ of Eq.~(\ref{eq:factor}) as an explicit function of the fitted surface density. At low surface densities, the
-factor was improved by calibration on a radiative transfer model of a diffuse cloud, whose surface layers are warmer than the
-relation predicts. The relation and the factor $f(\Sigma_{\rm F})$, together with the field factor $g(\Sigma_{\rm F}, G_{0})$ of
-Eq.~(\ref{eq:factorg0}), available as tables at the CDS, may also be useful beyond the correction of surface densities, wherever
-the dust temperature of externally heated clouds and their structures is needed.
+\add{A single relation $T(\Sigma_{\rm A})$, Eq.~(\ref{eq:law}), between the dust temperature and the effective shielding column
+reproduces the temperatures of $2086$ models of embedded cores and $7$ models of filaments with a scatter of $2.4$\%. It gives the
+correction factor $f(\Sigma_{\rm F})$ of Eq.~(\ref{eq:factor}) as an explicit function of the fitted surface density, nearly
+independent of the shapes of structures and calibrated at low surface densities on a model of a diffuse cloud. The field factor $g$
+of Eq.~(\ref{eq:factorg0}) extends it to radiation fields with $G_0 = 0.98$--$483$, keeping the errors within $4$\% of those at $G_0
+= 10$ ($8$\% for fields left out of its construction), instead of up to $36$\% without it. The relation and the factors, available
+at the CDS, may also be useful wherever the dust temperatures of externally heated clouds are needed.}
 
-The correction applies to surface density images at any angular resolution, with a similar accuracy at the tested $O =
-8.4$--$36.3{\arcsec}$. The correction was tested on three kinds of radiative transfer models. On $1815$ models of cores that were
-not used in the calibration of the method, it raises the median core mass from $0.63$ to $0.98$ of the true mass and the total
-surface density from $0.78$ to $0.99$. On $7$ isolated filaments, it restores the linear densities to $0.93$--$1.01$ of the truth
-and the slopes of the profiles to within $0.05$. On a simulated star-forming region built from radiative transfer models of a
-cloud, filaments, and cores, it raises the total surface density from $0.67$ to $0.98$ of the truth. The masses of cores can thus
-be measured by integrating the corrected surface density images, instead of fitting the integrated fluxes of the cores with a
-single modified blackbody, which suffers from the same single-temperature bias \citep{Menshchikov2016}. This application of the
-correction will be presented in a forthcoming paper.
+\add{The correction applies to images at any angular resolution (tested at $O = 8.4$--$36.3{\arcsec}$). On $1815$ models of cores
+not used in the calibration, it raises the median core mass from $0.63$ to $0.98$ of the truth; on $7$ isolated filaments, it
+restores the linear densities to $0.93$--$1.01$; on a simulated star-forming region, it raises the total surface density from
+$0.67$ to $0.98$. Masses of cores can therefore be measured on corrected images, instead of by fitting their integrated fluxes,
+which suffer from the same bias \citep{Menshchikov2016}, as will be presented in a forthcoming paper. Applied within \emph{hires}
+to its coarse fits, the correction also largely removes the broadening of unresolved and partially resolved structures: on the
+simulated region, the widths of barely resolved cores are recovered to $\draftnote{1.03}$ of the truth instead of
+$\draftnote{1.24}$.}
 
-The correction leads to an improvement of the \emph{hires} method \citep{Menshchikov2021method}, which largely removes the
-broadening of structures in its high-resolution images. \add{Applied within \emph{hires} to its fits at the three coarse
-resolutions, it gives images in which unresolved and partially resolved structures (cores, narrow filaments, and small-scale
-fluctuations of the background) become much sharper. On the simulated star-forming region, the half-maximum widths of barely
-resolved cores at $O = 13.5{\arcsec}$ are recovered to $\draftnote{1.03}$ of the truth in the median, instead of $\draftnote{1.24}$
-for the original \emph{hires} corrected with $\mathcal{F}_{13.5}$, whereas their masses remain underestimated as much. The noise
-that the correction factors of the finer fits would add to the images is suppressed by applying these factors only to significant
-structures.}
+\add{The centers of cores and the crests of filaments remain underestimated by $13$\% and $6$--$22$\% in the median, because they
+are colder than uniform structures with the same surface density. Structures superposed on a cloud are under-corrected where the
+cloud is tenuous and over-corrected where it is dense, by at most about $10$\% for the flanks of filaments in a cloud like
+\object{Aquila}. These errors are smaller than those of a core footprint misjudged by a quarter of its radius.}
 
-The crests of filaments remain underestimated by $6$--$22$\% and the centers of cores by $13$\% in the median, and more for
-unresolved cores and cores of high contrast, because they are colder than a uniform structure with the same surface density.
-Independently of their centers, structures superposed on a cloud are under-corrected where the cloud is tenuous and over-corrected
-where it is dense. For the flanks of filaments in a cloud like \object{Aquila}, the over-correction is at most about $10$\%.
-
-After the correction, the median core mass is underestimated by only $2$\%, less than the error produced by a core footprint with
-its radius under- or overestimated by a quarter ($-15$\% and $8$\%). Corrections that also use the fitted temperature cannot be
-relied upon for observed images, because a warm pixel may need either more or less correction (Appendix~\ref{app:tcorr}).
-
-The correction was calibrated for a radiation field with $G_0 = 10$. For other fields, the field factor $g$ was measured on models
-computed for $9$ fields $G_0 = 0.98$--$483$. Without $g$, the errors of the correction would differ from those in the calibration
-field by up to $36$\%. With $g$, they differ by at most $4$\%, and by at most $8$\% for fields left out of its construction. The
-field strength $G_{0}$ of $9$ observed clouds ranges from below $1$ (\object{Taurus}) to about $250$ (\object{Cygnus X}). The
-calibration on the diffuse cloud and the test on the simulated star-forming region were made only for $G_0 = 10$. Another main
-uncertainty is the floor temperature $T_{\rm min}$ of fully shielded dust (Appendix~\ref{sec:floor}).
-
-Applied to a dense sub-region of the \object{Aquila} cloud ($G_0 \approx 33$), the correction raises the total surface density by a
-factor of $1.86$ and the number of pixels with $\Sigma > 10^{23}$\,cm$^{-2}$ by a factor of $8.1$. For the adopted dust properties,
-the errors of the method itself are about $20$\% in diffuse material and $25$\% in dense structures. With the uncertainties of the
-radiation field, of $T_{\rm min}$, and of the calibration, the total uncertainties of corrected surface densities are about $30$\%
-and $50$\%, and those of corrected temperatures about $2$\,K (Appendix~\ref{sec:accuracy}). The uncertainty of the dust opacity,
-assumed here to be the same everywhere, adds another factor of about $1.5$--$2$.
+\add{In a dense part of \object{Aquila} ($G_0 \approx 33$), the correction raises the total surface density by a factor of $1.86$.
+The errors of the method itself are about $20$\% in diffuse material and $25$\% in dense structures. With the uncertainties of the
+radiation field, of the floor temperature $T_{\rm min}$, and of the calibration, which was made only for $G_0 = 10$ on the diffuse
+cloud, the uncertainties of corrected surface densities are about $30$\% and $50$\%, and those of corrected temperatures about
+$2$\,K (Appendix~\ref{sec:accuracy}). The uncertainty of the dust opacity adds another factor of about $1.5$--$2$.}
 
 \begin{acknowledgements}
 The images of the molecular clouds used in this work were downloaded from the \textit{Herschel} Science
@@ -1175,36 +1108,26 @@ to the emission of the cloud.
 \subsection{Diffuse three-dimensional cloud}
 \label{app:simcloud}
 
-The simulated diffuse cloud was a three-dimensional radiative transfer model, computed with \emph{radmc-3d} on a Cartesian grid,
-whose projection gives the map of the cloud. Many volume density distributions give the same map, and the model adopted one of them,
-described below. The input surface density map $\Sigma(x,y)$ (Sect.~\ref{sec:modcloud}) had scale-free fluctuations, with a power
-spectrum $P(k) \propto k^{-3}$ and a median surface density of ${\sim}3{\times}10^{21}$\,cm$^{-2}$.
+\add{The diffuse cloud was a three-dimensional radiative transfer model, computed with \emph{radmc-3d} on a Cartesian grid, whose
+projection is the input map $\Sigma(x,y)$ (Sect.~\ref{sec:modcloud}), with scale-free fluctuations ($P(k) \propto k^{-3}$) and a
+median surface density of ${\sim}3{\times}10^{21}$\,cm$^{-2}$. To represent the extended denser areas of real clouds, the map was
+multiplied by $1 + 5\,(1 + (\vartheta/600{\arcsec})^2)^{-0.75}$, where $\vartheta$ is the angular distance from its center, a factor
+of $6$ at the center declining as $\vartheta^{-1.5}$ at large distances (Fig.~\ref{fig:simsky6}). The enhanced map was the cloud of
+the simulated region and set the envelopes of the embedded filaments (Appendix~\ref{app:embfil}), whereas the calibration of
+Sect.~\ref{sec:diffuse} used the map without the enhancement. The map was averaged into cells of $12{\arcsec}$ and extended by
+mirror reflection with margins of $2$\,pc, which kept the heating through the sides of the box away from the mapped area.}
 
-Real clouds contain extended areas where the background is several times denser, which the input map lacked. Such an area was added
-at the center of the map by multiplying it by $1 + 5\,(1 + (\vartheta/600{\arcsec})^2)^{-0.75}$, where $\vartheta$ is the angular
-distance from the center of the map. The enhancement is a factor of $6$ at the center and $4$ at $\vartheta = 600{\arcsec}$, and it
-declines as $\vartheta^{-1.5}$ beyond, toward unity at large distances, while the fine structure of the map is preserved
-(Fig.~\ref{fig:simsky6}). The same enhanced map was used as the cloud of the simulated region and to set the surface densities of
-the envelopes of the embedded filaments (Appendix~\ref{app:embfil}). The calibration of Sect.~\ref{sec:diffuse} used the model
-computed without the enhancement. The map was averaged into cells of $12{\arcsec}$ and extended
-by mirror reflection with a margin of $2$\,pc on every side. The margins kept the heating through the sides of the box away from the
-mapped area.
+\add{The volume density had log-normal fluctuations. A Gaussian random field $G(x,y,z)$ of unit variance, with the same power
+spectrum in three dimensions, filled a box $2$\,pc deep and was exponentiated, $\zeta = \exp\,(s\,G - s^2/2)$ with $s = 0.5$, which
+gives $\zeta$ a unit mean. It was normalized in each column to the map, $\rho(x,y,z) = \zeta\,\Sigma(x,y)/\!\int \zeta\,{\rm d}z'$,
+so that the projection of the box is exactly the map while the density varies along every line of sight. The box had
+$712{\times}712{\times}132$ cells ($10.8{\times}10.8{\times}2.0$\,pc) and was computed with $8{\times}10^{10}$ photon packets. A
+density uniform along each line of sight, fewer photon packets, or cells of $24{\arcsec}$ gave the same correction factors within
+$0.1$\%.}
 
-The volume density distribution of the cloud was constructed in three steps. First, a Gaussian random field $G(x, y, z)$ of unit
-variance, with the same power spectrum $P(k) \propto k^{-3}$ in three dimensions, filled a box with the area of the extended map and
-a depth of $2$\,pc. Second, the field was exponentiated, $\zeta(x,y,z) = \exp\,(s\,G - s^2/2)$, with $s = 0.5$, which gave positive
-fluctuations with a log-normal distribution, in which $s$ is the standard deviation of $\ln\zeta$. The term $-s^2/2$ makes the mean
-of $\zeta$ equal to unity, and the standard deviation of $\zeta$ is $0.53$. Third, $\zeta$ was normalized to the surface density
-$\Sigma(x,y)$ of the map in each pixel, giving the volume density $\rho(x,y,z) = \zeta(x,y,z)\,\Sigma(x,y)/\!\int
-\zeta(x,y,z')\,{\rm d}z'$. The projection of the box is therefore exactly the map, while the density varies along every line of
-sight as it does across the sky. With the margins, the box had $712{\times}712{\times}132$ cells ($10.8{\times}10.8{\times}2.0$\,pc)
-and was computed with $8{\times}10^{10}$ photon packets. A density uniform along each line of sight, fewer photon packets, or cells
-of $24{\arcsec}$ gave the same correction factors within $0.1$\%.
-
-Figures~\ref{fig:cube3d} and \ref{fig:cube} show the model and compare it with the analytic uniform layer of the same surface
-density (Sect.~\ref{sec:factor}). The dust in the outer parts of the model is up to $3$\,K warmer than in the uniform layer
-(Sect.~\ref{sec:diffuse}). The dust in columns of low surface density between dense regions is up to $2$\,K colder than in a
-uniform layer of the same surface density, because the dense neighbors shield it from the side.
+\add{Figures~\ref{fig:cube3d} and \ref{fig:cube} show the model. Its outer parts are up to $3$\,K warmer than the uniform layer of
+the same surface density (Sect.~\ref{sec:diffuse}), whereas columns of low surface density between dense regions are up to $2$\,K
+colder, being shielded from the side by their dense neighbors.}
 
 \begin{figure}[ht!]
 \centering
@@ -1227,11 +1150,9 @@ $z$ for three columns of different $\Sigma$.}
 \label{fig:cube}
 \end{figure*}
 
-The resulting emission of the model at $160${\um} is up to $1.5$ times that of the uniform layer with the same $\Sigma$. The model
-has cells of $12{\arcsec}$, whereas the image of the simulated region has $3{\arcsec}$ pixels (Sect.~\ref{sec:modcloud}). The
-emission in each pixel was therefore computed analytically for a uniform layer with its $\Sigma$ (Sect.~\ref{sec:factor}) and
-multiplied in each band by the ratio of the emission of the model cloud to that of the layer, interpolated from the cells to the
-pixels.
+\add{The emission of the model at $160${\um} is up to $1.5$ times that of the uniform layer with the same $\Sigma$. Because the
+image of the simulated region has $3{\arcsec}$ pixels, the emission of each pixel was computed for a uniform layer with its $\Sigma$
+and multiplied in each band by the ratio of the emissions of the model and the layer, interpolated from the cells to the pixels.}
 
 \section{Structure along lines of sight}
 \label{app:arrange}
@@ -1319,28 +1240,22 @@ and never over-corrects it.
 \subsection{Two superposed components}
 \label{app:twocomp}
 
-A denser structure at an unknown depth in a cloud was modeled as a plane-parallel layer of surface density
-$\Sigma_{\rm L}$, representing the cloud, with an embedded uniform sphere of central surface density $\Sigma_{\rm S}$. A direction
-is defined by its angle $\psi$ to the line of sight, measured from the direction toward the observer. The material at the
-fractional column depth $u$ in the cloud is shielded by the angular average of $u\,\Sigma_{\rm L}/|\cos\psi|$ toward the observer
-and of $(1-u)\,\Sigma_{\rm L}/|\cos\psi|$ away from the observer. A fraction $q$ of the cloud lies in front of every point of the
-sphere and the fraction $1-q$ behind it, so that the sphere is in front of the whole cloud for $q = 0$ and behind it for $q = 1$.
-
-A dust grain located at the position $z$ along the diameter of the sphere, from $-1$ to $1$ in units of its radius and positive
-toward the observer, is shielded by the sphere over the path
+\add{A denser structure at an unknown depth in a cloud was modeled as a uniform sphere of central surface density $\Sigma_{\rm S}$
+embedded in a plane-parallel layer of surface density $\Sigma_{\rm L}$, with a fraction $q$ of the layer in front of the sphere
+($q = 0$ places the sphere in front of the whole cloud, $q = 1$ behind it). A direction at the angle $\psi$ to the line of sight,
+measured from the direction toward the observer, shields a grain of the cloud at the fractional column depth $u$ with
+$u\,\Sigma_{\rm L}/|\cos\psi|$ toward the observer and $(1-u)\,\Sigma_{\rm L}/|\cos\psi|$ away from it. For a grain at the position
+$z$ along the diameter of the sphere (from $-1$ to $1$ in units of its radius, positive toward the observer), it crosses the column
+$(\Sigma_{\rm S}/2)\,p(z,\psi)$ of the sphere, with
 \begin{equation}
    p(z,\psi) = -z\cos\psi + \left(1 - z^2\sin^2\psi\right)^{1/2},
 \label{eq:lsphere}
 \end{equation}
-which contains the column $(\Sigma_{\rm S}/2)\,p(z,\psi)$. Beyond the sphere, the path also crosses the column $q\,\Sigma_{\rm
-L}/|\cos\psi|$ of the cloud toward the observer or $(1-q)\,\Sigma_{\rm L}/|\cos\psi|$ away from the observer. The sum of the two
-columns was used in the angular average of Eq.~(\ref{eq:seff}) to obtain $\Sigma_{\rm A}$ of the grain, computed over $\psi$ with
-the weight $\sin\psi$, proportional to the solid angle of the directions at that angle. The temperature of every grain along the
-line of sight was determined from Eq.~(\ref{eq:law}). The emissions of the cloud and of the sphere, given by
-Eq.~(\ref{eq:emission}) with $\Sigma_{\rm L}$ and $\Sigma_{\rm S}$ and the temperatures of their grains, were added. A modified
-blackbody was fitted to the sum, exactly as for the uniform bodies of Sect.~\ref{sec:factor}. This gave $\Sigma_{\rm F}$ of the
-composite line of sight, whose true value is $\Sigma = \Sigma_{\rm L} + \Sigma_{\rm S}$, and the corrected value
-$f(\Sigma_{\rm F})\,\Sigma_{\rm F}$, with $f$ of Eq.~(\ref{eq:factor}).
+and the column $q\,\Sigma_{\rm L}/|\cos\psi|$ or $(1-q)\,\Sigma_{\rm L}/|\cos\psi|$ of the cloud. Averaging over $\psi$ as in
+Eq.~(\ref{eq:seff}), with the weight $\sin\psi$, gives $\Sigma_{\rm A}$ and, with Eq.~(\ref{eq:law}), the temperature of each grain.
+A modified blackbody fitted to the summed emission of the cloud and the sphere (Eq.~\ref{eq:emission}), as in
+Sect.~\ref{sec:factor}, gives $\Sigma_{\rm F}$ of the composite line of sight, whose true value is $\Sigma = \Sigma_{\rm L} +
+\Sigma_{\rm S}$, and the corrected value $f(\Sigma_{\rm F})\,\Sigma_{\rm F}$.}
 
 \begin{figure*}[ht!]
 \centering
@@ -1361,25 +1276,16 @@ $2{\times}10^{22}$ and $5{\times}10^{22}$\,cm$^{-2}$.}
 %%%%% NUMBERS (2026-10-20): from python/paper_numbers/superposition_numbers.py (range of the error over q; the worked example:
 %%%%% q = 0, Sigma = 2e22, Sigma_cl = 1e22 cm^-2).
 %%%%% -----------------------------------------------------------------------------------------------------------------------------
-Figure~\ref{fig:superposition} shows an example with $\Sigma_{\rm L} = \Sigma_{\rm S} = 10^{22}$\,cm$^{-2}$ (total $\Sigma =
-2{\times}10^{22}$\,cm$^{-2}$) and the sphere touching the near side of the cloud ($q = 0$). The sphere is heated from the front and
-from the sides, where nothing attenuates the incoming radiation, so the line of sight is warmer and brighter than that through the
-uniform structure that the method assumes. The fit returns $\Sigma_{\rm F} = 1.47{\times}10^{22}$\,cm$^{-2}$, against
-$1.27{\times}10^{22}$\,cm$^{-2}$ for the uniform structure, whose correction factor $1.57$ restores the true $\Sigma$. The method
-applies the factor $f = 1.64$ for $\Sigma_{\rm F} = 1.47{\times}10^{22}$\,cm$^{-2}$ instead of the required $1.36$, and obtains
-$2.4{\times}10^{22}$\,cm$^{-2}$, overestimated by $21$\%.
-
-The sphere stands for any dense structure in a cloud, such as a core or a filament seen across its axis, and the errors refer to the
-corrected $\Sigma$ of the line of sight through its center. For different $\Sigma_{\rm L}$ and positions of the sphere, the required
-factors form a band around the applied factor $f$, and the error of the corrected $\Sigma$ ranges from $-13$ to $21$\%. Its sign
-depends on which material is warmer than in the uniform structure. In a dense cloud, it is the sphere, shielded from one side only,
-as in the example. Its surface density is then underestimated less than the method assumes, and the line of sight is over-corrected,
-by only a few percent when the sphere lies near the middle of the cloud. In a tenuous cloud ($\Sigma_{\rm L} = 10^{21}$\,cm$^{-2}$),
-which holds only $5$\% of the total $\Sigma$, it is the cloud. Its warm dust raises the fitted temperature from $11.4$\,K for an
-isolated sphere to $11.7$--$12.0$\,K, while the sphere stays cold, which lowers $\Sigma_{\rm F}$. The line of sight is then
-under-corrected by $8$--$13$\% at any depth, although an isolated sphere would be over-corrected by $2$\%.
-Real lines of sight may cross fluctuations of the cloud and several overlapping structures, which this model does not represent. The
-simulated region (Sect.~\ref{sec:sim}), where they overlap, nevertheless shows errors of the same signs and of similar sizes.
+\add{In the example of Fig.~\ref{fig:superposition}, with $\Sigma_{\rm L} = \Sigma_{\rm S} = 10^{22}$\,cm$^{-2}$ and $q = 0$, the
+sphere is heated from the front and the sides, so the line of sight is warmer than the uniform structure that the method assumes.
+The fit gives $\Sigma_{\rm F} = 1.47{\times}10^{22}$\,cm$^{-2}$ instead of $1.27{\times}10^{22}$\,cm$^{-2}$, and the applied factor
+$f = 1.64$, instead of the required $1.36$, overestimates $\Sigma$ by $21$\%. The sphere stands for any dense structure in a cloud,
+such as a core or a filament seen across its axis. For all $\Sigma_{\rm L}$ and positions of the sphere, the error at its center
+ranges from $-13$ to $21$\%. In a dense cloud, the sphere, shielded from one side only, is warmer than assumed and its line of sight
+is over-corrected, by only a few percent when it lies near the middle of the cloud. In a tenuous cloud ($\Sigma_{\rm L} =
+10^{21}$\,cm$^{-2}$, $5$\% of the total $\Sigma$), the warm cloud raises the fitted temperature while the sphere stays cold, and the
+line of sight is under-corrected by $8$--$13$\% at any depth. The simulated region (Sect.~\ref{sec:sim}), with a fluctuating cloud
+and overlapping structures, shows errors of the same signs and similar sizes.}
 
 \section{Calibration for different radiation fields}
 \label{app:field}
@@ -1448,26 +1354,15 @@ F}, G_0)$, which describes only the change with the field and keeps the calibrat
 \subsection{Estimating the radiation fields of observed clouds}
 \label{app:fieldest}
 
-The field strength of a cloud can be estimated by comparing its fitted temperatures with those of the models at the same surface
-density. Both come from the images $\Dim_{13.5}$ and $\mathcal{T}_{13.5}$ that \emph{hires} derived from the \emph{Herschel} images
-of the cloud and from the simulated images of the models in the grid of radiation fields (Appendix~\ref{sec:grid}). For each field
-$G_0$ of the grid, the median temperature of the model pixels was tabulated in bins of $0.2$\,dex of the fitted surface density. At
-a fixed surface density, this temperature rises monotonically with $G_0$. The temperature in each pixel of the image
-$\mathcal{T}_{13.5}$ of a cloud is therefore converted into a field strength, by interpolating $\log G_0$ against the median
-temperature of the models in the same bin of surface density. The procedure is built into \emph{hicorrect}, which applies it
-whenever the temperature image is given and the field strength is not specified.
-
-The parameter $G_0$ is estimated from the diffuse material only (between $10^{21}$ and $6.31{\times}10^{21}$\,cm$^{-2}$). In denser
-bins, the estimated $G_0$ rises steadily with the surface density in every observed cloud. In
-\object{Aquila}, for example, the median $G_0$ rises from about $20$--$40$ in the diffuse bins to more than $100$ in the densest
-ones. The rise of $G_0$ is found even in \object{Scorpius}, which contains no strong heating source. It is therefore not a real
-increase of the field strength but a bias. Indeed, a dense structure seen through warm diffuse material has a higher fitted
-temperature than an isolated core of the same surface density, and the procedure attributes the extra warmth to the field. Pixels
-warmer than the models in the strongest field of the grid are counted separately. They are heated either internally by protostars or
-externally by nearby massive stars, beyond the range of the grid.
-
-The resulting field strength $G_0$ of a cloud is defined as the median of the $G_0$ values of its diffuse bins, weighted by the
-number of pixels. Table~\ref{tab:g0regions} lists the results for $9$ observed regions.
+\add{The field strength of a cloud is estimated by comparing the temperatures of its image $\mathcal{T}_{13.5}$ with those of the
+models of the grid of radiation fields (Appendix~\ref{sec:grid}), both derived by \emph{hires}. For each $G_0$, the median
+temperature of the model pixels was tabulated in bins of $0.2$\,dex of the fitted surface density. Since it rises monotonically with
+$G_0$, the temperature of each pixel of the cloud is converted into $G_0$ by interpolation in its bin. Only the diffuse bins, between
+$10^{21}$ and $6.31{\times}10^{21}$\,cm$^{-2}$, are used. In denser bins, the estimate rises with the surface density in every cloud
+(in \object{Aquila}, from $20$--$40$ to above $100$), even in \object{Scorpius}, which has no strong heating source. This is a bias:
+a dense structure seen through warm diffuse material has a higher fitted temperature than an isolated core of the same surface
+density. The field of a cloud is the median of the diffuse bins, weighted by their numbers of pixels (Table~\ref{tab:g0regions}).
+\emph{hicorrect} applies this procedure whenever it is given a temperature image and no field strength.}
 
 \begin{table}[ht!]
 \caption{Estimates of $G_0$ for $9$ regions observed with \emph{Herschel}.}
@@ -1498,7 +1393,8 @@ bins between $10^{21}$ and $6.31{\times}10^{21}$\,cm$^{-2}$ weighted by their pi
 taken as the field of the region. The values preceded by "$<$" are upper limits, below the weakest field
 of the grid, for which the correction uses $G_0 = 0.98$.}
 \tablefoottext{b}{Percentage of all pixels of the map warmer than the models in the strongest field of the grid. These pixels lie
-outside the range of the calibration and are corrected with the same factor $f_{G_0}(\Sigma_{\rm F})$ as all other pixels.}
+outside the range of the calibration, heated by protostars or nearby
+massive stars, and are corrected with the same factor $f_{G_0}(\Sigma_{\rm F})$ as all other pixels.}
 }
 \end{table}
 
@@ -1506,14 +1402,13 @@ outside the range of the calibration and are corrected with the same factor $f_{
 %%%%% NUMBERS (2026-11-09): estimate_field of hicorrect2.py on hi.surface.density.r13p5.fits and hi.temperature.r13p5.fits of
 %%%%% hires/simsky6_RT_enh_cirronly (8.82; 7.29 and 10.88) and hires/simsky6_RT_enh_cirrdepth=2_nocrater (4.33; 2.75 and 6.08).
 %%%%% -----------------------------------------------------------------------------------------------------------------------------
-The procedure was tested on the simulated star-forming region (Sect.~\ref{sec:modcloud}), computed for $G_0 = 10$. The image of the
-cloud alone gives $G_0 = 8.8$ ($7.3$ and $10.9$ at the 16th and 84th percentiles of the temperature). The image of the whole
-region, with its filaments and cores, gives $G_0 = 4.3$ ($2.7$ and $6.1$). The estimate is lower probably because the diffuse bins
-contain the outer parts of filaments, which are colder than cloud material of the same surface density. The field of a cloud rich
-in filaments may therefore be underestimated by a factor of about $2$, which is included in the uncertainties of
-Appendix~\ref{sec:field}.
+\add{On the simulated region, computed for $G_0 = 10$, the image of the cloud alone gives $G_0 = 8.8$ ($7.3$ and $10.9$ at the
+16th and 84th percentiles of the temperature), and that of the whole region gives $4.3$ ($2.7$ and $6.1$), probably because the
+diffuse bins contain the outer parts of filaments, which are colder than cloud material of the same surface density. The field of a
+cloud rich in filaments may therefore be underestimated by a factor of about $2$, included in the uncertainties of
+Appendix~\ref{sec:field}.}
 
-\section{\add{Correction within \emph{hires}}}
+\section{\add{Correction within the improved \emph{hires}}}
 \label{app:hires}
 
 \add{This appendix describes the calibration of the two finer fits of the improved \emph{hires} (Sect.~\ref{sec:apply}) and the
