@@ -862,8 +862,15 @@ then
       fi
     fi
 
+
+# The temperatures: the uncorrected one reproduces the image of this resolution with the uncorrected surface density. The corrected
+# one is the lower temperature with which the corrected surface density reproduces the intensity at the longest fitted waveband,
+# where the temperature is least sensitive to the surface density, as in HICORRECT: the intensity at that waveband is computed from
+# the uncorrected surface density and temperature, and the corrected temperature from that intensity and the corrected surface
+# density. The resolution does not matter, because both surface densities refer to the same intensity.
+
     sfxlist='u'
-    if [[ $tcorrect == 'yes' ]]; then sfxlist='c u'; fi
+    if [[ $tcorrect == 'yes' ]]; then sfxlist='u c'; fi
     for kind in $sfxlist
     do
       sfy=''; lores=$loresden
@@ -875,7 +882,17 @@ then
       ('operate' $subdirc'/hi.surface.density.r'${beam[i]/./p}$sfy'~'${beam[nwaves]/./p} x $surfdenmask \
               -o $subdirc'/hi.surface.density.r'${beam[i]/./p}$sfy'~'${beam[nwaves]/./p} $verb; echo $? > .rc) | 'tehi'
       hirestemy=$subdir'/hi.temperature.r'${beam[i]/./p}$sfy
-      ('operate' $imgr t${wave[i]} $hiresdeny -o $hirestemy $verb; echo $? > .rc) | 'tehi'
+      if [[ $kind == 'c' ]]
+      then
+        hiresdenu=$subdir'/hi.surface.density.r'${beam[i]/./p}
+        hirestemu=$subdir'/hi.temperature.r'${beam[i]/./p}
+        intlong=$subdir'/hi.intensity.r'${beam[i]/./p}'.'${wave[nwaves]}
+        ('operate' $hiresdenu i${wave[nwaves]} $hirestemu -o $intlong $verb; echo $? > .rc) | 'tehi'
+        ('operate' $intlong t${wave[nwaves]} $hiresdeny -o $hirestemy $verb; echo $? > .rc) | 'tehi'
+        \rm -f $intlong'.fits'
+      else
+        ('operate' $imgr t${wave[i]} $hiresdeny -o $hirestemy $verb; echo $? > .rc) | 'tehi'
+      fi
       ('operate' $hiresdeny x $surfdenmask -o $hiresdeny $verb; echo $? > .rc) | 'tehi'
       ('operate' $hirestemy x $surfdenmask -o $hirestemy $verb; echo $? > .rc) | 'tehi'
     done
