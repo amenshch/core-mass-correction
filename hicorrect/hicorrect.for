@@ -130,6 +130,8 @@
 
        real          fitsvers
        real*8        ttab(ntb,ngf), tx0, tdx, txfield, g16, g50, g84, hotfr, ee, gtab(ngx,ngf), gfld(ngf), gx0, gdx, g0, fieldfac
+     &             , gtab350(ngx,ngf), gtab250(ngx,ngf), gsel(ngx,ngf), dnsx(22), dnstab(22,ncset), fdn, vb, yb0, yb1
+       logical       ldense
        parameter   ( tx0 = 21.0d0, tdx = 0.2d0, txfield = 21.8d0, gx0 = 20.95d0, gdx = 0.1d0 )
 
        real*8        wfit(mband), waveref, bb, invplanck
@@ -214,6 +216,97 @@
      &            , 0.995d0, 0.990d0, 0.986d0, 0.984d0, 0.981d0, 0.978d0, 0.984d0, 0.999d0 ! G_0 = 482.5
      &            , 1.014d0, 1.015d0, 1.004d0, 0.973d0, 0.943d0, 0.907d0, 0.869d0, 0.835d0
      &            , 0.798d0, 0.768d0, 0.746d0, 0.723d0, 0.723d0, 0.723d0, 0.723d0, 0.723d0 /
+
+! The field factor of the fits of hires at 160-350 um (weights 20/10/10 percent) and 160-250 um (20/10 percent), derived in the
+! same way from the grid of radiation fields (harvest_gfield.py, make_gfield.py) at the resolutions of those fits (24.9 and 18.2
+! arcsec). For 160-500 um the same derivation at 36.3 arcsec reproduces gtab within 1 percent (3 percent at most); the other sets
+! use gtab.
+
+       data gtab350/ 0.990d0, 0.983d0, 0.975d0, 0.960d0, 0.939d0, 0.910d0, 0.881d0, 0.849d0 ! G_0 = 0.98
+     &            , 0.794d0, 0.742d0, 0.693d0, 0.661d0, 0.657d0, 0.659d0, 0.667d0, 0.670d0
+     &            , 0.673d0, 0.688d0, 0.686d0, 0.686d0, 0.686d0, 0.686d0, 0.686d0, 0.686d0
+     
+     &            , 0.999d0, 0.993d0, 0.983d0, 0.971d0, 0.955d0, 0.934d0, 0.910d0, 0.883d0 ! G_0 = 2.12
+     &            , 0.834d0, 0.786d0, 0.741d0, 0.714d0, 0.716d0, 0.718d0, 0.728d0, 0.730d0
+     &            , 0.735d0, 0.750d0, 0.744d0, 0.744d0, 0.744d0, 0.744d0, 0.744d0, 0.744d0
+     
+     &            , 0.997d0, 0.995d0, 0.991d0, 0.984d0, 0.972d0, 0.953d0, 0.939d0, 0.922d0 ! G_0 = 4.61
+     &            , 0.890d0, 0.860d0, 0.834d0, 0.820d0, 0.826d0, 0.829d0, 0.838d0, 0.839d0
+     &            , 0.847d0, 0.854d0, 0.851d0, 0.851d0, 0.851d0, 0.851d0, 0.851d0, 0.851d0
+     
+     &            , 1.000d0, 1.000d0, 1.000d0, 1.000d0, 1.000d0, 1.000d0, 1.000d0, 1.000d0 ! G_0 = 10
+     &            , 1.000d0, 1.000d0, 1.000d0, 1.000d0, 1.000d0, 1.000d0, 1.000d0, 1.000d0
+     &            , 1.000d0, 1.000d0, 1.000d0, 1.000d0, 1.000d0, 1.000d0, 1.000d0, 1.000d0
+     
+     &            , 1.000d0, 1.001d0, 1.003d0, 1.007d0, 1.011d0, 1.020d0, 1.049d0, 1.098d0 ! G_0 = 21.7
+     &            , 1.149d0, 1.194d0, 1.223d0, 1.209d0, 1.195d0, 1.161d0, 1.106d0, 1.053d0
+     &            , 1.042d0, 1.087d0, 1.127d0, 1.127d0, 1.127d0, 1.127d0, 1.127d0, 1.127d0
+     
+     &            , 0.998d0, 0.999d0, 1.000d0, 1.005d0, 1.013d0, 1.029d0, 1.079d0, 1.163d0 ! G_0 = 47.1
+     &            , 1.261d0, 1.343d0, 1.379d0, 1.333d0, 1.300d0, 1.254d0, 1.224d0, 1.199d0
+     &            , 1.162d0, 1.150d0, 1.133d0, 1.133d0, 1.133d0, 1.133d0, 1.133d0, 1.133d0
+     
+     &            , 0.996d0, 0.995d0, 0.994d0, 0.996d0, 1.003d0, 1.022d0, 1.066d0, 1.149d0 ! G_0 = 102.4
+     &            , 1.251d0, 1.324d0, 1.340d0, 1.265d0, 1.203d0, 1.148d0, 1.110d0, 1.083d0
+     &            , 1.050d0, 1.028d0, 1.013d0, 1.013d0, 1.013d0, 1.013d0, 1.013d0, 1.013d0
+     
+     &            , 1.001d0, 0.997d0, 0.990d0, 0.986d0, 0.984d0, 0.986d0, 1.015d0, 1.070d0 ! G_0 = 222.2
+     &            , 1.129d0, 1.160d0, 1.148d0, 1.100d0, 1.034d0, 0.985d0, 0.935d0, 0.887d0
+     &            , 0.858d0, 0.840d0, 0.822d0, 0.822d0, 0.822d0, 0.822d0, 0.822d0, 0.822d0
+     
+     &            , 0.992d0, 0.989d0, 0.987d0, 0.982d0, 0.972d0, 0.961d0, 0.968d0, 0.988d0 ! G_0 = 482.5
+     &            , 0.996d0, 0.986d0, 0.941d0, 0.887d0, 0.839d0, 0.785d0, 0.749d0, 0.708d0
+     &            , 0.676d0, 0.663d0, 0.650d0, 0.650d0, 0.650d0, 0.650d0, 0.650d0, 0.650d0 /
+
+       data gtab250/ 0.986d0, 0.976d0, 0.964d0, 0.941d0, 0.907d0, 0.860d0, 0.810d0, 0.734d0 ! G_0 = 0.98
+     &            , 0.625d0, 0.545d0, 0.511d0, 0.524d0, 0.547d0, 0.573d0, 0.589d0, 0.606d0
+     &            , 0.631d0, 0.650d0, 0.650d0, 0.650d0, 0.650d0, 0.650d0, 0.650d0, 0.650d0
+     
+     &            , 0.997d0, 0.989d0, 0.975d0, 0.956d0, 0.930d0, 0.893d0, 0.849d0, 0.781d0 ! G_0 = 2.12
+     &            , 0.681d0, 0.606d0, 0.582d0, 0.605d0, 0.628d0, 0.656d0, 0.664d0, 0.687d0
+     &            , 0.713d0, 0.709d0, 0.709d0, 0.709d0, 0.709d0, 0.709d0, 0.709d0, 0.709d0
+     
+     &            , 0.996d0, 0.993d0, 0.988d0, 0.977d0, 0.955d0, 0.926d0, 0.898d0, 0.848d0 ! G_0 = 4.61
+     &            , 0.780d0, 0.735d0, 0.736d0, 0.761d0, 0.782d0, 0.799d0, 0.803d0, 0.828d0
+     &            , 0.833d0, 0.828d0, 0.828d0, 0.828d0, 0.828d0, 0.828d0, 0.828d0, 0.828d0
+     
+     &            , 1.000d0, 1.000d0, 1.000d0, 1.000d0, 1.000d0, 1.000d0, 1.000d0, 1.000d0 ! G_0 = 10
+     &            , 1.000d0, 1.000d0, 1.000d0, 1.000d0, 1.000d0, 1.000d0, 1.000d0, 1.000d0
+     &            , 1.000d0, 1.000d0, 1.000d0, 1.000d0, 1.000d0, 1.000d0, 1.000d0, 1.000d0
+     
+     &            , 1.000d0, 1.001d0, 1.005d0, 1.012d0, 1.020d0, 1.046d0, 1.128d0, 1.247d0 ! G_0 = 21.7
+     &            , 1.344d0, 1.354d0, 1.278d0, 1.238d0, 1.142d0, 1.057d0, 0.969d0, 1.018d0
+     &            , 1.099d0, 1.099d0, 1.099d0, 1.099d0, 1.099d0, 1.099d0, 1.099d0, 1.099d0
+     
+     &            , 0.997d0, 0.998d0, 1.000d0, 1.008d0, 1.023d0, 1.072d0, 1.212d0, 1.431d0 ! G_0 = 47.1
+     &            , 1.602d0, 1.554d0, 1.420d0, 1.346d0, 1.284d0, 1.253d0, 1.207d0, 1.190d0
+     &            , 1.193d0, 1.193d0, 1.193d0, 1.193d0, 1.193d0, 1.193d0, 1.193d0, 1.193d0
+     
+     &            , 0.993d0, 0.991d0, 0.990d0, 0.992d0, 1.007d0, 1.051d0, 1.168d0, 1.380d0 ! G_0 = 102.4
+     &            , 1.535d0, 1.461d0, 1.283d0, 1.177d0, 1.125d0, 1.120d0, 1.103d0, 1.080d0
+     &            , 1.085d0, 1.076d0, 1.076d0, 1.076d0, 1.076d0, 1.076d0, 1.076d0, 1.076d0
+     
+     &            , 0.997d0, 0.991d0, 0.982d0, 0.977d0, 0.972d0, 0.981d0, 1.049d0, 1.155d0 ! G_0 = 222.2
+     &            , 1.216d0, 1.195d0, 1.097d0, 1.020d0, 0.964d0, 0.914d0, 0.879d0, 0.871d0
+     &            , 0.871d0, 0.881d0, 0.881d0, 0.881d0, 0.881d0, 0.881d0, 0.881d0, 0.881d0
+     
+     &            , 0.988d0, 0.983d0, 0.979d0, 0.969d0, 0.950d0, 0.933d0, 0.945d0, 0.959d0 ! G_0 = 482.5
+     &            , 0.933d0, 0.867d0, 0.815d0, 0.765d0, 0.717d0, 0.688d0, 0.653d0, 0.645d0
+     &            , 0.653d0, 0.659d0, 0.659d0, 0.659d0, 0.659d0, 0.659d0, 0.659d0, 0.659d0 /
+
+! The dense part of the factor of the fits of hires at 160-350 and 160-250 um (sets 6 and 7), measured on the radiative transfer
+! models of the grid in the field G_0 = 10 (harvest_gfield.py, make_gfield.py). Without 500 um, and even more without 350 um, the
+! fit of a centrally concentrated core is warmed by its outer layers much more than that of a uniform body of the same fitted
+! surface density, so the analytic relation of uniform bodies overestimates the factor of the cores, by up to 30 percent for
+! 160-250 um above 10^22 cm^-2 (for 160-500 um it stays within a few percent, and its relation is kept). The pixels of all models
+! are binned in their true surface density (bins of 0.05 dex), and the mean ln f is smoothed against the mean log10 of the fitted
+! surface density by a local linear fit with Gaussian weights 0.1 dex wide times the square root of the number of pixels, as for
+! the field factor. The factor of these sets follows the analytic and cloud relation up to 10^yb0, changes to the table of the
+! models by a half cosine in ln f up to 10^yb1, and follows the table above (held at its last value beyond it).
+
+       data dnsx  / 21.70d0, 21.75d0, 21.80d0, 21.85d0, 21.90d0, 21.95d0, 22.00d0, 22.05d0
+     &            , 22.10d0, 22.15d0, 22.20d0, 22.25d0, 22.30d0, 22.35d0, 22.40d0, 22.45d0
+     &            , 22.50d0, 22.55d0, 22.60d0, 22.65d0, 22.70d0, 22.75d0 /
 
 ! The median fitted temperature (K) of the models of the grid of radiation fields, for estimating the field of a cloud when -g0= is
 ! not given. Rows are bins of 0.2 dex of the fitted surface density from 10^tx0 cm^-2; columns are the fields gfld; -1 where a bin
@@ -599,6 +692,20 @@
        cirtab(:,7) = (/ 1.102d0, 1.105d0, 1.111d0, 1.123d0, 1.145d0, 1.177d0,
      &                  1.246d0, 1.304d0, 1.388d0, 1.520d0, 1.590d0, 1.590d0 /)
 
+! The dense part measured on the radiative transfer models (sets 6 and 7 only; the others keep the analytic relation).
+
+       dnstab = 0.0d0
+       dnstab(:,6) = (/ 1.331d0, 1.405d0, 1.494d0, 1.595d0, 1.708d0, 1.832d0,
+     &                  1.965d0, 2.096d0, 2.212d0, 2.320d0, 2.424d0, 2.524d0,
+     &                  2.611d0, 2.689d0, 2.768d0, 2.846d0, 2.919d0, 2.966d0,
+     &                  2.994d0, 3.017d0, 3.037d0, 3.049d0 /)
+       dnstab(:,7) = (/ 1.694d0, 1.901d0, 2.148d0, 2.424d0, 2.707d0, 2.956d0,
+     &                  3.169d0, 3.367d0, 3.551d0, 3.708d0, 3.839d0, 3.961d0,
+     &                  4.076d0, 4.174d0, 4.227d0, 4.223d0, 4.197d0, 4.172d0,
+     &                  4.140d0, 4.068d0, 4.068d0, 4.068d0 /)
+       yb0 = 21.7d0
+       yb1 = 22.0d0
+
        emin = minval ( relerr(1:nfit) )
        icset = 0
        do ic=1,ncset
@@ -782,6 +889,30 @@
 ! models of concentrated cores do not decline, so the factor is held at its maximum there. The hold applies to the factor of
 ! G_0 = 10 only: the field factor, measured on the radiative transfer models, declines in strong fields, and that decline is real.
 
+       ldense = icset .eq. 6 .or. icset .eq. 7
+       if (ldense) then
+         do i=1,ntab
+           xg = log10 ( ffit(i) )
+           if (xg .le. yb0) cycle
+           if (xg .le. dnsx(1)) then
+             fdn = dnstab(1,icset)
+           else if (xg .ge. dnsx(22)) then
+             fdn = dnstab(22,icset)
+           else
+             do k=1,21
+               if (xg .lt. dnsx(k+1)) exit
+             enddo
+             fdn = dnstab(k,icset) + (dnstab(k+1,icset) - dnstab(k,icset)) * (xg - dnsx(k)) / (dnsx(k+1) - dnsx(k))
+           endif
+           if (xg .ge. yb1) then
+             vb = 1.0d0
+           else
+             vb = 0.5d0 * (1.0d0 - cos ( pi * (xg - yb0) / (yb1 - yb0) ))
+           endif
+           fcor(i) = exp ( (1.0d0 - vb) * log ( fcor(i) ) + vb * log ( fdn ) )
+         enddo
+       endif
+
        do i=2,ntab
          fcor(i) = max ( fcor(i), fcor(i-1) )
        enddo
@@ -961,17 +1092,24 @@
            write (iotty,'(a,1pe9.2,a)') '   HICORRECT: WARNING: G_0 =', g0, ' is outside the grid;'
      &                                //' the field factor g for the nearest G_0 is used'
          endif
-         if (g0 .ne. 10.0d0 .and. icset .ne. 1) then
-           write (iotty,'(a)') '   HICORRECT: WARNING: The field factor was measured for 160-500 µm and standard weights;'
-     &                       //' for other wavebands or weights it is approximate'
+         if (g0 .ne. 10.0d0 .and. icset .ne. 1 .and. icset .ne. 6 .and. icset .ne. 7) then
+           write (iotty,'(a)') '   HICORRECT: WARNING: The field factor was measured for 160-500, 160-350, and 160-250 µm with'
+     &                       //' standard weights; for other wavebands or weights it is approximate'
          endif
        endif
 
 ! The field factor multiplies the factor held at its maximum (Eq. 9 of the paper).
 
+       if (icset .eq. 6) then
+         gsel = gtab350
+       else if (icset .eq. 7) then
+         gsel = gtab250
+       else
+         gsel = gtab
+       endif
        if (g0 .ne. 10.0d0) then
          do i=1,ntab
-           fcor(i) = fcor(i) * fieldfac ( log10 ( ffit(i) ), g0, gtab, gfld, ngx, ngf, gx0, gdx )
+           fcor(i) = fcor(i) * fieldfac ( log10 ( ffit(i) ), g0, gsel, gfld, ngx, ngf, gx0, gdx )
          enddo
        endif
 

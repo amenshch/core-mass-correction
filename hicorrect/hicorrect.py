@@ -254,6 +254,26 @@ CLOUD_TABLES = {
         np.array([1.102, 1.105, 1.111, 1.123, 1.145, 1.177, 1.246, 1.304, 1.388, 1.520, 1.590, 1.590]),
 }
 CIRRUS_F = CLOUD_TABLES[((160.0, 250.0, 350.0, 500.0), (2.0, 1.0, 1.0, 1.0))]     # the table in use, set in main()
+
+# The dense part of the factor of the fits of hires at 160-350 and 160-250 um, measured on the radiative transfer models of the
+# grid in the field G_0 = 10 (data/gfield/gfield_G0=10.npz of harvest_gfield.py, derived by make_gfield.py). Without 500 um, and
+# even more without 350 um, the fit of a centrally concentrated core is warmed by its outer layers much more than that of a uniform
+# body of the same fitted surface density, so the analytic relation of uniform bodies overestimates the factor of the cores, by up
+# to 30 percent for 160-250 um above 10^22 cm^-2 (for 160-500 um it stays within a few percent, and its relation is kept). The
+# pixels of all models are binned in their true surface density (bins of 0.05 dex, in which the populations of all models
+# coincide), and the mean ln f is smoothed against the mean log10 of the fitted surface density by a local linear fit with Gaussian
+# weights 0.1 dex wide times the square root of the number of pixels, as for the field factor. The factor of these sets follows the
+# analytic and cloud relation up to 10^DENSE_X[0], changes to the table of the models by a half cosine in ln f up to 10^DENSE_X[1],
+# and follows the table above; it is held at the last value beyond the table and made non-decreasing in main().
+DENSE_LOGX = np.array([21.70, 21.75, 21.80, 21.85, 21.90, 21.95, 22.00, 22.05, 22.10, 22.15, 22.20, 22.25, 22.30, 22.35, 22.40, 22.45, 22.50, 22.55, 22.60, 22.65, 22.70, 22.75])
+DENSE_TABLES = {
+    ((160.0, 250.0, 350.0), (2.0, 1.0, 1.0)):
+        np.array([1.331, 1.405, 1.494, 1.595, 1.708, 1.832, 1.965, 2.096, 2.212, 2.320, 2.424, 2.524, 2.611, 2.689, 2.768, 2.846, 2.919, 2.966, 2.994, 3.017, 3.037, 3.049]),
+    ((160.0, 250.0), (2.0, 1.0)):
+        np.array([1.694, 1.901, 2.148, 2.424, 2.707, 2.956, 3.169, 3.367, 3.551, 3.708, 3.839, 3.961, 4.076, 4.174, 4.227, 4.223, 4.197, 4.172, 4.140, 4.068, 4.068, 4.068]),
+}
+DENSE_X = (21.7, 22.0)
+DENSE_F = None       # the table in use (None for the sets that keep the analytic relation), set in main()
 XBLEND = (21.6, 22.0)  # log10 of the fitted surface density over which the cloud calibration gives way to the analytic one
 NTABLE = 200         # points of the tabulated relation (ntab of the Fortran version)
 NTFIT = 3000         # points of the temperature grid of the fit (ntfit of the Fortran version)
@@ -315,19 +335,79 @@ GTAB = np.array([
     [0.769, 0.807, 0.891, 1.000, 1.085, 1.098, 1.005, 0.863, 0.723],  # 23.25
 ])
 
-def field_factor(logs, g0):
+# The field factor of the fits of hires at 160-350 um (weights 20/10/10 percent) and 160-250 um (20/10 percent), derived in the
+# same way from the grid of radiation fields (harvest_gfield.py, make_gfield.py) at the resolutions of those fits (24.9 and
+# 18.2 arcsec). For 160-500 um the same derivation at 36.3 arcsec reproduces GTAB within 1 percent (3 percent at most); the other
+# sets use GTAB.
+GTAB_350 = np.array([
+    [0.990, 0.999, 0.997, 1.000, 1.000, 0.998, 0.996, 1.001, 0.992],  # 20.95
+    [0.983, 0.993, 0.995, 1.000, 1.001, 0.999, 0.995, 0.997, 0.989],  # 21.05
+    [0.975, 0.983, 0.991, 1.000, 1.003, 1.000, 0.994, 0.990, 0.987],  # 21.15
+    [0.960, 0.971, 0.984, 1.000, 1.007, 1.005, 0.996, 0.986, 0.982],  # 21.25
+    [0.939, 0.955, 0.972, 1.000, 1.011, 1.013, 1.003, 0.984, 0.972],  # 21.35
+    [0.910, 0.934, 0.953, 1.000, 1.020, 1.029, 1.022, 0.986, 0.961],  # 21.45
+    [0.881, 0.910, 0.939, 1.000, 1.049, 1.079, 1.066, 1.015, 0.968],  # 21.55
+    [0.849, 0.883, 0.922, 1.000, 1.098, 1.163, 1.149, 1.070, 0.988],  # 21.65
+    [0.794, 0.834, 0.890, 1.000, 1.149, 1.261, 1.251, 1.129, 0.996],  # 21.75
+    [0.742, 0.786, 0.860, 1.000, 1.194, 1.343, 1.324, 1.160, 0.986],  # 21.85
+    [0.693, 0.741, 0.834, 1.000, 1.223, 1.379, 1.340, 1.148, 0.941],  # 21.95
+    [0.661, 0.714, 0.820, 1.000, 1.209, 1.333, 1.265, 1.100, 0.887],  # 22.05
+    [0.657, 0.716, 0.826, 1.000, 1.195, 1.300, 1.203, 1.034, 0.839],  # 22.15
+    [0.659, 0.718, 0.829, 1.000, 1.161, 1.254, 1.148, 0.985, 0.785],  # 22.25
+    [0.667, 0.728, 0.838, 1.000, 1.106, 1.224, 1.110, 0.935, 0.749],  # 22.35
+    [0.670, 0.730, 0.839, 1.000, 1.053, 1.199, 1.083, 0.887, 0.708],  # 22.45
+    [0.673, 0.735, 0.847, 1.000, 1.042, 1.162, 1.050, 0.858, 0.676],  # 22.55
+    [0.688, 0.750, 0.854, 1.000, 1.087, 1.150, 1.028, 0.840, 0.663],  # 22.65
+    [0.686, 0.744, 0.851, 1.000, 1.127, 1.133, 1.013, 0.822, 0.650],  # 22.75
+    [0.686, 0.744, 0.851, 1.000, 1.127, 1.133, 1.013, 0.822, 0.650],  # 22.85
+    [0.686, 0.744, 0.851, 1.000, 1.127, 1.133, 1.013, 0.822, 0.650],  # 22.95
+    [0.686, 0.744, 0.851, 1.000, 1.127, 1.133, 1.013, 0.822, 0.650],  # 23.05
+    [0.686, 0.744, 0.851, 1.000, 1.127, 1.133, 1.013, 0.822, 0.650],  # 23.15
+    [0.686, 0.744, 0.851, 1.000, 1.127, 1.133, 1.013, 0.822, 0.650],  # 23.25
+])
+GTAB_250 = np.array([
+    [0.986, 0.997, 0.996, 1.000, 1.000, 0.997, 0.993, 0.997, 0.988],  # 20.95
+    [0.976, 0.989, 0.993, 1.000, 1.001, 0.998, 0.991, 0.991, 0.983],  # 21.05
+    [0.964, 0.975, 0.988, 1.000, 1.005, 1.000, 0.990, 0.982, 0.979],  # 21.15
+    [0.941, 0.956, 0.977, 1.000, 1.012, 1.008, 0.992, 0.977, 0.969],  # 21.25
+    [0.907, 0.930, 0.955, 1.000, 1.020, 1.023, 1.007, 0.972, 0.950],  # 21.35
+    [0.860, 0.893, 0.926, 1.000, 1.046, 1.072, 1.051, 0.981, 0.933],  # 21.45
+    [0.810, 0.849, 0.898, 1.000, 1.128, 1.212, 1.168, 1.049, 0.945],  # 21.55
+    [0.734, 0.781, 0.848, 1.000, 1.247, 1.431, 1.380, 1.155, 0.959],  # 21.65
+    [0.625, 0.681, 0.780, 1.000, 1.344, 1.602, 1.535, 1.216, 0.933],  # 21.75
+    [0.545, 0.606, 0.735, 1.000, 1.354, 1.554, 1.461, 1.195, 0.867],  # 21.85
+    [0.511, 0.582, 0.736, 1.000, 1.278, 1.420, 1.283, 1.097, 0.815],  # 21.95
+    [0.524, 0.605, 0.761, 1.000, 1.238, 1.346, 1.177, 1.020, 0.765],  # 22.05
+    [0.547, 0.628, 0.782, 1.000, 1.142, 1.284, 1.125, 0.964, 0.717],  # 22.15
+    [0.573, 0.656, 0.799, 1.000, 1.057, 1.253, 1.120, 0.914, 0.688],  # 22.25
+    [0.589, 0.664, 0.803, 1.000, 0.969, 1.207, 1.103, 0.879, 0.653],  # 22.35
+    [0.606, 0.687, 0.828, 1.000, 1.018, 1.190, 1.080, 0.871, 0.645],  # 22.45
+    [0.631, 0.713, 0.833, 1.000, 1.099, 1.193, 1.085, 0.871, 0.653],  # 22.55
+    [0.650, 0.709, 0.828, 1.000, 1.099, 1.193, 1.076, 0.881, 0.659],  # 22.65
+    [0.650, 0.709, 0.828, 1.000, 1.099, 1.193, 1.076, 0.881, 0.659],  # 22.75
+    [0.650, 0.709, 0.828, 1.000, 1.099, 1.193, 1.076, 0.881, 0.659],  # 22.85
+    [0.650, 0.709, 0.828, 1.000, 1.099, 1.193, 1.076, 0.881, 0.659],  # 22.95
+    [0.650, 0.709, 0.828, 1.000, 1.099, 1.193, 1.076, 0.881, 0.659],  # 23.05
+    [0.650, 0.709, 0.828, 1.000, 1.099, 1.193, 1.076, 0.881, 0.659],  # 23.15
+    [0.650, 0.709, 0.828, 1.000, 1.099, 1.193, 1.076, 0.881, 0.659],  # 23.25
+])
+GTABS = {((160.0, 250.0, 350.0), (2.0, 1.0, 1.0)): GTAB_350, ((160.0, 250.0), (2.0, 1.0)): GTAB_250}
+
+
+def field_factor(logs, g0, table=None):
     """Field factor g of the correction factor for the field g0, at log10 of the fitted surface density logs (Eq. 9 of the paper).
 
     The field g0 is clipped to the grid of fields GFIELD. The two columns of GTAB that bracket log g0 are combined linearly in
     log g0 and in ln g (so g of a field between two rungs is their geometric interpolation), and the result is interpolated
     linearly in log Sigma_F along the rows, held at the end values outside the table. At G_0 = 10 the column is exactly 1."""
+    gt = GTAB if table is None else table
     x = np.asarray(logs, float)
     t = np.clip(np.log10(g0), np.log10(GFIELD[0]), np.log10(GFIELD[-1]))
     lg = np.log10(GFIELD)
     j = min(max(int(np.searchsorted(lg, t)) - 1, 0), len(lg) - 2)
     a = (t - lg[j]) / (lg[j + 1] - lg[j])
-    xs = GX0 + GDX * np.arange(GTAB.shape[0])
-    lr = (1.0 - a) * np.log(GTAB[:, j]) + a * np.log(GTAB[:, j + 1])
+    xs = GX0 + GDX * np.arange(gt.shape[0])
+    lr = (1.0 - a) * np.log(gt[:, j]) + a * np.log(gt[:, j + 1])
     return np.exp(np.interp(x, xs, lr))
 
 
@@ -519,20 +599,21 @@ def relation_for(waves, errs=None):
     (default: those of hires, 0.2 at 160 um and shorter, 0.1 at longer wavelengths), with the calibration on the diffuse cloud of
     that set (the standard one with a warning if it has none) and the factor held at its maximum, as main() computes them. For use
     as a library (hires_algorithm.py); the globals CIRRUS_F and CAL_ERR are restored afterwards."""
-    global CIRRUS_F, CAL_ERR
+    global CIRRUS_F, CAL_ERR, DENSE_F
     waves = [float(w) for w in waves]
     if errs is None:
         errs = [0.2 if w <= 170.0 else 0.1 for w in waves]
     key = cloud_key(waves, errs)
     if key not in CLOUD_TABLES:
         warn("no calibration on the diffuse cloud for %s um; that of the standard set is used" % "-".join("%d" % w for w in waves))
-    saved = CIRRUS_F, CAL_ERR
+    saved = CIRRUS_F, CAL_ERR, DENSE_F
     try:
         CIRRUS_F = CLOUD_TABLES.get(key, CLOUD_TABLES[STANDARD_KEY])
         CAL_ERR = {**saved[1], **dict(zip(waves, errs))}
+        DENSE_F = DENSE_TABLES.get(key)
         fitted, factor = build_relation(waves)
     finally:
-        CIRRUS_F, CAL_ERR = saved
+        CIRRUS_F, CAL_ERR, DENSE_F = saved
     return fitted, np.maximum.accumulate(factor)
 
 
@@ -560,7 +641,14 @@ def build_relation_t(waves):
     d0 = np.interp(x0, x, d)                               # the change interpolated at 10^x0
     d = np.where(x > x0, d0, d)
     w = np.where(x <= x0, 1.0, np.where(x >= x1, 0.0, 0.5 * (1.0 + np.cos(np.pi * (x - x0) / (x1 - x0)))))
-    return fitted, factor + w * d, tfit
+    factor = factor + w * d
+    if DENSE_F is not None:
+        # the dense part measured on the radiative transfer models (DENSE_TABLES), joined by a half cosine in ln f
+        y0, y1 = DENSE_X
+        fd = np.interp(x, DENSE_LOGX, DENSE_F)
+        v = np.where(x <= y0, 0.0, np.where(x >= y1, 1.0, 0.5 * (1.0 - np.cos(np.pi * (x - y0) / (y1 - y0)))))
+        factor = np.exp((1.0 - v) * np.log(factor) + v * np.log(fd))
+    return fitted, factor, tfit
 
 
 def relation_geometry(waves, geometry):
@@ -656,7 +744,7 @@ def write_temperature(ftemp, f, good, wref, header, out, g0, waves, g0src="(from
 
 
 def main():
-    global CIRRUS_F, CAL_ERR, VERB
+    global CIRRUS_F, CAL_ERR, VERB, DENSE_F
     argv = sys.argv[1:]
     for a in argv:
         if a in ("-verb0", "-verb1", "-verb2", "-verb3"):
@@ -752,6 +840,7 @@ def main():
 
     key = cloud_key(waves, errs)
     standard = key == STANDARD_KEY
+    DENSE_F = DENSE_TABLES.get(key)
     if key in CLOUD_TABLES:
         CIRRUS_F = CLOUD_TABLES[key]
     else:
@@ -826,11 +915,11 @@ def main():
     say("   Radiation field G_0 = %8.2e %s" % (g0, g0src))
     if g0 < GFIELD[0] or g0 > GFIELD[-1]:
         warn("G_0 = %8.2e is outside the grid; the field factor g for the nearest G_0 is used" % g0)
-    if g0 != 10.0 and not standard:
-        warn("The field factor was measured for 160-500 um and standard weights; for other wavebands or weights it is"
-             " approximate")
+    if g0 != 10.0 and not standard and key not in GTABS:
+        warn("The field factor was measured for 160-500, 160-350, and 160-250 um with standard weights; for other wavebands"
+             " or weights it is approximate")
     if g0 != 10.0:
-        factor = factor * field_factor(np.log10(fitted), g0)      # Eq. (9)
+        factor = factor * field_factor(np.log10(fitted), g0, GTABS.get(key))      # Eq. (9)
     if VERB >= 3:
         print("   Tabulated relation: fitted surface density and factor that restores the true one")
         for i in range(0, NTABLE, 20):
