@@ -28,6 +28,8 @@
        character*10  cdate
        character*21  compda
        character*80  object, creator, ctype1, ctype2, coption, bunit, history
+       integer       nhicard
+       character*80  hicards(10)
        character*500 filename1, filename2, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, args, imagename, maskname, outname
      &             , outfits
 
@@ -475,6 +477,10 @@
        call rfits ( nx1, ny1, bunit, ctype1, ctype2, crpix1, crpix2, crval1, crval2, fun1, dx1, dy1, object, ra, dec
      &            , imagename(1:lenimg), iotty, 0, creator, beam, funmin1, funmax1, blank, crota1, crota2, cd11, cd12, cd21, cd22
      &            , equinox, bzero, bscale, wave, datamin, datamax, history, cverbose )
+
+! The keywords of HICORRECT and HIRES, to be copied to the filtered images (the output may replace the input image).
+
+       call gethikeys ( imagename(1:lenimg), nhicard, hicards )
 
        if (cverbose .eq. '-verb2') write (iotty,'(a,1x,2(1pe14.7))'  ) '   Minmax values:', funmin1, funmax1
        if (cverbose .eq. '-verb2') write (iotty,'(a,1x,2(1pe14.7),a)') '     Pixel sizes:', dx1, dy1, ' arcsec'
@@ -1271,6 +1277,7 @@
          call wfits ( cfitsversion, nx1, ny1, bunit, ctype1, ctype2, crpix1, crpix2, crval1, crval2, funstd, dx1, dy1, object
      &              , crval1, crval2, outfits(1:iof), cdate, ctime, creator, beam, blank, crota1, crota2, cd11, cd12, cd21, cd22
      &              , equinox, bzero, bscale, wave, datamin, datamax, history )
+         call puthikeys ( outfits(1:iof), nhicard, hicards, iotty, 'IMGSTAT' )
 
          if (lplus) then
            funhi = 0.0d0
@@ -1386,6 +1393,7 @@
            call wfits ( cfitsversion, nx1, ny1, bunit, ctype1, ctype2, crpix1, crpix2, crval1, crval2, funbin, dx1, dy1, object
      &                , crval1, crval2, outfits(1:iof), cdate, ctime, creator, beam, blank, crota1, crota2, cd11, cd12, cd21, cd22
      &                , equinox, bzero, bscale, wave, datamin, datamax, history )
+           call puthikeys ( outfits(1:iof), nhicard, hicards, iotty, 'IMGSTAT' )
 
            deallocate ( plane, funbin )
          endif
@@ -1840,6 +1848,7 @@
          call wfits ( cfitsversion, nx1, ny1, bunit, ctype1, ctype2, crpix1, crpix2, crval1, crval2, funm, dx1, dy1, object
      &              , crval1, crval2, outfits(1:iof), cdate, ctime, creator, beam, blank, crota1, crota2, cd11, cd12, cd21, cd22
      &              , equinox, bzero, bscale, wave, datamin, datamax, history )
+         call puthikeys ( outfits(1:iof), nhicard, hicards, iotty, 'IMGSTAT' )
 
          deallocate ( funm, funx, cimask )
        endif
@@ -3010,3 +3019,85 @@ cc!      bscale = dabs ( funmax - bzero ) / 32767.0d0
        end
                                                                                                                                    
 !||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||
+
+!||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||
+
+       subroutine gethikeys
+
+     &            ( fname, ncard, cards )
+!__________________________________________________________________________________________________________________________________
+!
+! GETSF • Multi-Scale Multi-Wavelength Source & Filament Extraction • Alexander Men'shchikov, DAp IRFU CEA Saclay
+!
+! Reads the header cards of the keywords that HICORRECT and HIRES write (the radiation field and the parameters of the correction),
+! so that they can be copied to an output image by PUTHIKEYS. An image without them, or that cannot be read, gives ncard = 0.
+!__________________________________________________________________________________________________________________________________
+!
+       implicit      none
+
+       character*(*) fname
+       character*80  cards(*), card
+       character*8   hikeys(10)
+       integer       ncard, iu, ist, ibl, nkeys, nmore, k, i
+
+       data          hikeys / 'HIG0', 'HIG0SRC', 'HIG0P16', 'HIG0P84', 'HIBANDS', 'HIERRS', 'HITMIN', 'HIT0', 'HISSTAR'
+     &                      , 'HIGAMMA' /
+
+       ncard = 0
+       ist = 0
+       call ftgiou ( iu, ist )
+       call ftopen ( iu, fname, 0, ibl, ist )
+       if (ist .eq. 0) then
+         call ftghsp ( iu, nkeys, nmore, ist )
+         do k=1,nkeys
+           call ftgrec ( iu, k, card, ist )
+           do i=1,10
+             if (ist .eq. 0 .and. card(1:8) .eq. hikeys(i) .and. ncard .lt. 10) then
+               ncard = ncard + 1
+               cards(ncard) = card
+             endif
+           enddo
+         enddo
+         ist = 0
+         call ftclos ( iu, ist )
+       endif
+       ist = 0
+       call ftfiou ( iu, ist )
+
+       end
+
+!||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||
+
+       subroutine puthikeys
+
+     &            ( fname, ncard, cards, iotty, cname )
+!__________________________________________________________________________________________________________________________________
+!
+! GETSF • Multi-Scale Multi-Wavelength Source & Filament Extraction • Alexander Men'shchikov, DAp IRFU CEA Saclay
+!
+! Writes the header cards read by GETHIKEYS to the output image (updating any keyword that it already has).
+!__________________________________________________________________________________________________________________________________
+!
+       implicit      none
+
+       character*(*) fname, cname
+       character*80  cards(*)
+       integer       ncard, iotty, iu, ist, ibl, k, lk
+
+       if (ncard .le. 0) return
+       ist = 0
+       call ftgiou ( iu, ist )
+       call ftopen ( iu, fname, 1, ibl, ist )
+       do k=1,ncard
+         lk = index ( cards(k)(1:8), ' ' ) - 1
+         if (lk .le. 0) lk = 8
+         call ftucrd ( iu, cards(k)(1:lk), cards(k), ist )
+       enddo
+       call ftclos ( iu, ist )
+       call ftfiou ( iu, ist )
+       if (ist .ne. 0) then
+         write (iotty,'(/a/)') '   '//cname//': ERROR: Trouble copying the keywords of HICORRECT to '''//fname//'''.'
+         stop 99
+       endif
+
+       end

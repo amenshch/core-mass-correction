@@ -15,6 +15,8 @@
        parameter   ( iotty = 6, nextrmax = 10000000, nlevelmax = 1000000 )
 
        logical       lextrakey
+       integer       nhicard
+       character*80  hicards(10)
        integer       iuextra, irwextra, iblextra, istextra, iosextra
        real*8        dextra
        logical       inellipse, lfnama, changed, lunix, l1value, l4values, ldebug, l4conn, l8conn, lskeletons, lazimuthaverage
@@ -5923,11 +5925,17 @@
 
        if (changed) then
          ion = lastc ( outname )
+
+! The keywords of HICORRECT and HIRES are read from the input image before the output (which may replace it) is written.
+
+         call gethikeys ( filename(1:fnlen1), nhicard, hicards )
          if (cverbose .eq. '-verb2') write (iotty,'(a)') '   Writing output image '''//outname(1:ion)//''''
 
          call wfits ( cfitsversion, inmx, nx, ny, bunit, ctype1, ctype2, crpix1, crpix2, crval1, crval2, funb, dx, dy, object
      &              , crval1, crval2, outname(1:ion), cdate, ctime, creator, beam, blank, crota1, crota2, cd11, cd12, cd21, cd22
      &              , equinox, bzero, bscale, wave, datamin, datamax, history, maction(1:iact) )
+
+         call puthikeys ( outname(1:ion), nhicard, hicards, iotty, 'MODFITS' )
 
 ! A keyword that the image header does not normally have: a number is written as a number, anything else as a string.
 
@@ -6601,3 +6609,85 @@ cc!      bscale = dabs ( datamax - bzero ) / 32767.0d0
        end
 
 !||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||
+
+!||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||
+
+       subroutine gethikeys
+
+     &            ( fname, ncard, cards )
+!__________________________________________________________________________________________________________________________________
+!
+! GETSF • Multi-Scale Multi-Wavelength Source & Filament Extraction • Alexander Men'shchikov, DAp IRFU CEA Saclay
+!
+! Reads the header cards of the keywords that HICORRECT and HIRES write (the radiation field and the parameters of the correction),
+! so that they can be copied to an output image by PUTHIKEYS. An image without them, or that cannot be read, gives ncard = 0.
+!__________________________________________________________________________________________________________________________________
+!
+       implicit      none
+
+       character*(*) fname
+       character*80  cards(*), card
+       character*8   hikeys(10)
+       integer       ncard, iu, ist, ibl, nkeys, nmore, k, i
+
+       data          hikeys / 'HIG0', 'HIG0SRC', 'HIG0P16', 'HIG0P84', 'HIBANDS', 'HIERRS', 'HITMIN', 'HIT0', 'HISSTAR'
+     &                      , 'HIGAMMA' /
+
+       ncard = 0
+       ist = 0
+       call ftgiou ( iu, ist )
+       call ftopen ( iu, fname, 0, ibl, ist )
+       if (ist .eq. 0) then
+         call ftghsp ( iu, nkeys, nmore, ist )
+         do k=1,nkeys
+           call ftgrec ( iu, k, card, ist )
+           do i=1,10
+             if (ist .eq. 0 .and. card(1:8) .eq. hikeys(i) .and. ncard .lt. 10) then
+               ncard = ncard + 1
+               cards(ncard) = card
+             endif
+           enddo
+         enddo
+         ist = 0
+         call ftclos ( iu, ist )
+       endif
+       ist = 0
+       call ftfiou ( iu, ist )
+
+       end
+
+!||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||
+
+       subroutine puthikeys
+
+     &            ( fname, ncard, cards, iotty, cname )
+!__________________________________________________________________________________________________________________________________
+!
+! GETSF • Multi-Scale Multi-Wavelength Source & Filament Extraction • Alexander Men'shchikov, DAp IRFU CEA Saclay
+!
+! Writes the header cards read by GETHIKEYS to the output image (updating any keyword that it already has).
+!__________________________________________________________________________________________________________________________________
+!
+       implicit      none
+
+       character*(*) fname, cname
+       character*80  cards(*)
+       integer       ncard, iotty, iu, ist, ibl, k, lk
+
+       if (ncard .le. 0) return
+       ist = 0
+       call ftgiou ( iu, ist )
+       call ftopen ( iu, fname, 1, ibl, ist )
+       do k=1,ncard
+         lk = index ( cards(k)(1:8), ' ' ) - 1
+         if (lk .le. 0) lk = 8
+         call ftucrd ( iu, cards(k)(1:lk), cards(k), ist )
+       enddo
+       call ftclos ( iu, ist )
+       call ftfiou ( iu, ist )
+       if (ist .ne. 0) then
+         write (iotty,'(/a/)') '   '//cname//': ERROR: Trouble copying the keywords of HICORRECT to '''//fname//'''.'
+         stop 99
+       endif
+
+       end
