@@ -1272,7 +1272,7 @@
          call ftpkyd ( unit, 'HIG0P16', g16 , 6, 'estimated field at the 16th percentile of T', status )
          call ftpkyd ( unit, 'HIG0P84', g84 , 6, 'estimated field at the 84th percentile of T', status )
        endif
-       call ftpkys ( unit, 'HIBANDS', bands ,    'wavebands fitted to make the image (µm)', status )
+       call ftpkys ( unit, 'HIBANDS', bands ,    'wavebands fitted to make the image (microns)', status )
        call ftpkys ( unit, 'HIERRS' , errs  ,    'relative calibration errors of HIBANDS', status )
        call ftpkyd ( unit, 'HITMIN' , tfloor, 8, 'T_min of the temperature relation (K)', status )
        call ftpkyd ( unit, 'HIT0'   , tsurf , 8, 'T_max of the temperature relation (K)', status )

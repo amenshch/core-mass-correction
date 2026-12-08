@@ -1379,23 +1379,42 @@ cc!      bscale = dabs ( funmax - bzero ) / 32767.0d0
        implicit      none
 
        character*(*) fname, cname
-       character*80  cards(*)
-       integer       ncard, iotty, iu, ist, ibl, k, lk
+       character*80  cards(*), card
+       character*30  errtext
+       integer       ncard, iotty, iu, ist, ibl, k, lk, i
 
        if (ncard .le. 0) return
        ist = 0
        call ftgiou ( iu, ist )
        call ftopen ( iu, fname, 1, ibl, ist )
+       if (ist .ne. 0) goto 90
        do k=1,ncard
-         lk = index ( cards(k)(1:8), ' ' ) - 1
+
+! Characters that a header card may not contain (e.g., the micro sign in the comments of earlier versions of HICORRECT) are
+! replaced with spaces.
+
+         card = cards(k)
+         do i=1,80
+           if (ichar ( card(i:i) ) .lt. 32 .or. ichar ( card(i:i) ) .gt. 126) card(i:i) = ' '
+         enddo
+         lk = index ( card(1:8), ' ' ) - 1
          if (lk .le. 0) lk = 8
-         call ftucrd ( iu, cards(k)(1:lk), cards(k), ist )
+         ist = 0
+         call ftucrd ( iu, card(1:lk), card, ist )
+         if (ist .ne. 0) goto 90
        enddo
        call ftclos ( iu, ist )
        call ftfiou ( iu, ist )
-       if (ist .ne. 0) then
-         write (iotty,'(/a/)') '   '//cname//': ERROR: Trouble copying the keywords of HICORRECT to '''//fname//'''.'
-         stop 99
-       endif
+       return
+
+! The keywords are only a record: a failure is reported, but the image is kept.
+
+  90   call ftgerr ( ist, errtext )
+       write (iotty,'(/a,i4,a/)') '   '//cname//': WARNING: Trouble copying the keywords of HICORRECT to '''//fname
+     &                          //''' (FITSIO status', ist, ': '//errtext(1:max(len_trim ( errtext ),1))//').'
+       ist = 0
+       call ftclos ( iu, ist )
+       ist = 0
+       call ftfiou ( iu, ist )
 
        end
