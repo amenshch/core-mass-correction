@@ -296,8 +296,11 @@ underestimated wherever the dust temperature varies along the line of sight, by 
 \citep{Men'shchikov2027hicorrect}. The utility is called by \textsl{hires} at the three coarse resolutions of its fits, and
 \textsl{hires} multiplies every surface density derived with the temperatures of a resolution by the correction factors of that
 fit. The resulting high-resolution surface densities are corrected and their compact structures are no longer broadened by the
-overestimated temperatures of the coarse fits (Sect.~\ref{derivation}). The utility can also be applied to surface density images
-derived by other methods or with older versions of \textsl{hires} (Sect.~\ref{hicorrect}).
+overestimated temperatures of the coarse fits (Sect.~\ref{derivation}). The noise that the correction factors would add is removed
+by using the factors of the finer resolutions only for significant structures and by filtering the ratio of the corrected to the
+uncorrected images. A single run of \textsl{hires} creates the corrected and the uncorrected images, together with the images of
+their ratios. The utility can also be applied to surface density images derived by other methods or with older versions of
+\textsl{hires} (Sect.~\ref{hicorrect}).
 
 \item Revision \verb!260706! (improvement). This version of \textsl{getsf} substantially improves the interpolated backgrounds of
 sources. Instead of the simple interpolation along 4 directions used previously, \textsl{cleanbg} now interpolates along an
@@ -898,31 +901,37 @@ resulting image of correction factors. The fitted temperatures themselves are no
 fitted waveband would multiply the differential terms of the shorter wavebands by much more than the correction factor, by orders
 of magnitude at 70\,$\mu$m. Because the correction is applied to the coarse fits rather than to the final image, the compact
 structures are no longer broadened by the overestimated temperatures of the coarse resolutions
-\citep{Men'shchikov2027hicorrect}. The fitted temperatures are filtered with a median and then a mean filter over one beam, which
-suppresses the noise of the observed images that the correction factors (up to ${\sim}5$ for the fit of 160--250\,$\mu$m) would
-amplify. The following images are created:\\
+\citep{Men'shchikov2027hicorrect}.
+
+The correction factors of the finer resolutions are larger than those of the coarsest one (up to ${\sim}5$ for the fit of
+160--250\,$\mu$m), and they vary from pixel to pixel with the noise of the fits. Three steps prevent them from amplifying the noise
+of the observed images. First, the fitted temperatures are filtered with a median and then a mean filter over one beam. Second,
+each differential term of a finer resolution is a blend of the term corrected with the factors of its resolution and the term
+corrected with the factors of the coarsest resolution, weighted by the significance of the uncorrected term: the factors of its
+resolution are used fully where the uncorrected term exceeds 6 times its noise, and only those of the coarsest resolution where it
+is below 3 times its noise, the noise being estimated in the fainter half of the image. Structures thus keep the factors of their
+resolutions, while the noise gets only the smoother factors of the coarsest resolution. Third, the ratio of the corrected to the
+uncorrected surface density is filtered with a median over $3{\times}3$ pixels, which removes isolated spikes of one or two pixels
+left by the noise of the fitted temperatures. The following images are created:\\
 %----------------------------------------------------------------------------------------------------------------------------------
 \vspace{-2mm}\noindent\\
-{\small\verb!hi.surface.density.r8p4.correct.fits !} $\,\,\leadsto$ corrected surface density at 8.4$\arcsec$ resolution\\
-{\small\verb!hi.surface.density.r9p4.correct.fits !} $\,\,\leadsto$ corrected surface density at 9.4$\arcsec$ resolution\\
-{\small\verb!hi.surface.density.r13p5.correct.fits!} $\,\,\leadsto$ corrected surface density at 13.5$\arcsec$ resolution\\
-{\small\verb!hi.surface.density.r18p2.correct.fits!} $\,\,\leadsto$ corrected surface density at 18.2$\arcsec$ resolution\\
-{\small\verb!hi.surface.density.r24p9.correct.fits!} $\,\,\leadsto$ corrected surface density at 24.9$\arcsec$ resolution\\
-{\small\verb!hi.surface.density.r36p3.correct.fits!} $\,\,\leadsto$ corrected surface density at 36.3$\arcsec$ resolution\\
-{\small\verb!hi.temperature.r8p4.correct.fits !} $\,\,\leadsto$ corrected temperature at 8.4$\arcsec$ resolution\\
-{\small\verb!hi.temperature.r9p4.correct.fits !} $\,\,\leadsto$ corrected temperature at 9.4$\arcsec$ resolution\\
-{\small\verb!hi.temperature.r13p5.correct.fits!} $\,\,\leadsto$ corrected temperature at 13.5$\arcsec$ resolution\\
-{\small\verb!hi.temperature.r18p2.correct.fits!} $\,\,\leadsto$ corrected temperature at 18.2$\arcsec$ resolution\\
-{\small\verb!hi.temperature.r24p9.correct.fits!} $\,\,\leadsto$ corrected temperature at 24.9$\arcsec$ resolution\\
-{\small\verb!hi.temperature.r36p3.correct.fits!} $\,\,\leadsto$ corrected temperature at 36.3$\arcsec$ resolution\\
-{\small\verb!hi.cfactor.rOOO.fits!} $\,\,\leadsto$ correction factors of the fit at the resolution \verb!OOO! (\verb!18p2!,
-\verb!24p9!, \verb!36p3!)\\
-{\small\verb!temperature.rOOO.fit.fits!\vspace{-2mm}} $\,\,\leadsto$ temperatures fitted at the resolution \verb!OOO!\\\\
+{\small\verb!hi.surface.density.rRRR.correct.fits!} $\,\,\leadsto$ corrected surface density at the resolution \verb!RRR!\\
+{\small\verb!hi.surface.density.rRRR.fits!} $\,\,\leadsto$ uncorrected surface density at the resolution \verb!RRR!\\
+{\small\verb!hi.surface.density.rRRR.cfactor.fits!} $\,\,\leadsto$ correction factors: the corrected divided by the uncorrected
+surface density\\
+{\small\verb!hi.temperature.rRRR.correct.fits!} $\,\,\leadsto$ corrected temperature at the resolution \verb!RRR!\\
+{\small\verb!hi.temperature.rRRR.fits!} $\,\,\leadsto$ uncorrected temperature at the resolution \verb!RRR!\\
+{\small\verb!hi.cfactor.rOOO.fits!\vspace{-2mm}} $\,\,\leadsto$ correction factors of the fit at the resolution \verb!OOO!
+(\verb!18p2!, \verb!24p9!, \verb!36p3!)\\\\
 %----------------------------------------------------------------------------------------------------------------------------------
-The corrected temperatures are those with which the corrected surface densities reproduce the observed intensities at the
-wavelength of each resolution. The corrected images are marked in their headers as created by \textsl{hicorrect}
-(\verb!CREATOR = 'HICORRECT'!) with the field strength \verb!HIG0!, so that they cannot be corrected again. The corrected images
-should be used for the extraction of sources and filaments and for the measurements of their masses and linear densities.
+where \verb!RRR! is each resolution present in \verb!+hires.cfg! (\verb!8p4!, \verb!9p4!, \verb!13p5!, \verb!18p2!,
+\verb!24p9!, and \verb!36p3! for all \emph{Herschel} wavebands). The uncorrected images have the names of the images of the
+earlier versions of \textsl{hires}, but they are derived with the filtered temperatures, so that the corrected and uncorrected
+images differ by the correction alone. The temperatures are those with which the surface densities reproduce the observed
+intensities at the wavelength of each resolution. The corrected images are marked in their headers as created by
+\textsl{hicorrect} (\verb!CREATOR = 'HICORRECT'!) with the field strength \verb!HIG0!, so that they cannot be corrected again.
+The corrected images should be used for the extraction of sources and filaments and for the measurements of their masses and
+linear densities.
 
 Three other variants of the command produce images for comparisons:
 %----------------------------------------------------------------------------------------------------------------------------------
@@ -932,15 +941,14 @@ Three other variants of the command produce images for comparisons:
 > hires +hires.cfg complete-nosmooth-nocorr
 \end{verbnobox}
 %----------------------------------------------------------------------------------------------------------------------------------
-The variant \verb!complete-nosmooth! applies the same correction to the fitted temperatures without filtering. It recovers slightly
-more of the surface densities of compact cores in noiseless images, but in observed images the noise amplified by the correction
-factors produces many artifacts. The variant \verb!complete-nocorr! produces the uncorrected images, with the fitted temperatures
-filtered as in \verb!complete!, so that the two differ by the correction alone. The variant \verb!complete-nosmooth-nocorr!
-produces the uncorrected images without filtering, as the command \verb!complete! of the earlier versions of \textsl{hires} did.
-The uncorrected images are named with the suffix \verb!.nocorr! (e.g., \verb!hi.surface.density.r13p5.nocorr.fits!), and the
-two uncorrected variants also create the high-contrast surface densities and temperatures (e.g.,
-\verb!hi.c.surface.density.r13p5.nocorr.fits!). Images with the same names are overwritten, so the two uncorrected variants
-should be run in separate directories if both are needed.
+The variant \verb!complete-nosmooth! applies the correction without the three steps described above, to the fitted temperatures
+without filtering, and creates the same images. It recovers more of the surface densities of compact cores in noiseless images,
+but in observed images the noise amplified by the correction factors produces many artifacts. The variant \verb!complete-nocorr!
+produces only the uncorrected images, with the fitted temperatures filtered as in \verb!complete!, which are the same as the
+uncorrected images of \verb!complete!. The variant \verb!complete-nosmooth-nocorr! produces only the uncorrected images without
+filtering, as the command \verb!complete! of the earlier versions of \textsl{hires} did. The two uncorrected variants also create
+the high-contrast surface densities and temperatures (e.g., \verb!hi.c.surface.density.r13p5.fits!). Images with the same names are
+overwritten, so the different variants should be run in separate directories if their results are needed together.
 
 The high-contrast variants of the high-resolution images (\verb!hi.c.surface.density.*.fits!) with an artificially enhanced
 contrast may be useful for the analysis of the fine unresolved structures present in the images, but they may not be suitable for
@@ -975,26 +983,28 @@ to all surface densities derived with the temperatures of each fit (Sect.~\ref{d
 therefore corrected already and must not be corrected again.
 
 The utility can also be applied on its own: to surface density images derived by other methods, or to uncorrected images of
-\textsl{hires} (from \verb!complete-nocorr! or from its earlier versions). Such a correction of a final image restores the
-amounts of material, but not the shapes of compact structures broadened by the coarse fits. One surface density image is corrected
-per run, creating the corrected images next to the input ones, for example:\\
+\textsl{hires} (from its earlier versions). Such a correction of a final image restores the amounts of material, but not the shapes
+of compact structures broadened by the coarse fits. One surface density image is corrected per run, creating the corrected images
+next to the input ones, for example:\\
 %----------------------------------------------------------------------------------------------------------------------------------
 \vspace{-2mm}\noindent\\
-{\small\verb!hi.surface.density.r13p5.nocorr.correct.fits!} $\,\,\leadsto$ corrected surface density\\
-{\small\verb!hi.surface.density.r13p5.nocorr.cfactor.fits!} $\,\,\leadsto$ correction factors applied to the surface density\\
-{\small\verb!hi.temperature.r13p5.nocorr.correct.fits!\vspace{-2mm}} $\,\,\leadsto$ corrected dust temperature\\\\
+{\small\verb!surface.density.correct.fits!} $\,\,\leadsto$ corrected surface density\\
+{\small\verb!surface.density.cfactor.fits!} $\,\,\leadsto$ correction factors applied to the surface density\\
+{\small\verb!temperature.correct.fits!\vspace{-2mm}} $\,\,\leadsto$ corrected dust temperature\\\\
 %----------------------------------------------------------------------------------------------------------------------------------
 The corrected temperatures are the lower temperatures with which the corrected surface densities reproduce the observed intensities
 at the longest fitted wavelength. The utility is run as follows:
 %----------------------------------------------------------------------------------------------------------------------------------
 \begin{verbnobox}[\mbox{}\small]
-> hicorrect hi.surface.density.r13p5.nocorr hi.temperature.r13p5.nocorr
+> hicorrect surface.density temperature
 > hicorrect surface.density temperature -bands=250,350,500 -errors=0.1,0.1,0.1
 > hicorrect surface.density -g0=33
 \end{verbnobox}
 %----------------------------------------------------------------------------------------------------------------------------------
 The 1st parameter is the surface density image to be corrected (in H$_2$\,cm$^{-2}$); the correction factors of each pixel are
-evaluated on this image itself. The 2nd parameter (optional) is the dust temperature image fitted together with that of the surface
+evaluated on this image itself. The uncorrected images of the current \textsl{hires} must not be corrected with \textsl{hicorrect}
+in their directory: the outputs would replace the images of \textsl{hires} with the same names, and the correction of the final
+image is less accurate than that of \textsl{hires}. The 2nd parameter (optional) is the dust temperature image fitted together with that of the surface
 density, which must have the same resolution and the same pixels. The option \verb!-bands=! gives the wavelengths ($\mu$m) of the
 wavebands that were fitted to derive the input surface densities (\verb!160,250,350,500! by default). The option \verb!-errors=!
 gives the relative calibration uncertainties of the same wavebands, in the same order, which define their weights in the fit; only
@@ -1042,8 +1052,7 @@ image, i.e., for \verb!hi.surface.density.r8p4!. If another image is planned for
 The surface density mask is created as the intersection of the masks of the individual images (Sect.~\ref{omasks}) specified in the
 configuration file \verb!+hires.cfg! (Sect.~\ref{hiconfig}), so it does not require any adjustments. The mask is created under
 two names, \verb!hi.surface.density.r8p4.omask.fits! and \verb!hi.surface.density.r8p4.correct.omask.fits!, matching the
-corrected images and the general name, which can be used for the uncorrected images (\verb!.nocorr!) in the \textsl{getsf}
-configuration file. A mask for another image or another name is a copy, for example:
+corrected images and the uncorrected ones, as expected in the \textsl{getsf} configuration file. A mask for another image or another name is a copy, for example:
 %----------------------------------------------------------------------------------------------------------------------------------
 \begin{verbnobox}[\mbox{}\small]
 > cp +results/hi.surface.density.r8p4.correct.omask.fits +results/hi.surface.density.r13p5.correct.omask.fits

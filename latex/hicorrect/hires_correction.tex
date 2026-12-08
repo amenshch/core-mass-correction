@@ -591,11 +591,14 @@ underestimation at the core centers (Table~\ref{tab:valgrid}). On the cloud of t
 (Sect.~\ref{sec:modcloud}), the two agree within $0.5$\%. These tests were made only for $G_0 = 10$.
 
 %%%%% -----------------------------------------------------------------------------------------------------------------------------
-%%%%% NUMBERS (2026-12-06, PRELIMINARY): the simulated star-forming region 261007_simsky6_RT_enh_cirrdepth=2 (G_0 = 10), the 86
+%%%%% NUMBERS (2026-12-08, PRELIMINARY): the simulated star-forming region 261007_simsky6_RT_enh_cirrdepth=2 (G_0 = 10), the 86
 %%%%% cores of its catalog grouped by contrast; widths, peaks and excesses on the radial profiles above the local background, the
-%%%%% excess within the true half-maximum radius. Corrected hires (factors of the coarse fits, temperatures filtered over one beam):
-%%%%% the Python reconstruction with the factor images of the Bash hires (identical to it within 0.2 percent). To be replaced by the
-%%%%% subdivision grid (H_13.5 < 27 arcsec) when the reruns are harvested.
+%%%%% excess within the true half-maximum radius. Corrected hires of 8 December 2026 (factors of the coarse fits, temperatures
+%%%%% filtered over one beam, terms blended with a = 3, b = 6 and the noise over the fainter half of the base image, the ratio
+%%%%% filtered with a 3x3 median): the Python reconstruction (/tmp/hx/noisy_sim.py, build3q), which reproduces the Bash hires of 7
+%%%%% December (0.99, 0.52, 0.57 for the compact cores). Noise: Aquila sub-field (data/clouds/Aquila), pixel-scale rms (structure
+%%%%% below 7 pixels) relative to the image over the faintest 40%: uncorrected 0.96%, corrected without blending and ratio filter
+%%%%% 2.72%, with both 1.17%. To be confirmed with the Bash hires and replaced by the subdivision grid when the reruns are harvested.
 %%%%% -----------------------------------------------------------------------------------------------------------------------------
 \add{Correcting the final image $\Dim_{13.5}$ of \emph{hires} cannot undo one effect that the single-temperature fits have inside
 the reconstruction \citep{Menshchikov2021method}. The \emph{hires} method builds its base image and all its differential terms with
@@ -618,19 +621,37 @@ is multiplied by these factors,}
 \add{The temperatures $\mathcal{T}_{n}$ are not lowered to match the corrected surface densities. Lowered temperatures that
 reproduce $\mathcal{I}_{\lambda_{n}}$ with the corrected surface density would raise the surface densities derived at shorter
 wavelengths, where the Planck function is steeper, by much more than $\mathcal{F}_{n}$: the structures would become too sharp, and
-the differential terms at $70${\um} would grow by orders of magnitude. The factors of the fits at $160$--$250$ and $160$--$350${\um}
-reach $5.4$ and $2.8$, and they would amplify the noise of the observed images into artifacts that a median over a few pixels does
-not remove. The temperatures $\mathcal{T}_{n}$ are therefore filtered over one beam, with a median and then a mean filter. The
-factors for these two sets of wavebands include the calibration on the diffuse cloud (Sect.~\ref{sec:diffuse}), like that of the
-standard set. The images of \emph{hires} are thus corrected at all resolutions and must not be corrected again
+the differential terms at $70${\um} would grow by orders of magnitude. The factors for the fits at $160$--$250$ and
+$160$--$350${\um} include the calibration on the diffuse cloud (Sect.~\ref{sec:diffuse}), like that of the standard set.}
+
+\add{The factors of these two fits reach $5.4$ and $2.8$, much more than those of the coarsest fit, and they vary from pixel to
+pixel with the noise of the fitted temperatures. Multiplied by the surface densities before the differences of
+Eq.~(\ref{eq:hirescorr}) are taken, they would amplify the noise of the observed images. Three steps prevent this. First, the
+temperatures $\mathcal{T}_{n}$ are filtered over one beam, with a median and then a mean filter. Second, the differential term of
+each finer fit, $\Delta_{n}$, is blended with the same term corrected with the factors $\mathcal{F}_{36.3}$ of the coarsest fit,
+$\Delta_{36.3}$, according to the significance of the uncorrected term $\Delta_{\rm U}$,
+\begin{equation}
+  \Delta = \Delta_{36.3} + w\,(\Delta_{n} - \Delta_{36.3}), \quad
+  w = \min\left[1, \max\left(0, \frac{|\Delta_{\rm U}|/\sigma_{\rm U} - 3}{3}\right)\right],
+\label{eq:blend}
+\end{equation}
+where $\sigma_{\rm U}$ is $1.4826$ times the median absolute deviation of $\Delta_{\rm U}$ over the fainter half of the base image.
+The structures thus keep the factors of their own fits, whereas the noise gets the smoother factors of the coarsest fit. Third, the
+ratio of the corrected to the uncorrected image is filtered with a median over $3{\times}3$ pixels, which removes the remaining
+spikes of one or two pixels, left where the noise makes the fitted temperatures too cold. In the images of the \object{Aquila}
+cloud (Sect.~\ref{sec:aquila}), the pixel noise of the corrected image is then $\draftnote{1.2}$\% of its surface density in the
+faintest areas, compared with $\draftnote{1.0}$\% in the uncorrected image and $\draftnote{2.7}$\% without the last two steps.
+The thresholds of Eq.~(\ref{eq:blend}) were chosen on the simulated star-forming region with noise added to its images, between
+noise levels like those of \object{Aquila} and four times higher: lower thresholds leave more noise, and higher ones begin to
+broaden the compact cores again. The images of \emph{hires} are thus corrected at all resolutions and must not be corrected again
 (Sect.~\ref{sec:needs}).}
 
 \add{On the simulated star-forming region (Sect.~\ref{sec:modcloud}), the correction within \emph{hires} restores the widths of the
-compact cores (contrasts above $5$, true half-maximum widths of ${\sim}17{\arcsec}$ at $O = 13.5{\arcsec}$) to $\draftnote{0.99}$ of
+compact cores (contrasts above $5$, true half-maximum widths of ${\sim}17{\arcsec}$ at $O = 13.5{\arcsec}$) to $\draftnote{1.03}$ of
 the truth in the median, compared with $\draftnote{1.24}$ when the final image is corrected and $\draftnote{1.35}$ without the
-correction. Their peak surface densities rise to $\draftnote{0.51}$ of the truth, compared with $\draftnote{0.44}$, but their masses
-stay at $\draftnote{0.57}$, compared with $\draftnote{0.60}$, because the compact cores are diluted in the coarse fits from which
-the factors are evaluated. The masses of the resolved cores are $\draftnote{1.01}$--$\draftnote{1.04}$ of the truth, compared with
+correction. Their peak surface densities rise to $\draftnote{0.48}$ of the truth, compared with $\draftnote{0.44}$, but their masses
+stay at $\draftnote{0.56}$, compared with $\draftnote{0.60}$, because the compact cores are diluted in the coarse fits from which
+the factors are evaluated. The masses of the resolved cores are $\draftnote{1.00}$--$\draftnote{1.01}$ of the truth, compared with
 $\draftnote{0.98}$--$\draftnote{1.01}$, and the total surface density of the region changes by less than $0.5$\%. The correction
 within \emph{hires} thus removes the broadening of compact structures, but it does not reduce the underestimation of their masses.
 Elsewhere in this paper, the final images $\Dim_{13.5}$ are corrected with $\mathcal{F}_{13.5}$, unless stated otherwise.}
@@ -639,9 +660,9 @@ The correction method is implemented in the \emph{Fortran} utility \emph{hicorre
 extraction method \emph{getsf} and is available on its webpage\footnote{\url{https://irfu.cea.fr/Pisp/alexander.menshchikov/} and\\
 \url{https://amenshch.github.io/getsf/}}. It corrects any surface density image given to it (Eq.~(\ref{eq:correction})). The
 \emph{hires} method \citep{Menshchikov2021method} and its script in \emph{getsf} were improved accordingly: \add{\emph{hires} now
-calls \emph{hicorrect} for its fits at the three coarse resolutions and multiplies all its surface densities by the factors of
-Eq.~(\ref{eq:hirescorr}). The uncorrected images, with or without the filtering of the temperatures, remain available as options of
-the script.}
+calls \emph{hicorrect} for its fits at the three coarse resolutions, multiplies all its surface densities by the factors of
+Eq.~(\ref{eq:hirescorr}), and suppresses the noise as described above. Each run gives the corrected and the uncorrected images at
+all resolutions, together with their ratios, the effective correction factors of the images.}
 
 \subsection{Requirements of the correction method}
 \label{sec:needs}
@@ -1010,8 +1031,9 @@ The correction leads to an improvement of the \emph{hires} method \citep{Menshch
 broadening of structures in its high-resolution images. \add{Applied to the surface densities of the fits at the coarse
 resolutions of \emph{hires}, it gives corrected images, in which cores, filaments, and fluctuations of the background become much
 sharper. On the simulated star-forming region, the half-maximum widths of compact cores at $O = 13.5{\arcsec}$ are recovered to
-$\draftnote{0.99}$ of the truth in the median, instead of $\draftnote{1.24}$ with the correction of the final image, whereas their
-masses remain underestimated as much.}
+$\draftnote{1.03}$ of the truth in the median, instead of $\draftnote{1.24}$ with the correction of the final image, whereas their
+masses remain underestimated as much. The noise that the correction factors of the finer fits would add to the images is removed
+by using these factors only for significant structures.}
 
 The crests of filaments remain underestimated by $6$--$22$\% and the centers of cores by $13$\% in the median, and more for
 unresolved cores and cores of high contrast, because they are colder than a uniform structure with the same surface density.
