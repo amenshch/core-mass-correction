@@ -667,11 +667,12 @@ then
     tbase=$subdir'/surface.density.r'${beam[nwaves]/./p}'.tbase'
     tfaint=$subdir'/surface.density.r'${beam[nwaves]/./p}'.tfaint'
     ('operate' ${oimage[nwaves]}'.r'${wave[nwaves]} d${wave[nwaves]} ${tempermf[nwaves]} -o $tbase $verb; echo $? > .rc) | 'tehi'
-    ('imgstat' save $tbase '-verb0'; echo $? > .rc) | 'tehi' >> $hell
-    read -r min max mea medbase rest < '.+imgstat1'; chk_rc; \rm -f '.+imgstat1' 2>$hell
+    ('imgstat' savein $tbase $surfdenmask '-verb0'; echo $? > .rc) | 'tehi' >> $hell     # median inside the observed area
+    read -r min max mea medbase rest < '.+imgstat2'; chk_rc; \rm -f '.+imgstat2' 2>$hell
     ('modfits' multiply 0 $tbase -o $tfaint $verb; echo $? > .rc) | 'tehi'
     ('modfits' add $medbase $tfaint -o $tfaint $verb; echo $? > .rc) | 'tehi'
     ('operate' $tfaint o $tbase -o $tfaint $verb; echo $? > .rc) | 'tehi'      # median where base <= median, else 0
+    ('operate' $tfaint x $surfdenmask -o $tfaint $verb; echo $? > .rc) | 'tehi'   # only inside the observed area
     for (( j=$nwaves; j >= $nwavefin; j-- ))
     do
       traw=${tempermf[j]}'.raw'; tdif=${tempermf[j]}'.dif'; twgt=${tempermf[j]}'.wgt'
@@ -735,11 +736,14 @@ then
   if [[ $blendterm == 'yes' ]]
   then
     faintmask=$subdir'/surface.density.r'${beam[nwaves]/./p}'.faintmask'      # removed at the end with the others
-    ('imgstat' save $loresden '-verb0'; echo $? > .rc) | 'tehi' >> $hell
-    read -r min max mea medbase rest < '.+imgstat1'; chk_rc; \rm -f '.+imgstat1' 2>$hell
+    ('imgstat' savein $loresden $surfdenmask '-verb0'; echo $? > .rc) | 'tehi' >> $hell  # median inside the observed area
+    read -r min max mea medbase rest < '.+imgstat2'; chk_rc; \rm -f '.+imgstat2' 2>$hell
     ('modfits' multiply 0 $loresden -o $faintmask $verb; echo $? > .rc) | 'tehi'
     ('modfits' add $medbase $faintmask -o $faintmask $verb; echo $? > .rc) | 'tehi'
     ('operate' $faintmask o $loresden -o $faintmask $verb; echo $? > .rc) | 'tehi'      # median where base <= median, else 0
+    ('operate' $faintmask x $surfdenmask -o $faintmask $verb; echo $? > .rc) | 'tehi'   # only inside the observed area; the blank
+                                                                                         # pixels around an irregular map would
+                                                                                         # otherwise fill the fainter half
   fi
   ip1=$(( nwaves + 1 )); beam[$ip1]=${beam[nwaves]}
   
