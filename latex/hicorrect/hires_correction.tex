@@ -691,10 +691,12 @@ Fig.~\ref{fig:valgrid} shows the radial profile of the error.}
 %%%%% Sect. 5.1 are from validate3_finRTlaw.txt, written by
 %%%%% validate_calib3.py on the subdivision grid: rows 'hicorrect2, fine' (factor at 13.5 arcsec) and 'hicorrect2, coarse' (36.3);
 %%%%% Center and 21 arcsec from the radial table at 3 and 21 arcsec; the footprint errors from the table of the misjudged footprint.
-%%%%% NUMBERS (2026-12-07): the row of the images corrected within hires from validate3_finRTlaw_new.txt (validate_calib3.py with
-%%%%% the row 'hires, corrected', which reads hi.surface.density.r13p5.correct.fits of hires complete -g0=10 on the subdivision
-%%%%% grid, and .nocorr.fits of complete-nosmooth-nocorr for the other rows; the other rows agree with validate3_finRTlaw.txt
-%%%%% within 0.003; the ring residual of Sect. 5.1 from its table 'ring minus center').
+%%%%% NUMBERS (2026-12-09): the row 'Improved' from validate3_finRTlaw_new.txt, row 'hires, corrected' (validate_calib3.py on
+%%%%% hi.surface.density.r13p5.correct.fits of the improved hires, complete -g0=10 with patches 0040, 0046, 0049, all 1815 nodes):
+%%%%% total 0.9840 (0.8995-1.0220), mass 0.9519 (0.6841-1.0981), radial residual -0.1301 at 3 and +0.0095 at 21 arcsec; ring minus
+%%%%% center +0.0627 (fraction above 0.1: 0.381), against +0.0898 (0.472) for 'hicorrect, fine' in validate3_finRTlaw.txt. The
+%%%%% other rows of this file are not used: they start from the uncorrected images of this run, whose temperatures are filtered
+%%%%% over one beam (uncorrected mass 0.579 instead of 0.629).
 %%%%% -----------------------------------------------------------------------------------------------------------------------------
 \caption{Validation of the correction method on the radiative transfer models of embedded spherical cores.}
 \label{tab:valgrid}
@@ -710,7 +712,7 @@ Fig.~\ref{fig:valgrid} shows the radial profile of the error.}
 \,$\Dim_{13.5}$                     & 0.78 (0.56--0.93) & 0.63 (0.46--0.86) &\!\!\! $-0.44$ &\!\!\! $-0.21$\,\\
 \,$\mathcal{F}_{13.5\,}\Dim_{13.5}$ & 0.99 (0.92--1.03) & 0.98 (0.75--1.11) &\!\!\! $-0.13$ &\!\!\! $0.02$\,\\
 \,$\mathcal{F}_{36.3\,}\Dim_{13.5}$ & 0.98 (0.90--1.02) & 0.93 (0.70--1.08) &\!\!\! $-0.16$ &\!\!\! $0.01$\,\\
-\,\add{Improved}                       & \add{0.99 (0.90--1.02)} & \add{0.97 (0.71--1.13)} &\!\!\! \add{$-0.11$} &\!\!\! \add{$0.01$}\,\\
+\,\add{Improved}                       & \add{0.98 (0.90--1.02)} & \add{0.95 (0.68--1.10)} &\!\!\! \add{$-0.13$} &\!\!\! \add{$0.01$}\,\\
 \noalign{\smallskip}
 \hline
 \end{tabular}
@@ -802,8 +804,8 @@ uniform envelope dominates, the corrected $\Sigma$ is overestimated by about $2$
 of Sect.~\ref{sec:diffuse} slightly over-corrects it.} An underestimation of $13$\% remains at the core centers. No correction that
 depends on the surface density alone can remove it, because the center of a core is colder than the center of a uniform structure
 with the same $\Sigma$, and $\Sigma$ does not reveal this. \add{The images of the improved \emph{hires} (Sect.~\ref{sec:apply}) give
-the same median total $\Sigma$ and mass within $1$\%, with profiles closer to the true shapes: the core centers are underestimated
-by $11$\%, and the ring of over-correction around them is about half as strong.}
+a median total $\Sigma$ and mass lower by $1$ and $3$\%, the same error at the core centers, and a ring of over-correction around
+them weaker by about $30$\%.}
 
 \add{The errors of individual models are larger: the corrected mass is underestimated by more than $25$\% for one-sixth of the cores
 and overestimated by more than $11$\% for another one-sixth. Cores with contrasts above $10$ (the ratio of the peak surface density
@@ -1645,7 +1647,7 @@ $\mathcal{F}_{13.5\,}\mathcal{D}_{13.5}$.}
 \label{app:othererr}
 
 %%\paragraph{\add{Radiation field.}}
-%%\label{sec:field}
+\label{sec:field}
 
 %%%%% -----------------------------------------------------------------------------------------------------------------------------
 %%%%% NUMBERS (2026-11-05): from Figure fig:fielderr (see the comment there).
@@ -1658,7 +1660,7 @@ $-19$ to $22$\%, respectively (Fig.~\ref{fig:fielderr}). The factor of $2.2$ als
 ${\sim}2$ for a cloud rich in filaments (Appendix~\ref{app:fieldest}).
 
 %%\paragraph{\add{Inclined layers and filaments.}}
-%%\label{sec:incl}
+\label{sec:incl}
 
 %%%%% -----------------------------------------------------------------------------------------------------------------------------
 %%%%% NUMBERS (2026-10-20): from python/paper_numbers/inclination_errors.py (the adopted factor of hicorrect2.py, G_0 = 10).
@@ -1673,7 +1675,7 @@ Both maxima lie between $3.2{\times}10^{21}$ and $10^{22}$\,cm$^{-2}$, just belo
 (Fig.~\ref{fig:relation}).
 
 %%\paragraph{\add{Floor temperature of shielded dust.}}
-%%\label{sec:floor}
+\label{sec:floor}
 
 The factor is very sensitive to the temperature $T_{\rm min} = 7.0$\,K that dust approaches when it is completely shielded
 (Eq.~(\ref{eq:law})). Lowering $T_{\rm min}$ by $1$\,K raises the factor by $30$\% at $10^{22}$\,cm$^{-2}$ and by $51$\% at
@@ -1684,7 +1686,7 @@ The error of $1$\,K adopted in Appendix~\ref{sec:accuracy} is comparable to the 
 changes of $T_{\rm min}$ with the field (Appendix~\ref{app:fieldR}).
 
 %%\paragraph{\add{Noise and calibration errors.}}
-%%\label{sec:calerr}
+\label{sec:calerr}
 
 The correction is insensitive to noise, because it multiplies each pixel by a factor that varies slowly with its $\Sigma_{\rm F}$,
 and it fits nothing: realistic Gaussian noise changed the total corrected surface density by less than $0.5$\%. A calibration error
@@ -1693,7 +1695,7 @@ waveband) changes the uncorrected $\Sigma$ by $16$--$18$\% and the corrected one
 by up to $1.4$ times only where $f$ rises steeply (around $\Sigma_{\rm F} \approx 10^{22}$\,cm$^{-2}$).
 
 %%\paragraph{\add{Internally heated sources.}}
-%%\label{sec:notdo}
+\label{sec:notdo}
 
 The calibration assumes external heating, with the temperature decreasing inward. A line of sight through a protostar crosses an
 internal heating source, around which the temperature increases inward, and the accuracy of the correction there is unknown. To
