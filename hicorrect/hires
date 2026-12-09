@@ -923,6 +923,14 @@ then
       then
         cratio=$subdir'/surface.density.r'${beam[i]/./p}'.cratio'
         ('operate' $hiresdenx % $hiresdeux -o $cratio $verb; echo $? > .rc) | 'tehi'
+
+# The factors of all levels are above 1, so the correction never lowers the surface density. A ratio below 1 appears only where
+# the fitted surface density has an artificial depression, as the fits often have near bright peaks: there the factor is lower
+# than around, and the corrected terms deepen the depression (down to 0.66 in the Aquila cloud). The ratio is therefore clipped
+# at 1 before the filtering.
+
+        ('modfits' nanzero $cratio -o $cratio $verb; echo $? > .rc) | 'tehi'
+        ('modfits' minimum 1 n $cratio -o $cratio $verb; echo $? > .rc) | 'tehi'
         ('imgstat' median 1 $cratio $surfdenmask -o $cratio $verb; echo $? > .rc) | 'tehi'
         \rm -f '.+imgstat2' 2>$hell
         ('operate' $hiresdeux x $cratio -o $hiresdenx $verb; echo $? > .rc) | 'tehi'

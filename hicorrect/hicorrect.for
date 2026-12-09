@@ -296,8 +296,10 @@
 
 ! The dense part of the factor of the fits of hires at 160-350 and 160-250 um (sets 6 and 7), measured on the radiative transfer
 ! models of the grid in the field G_0 = 10 (harvest_gfield.py, make_gfield.py). Without 500 um, and even more without 350 um, the
-! fit of a centrally concentrated core is warmed by its outer layers much more than that of a uniform body of the same fitted
-! surface density, so the analytic relation of uniform bodies overestimates the factor of the cores, by up to 30 percent for
+! fitted surface density of dense material depends strongly on the temperatures along the line of sight: the cold interior of a
+! dense uniform body contributes little at 160-250 um, so its fitted surface density rises slowly with the true one, whereas the
+! models give higher fitted surface densities for the same true one. The analytic relation of uniform bodies therefore
+! overestimates the factor of the cores, by up to 30 percent for
 ! 160-250 um above 10^22 cm^-2 (for 160-500 um it stays within a few percent, and its relation is kept). The pixels of all models
 ! are binned in their true surface density (bins of 0.05 dex), and the mean ln f is smoothed against the mean log10 of the fitted
 ! surface density by a local linear fit with Gaussian weights 0.1 dex wide times the square root of the number of pixels, as for
