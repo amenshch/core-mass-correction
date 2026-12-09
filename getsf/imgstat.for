@@ -13,7 +13,7 @@
 
        logical       lfnam1, lfnam2, lunix, linsave, lsaveinmask, lstd, lmedimage, lmeaimage, lhilog, llolog
      &             , lmedian, lpdf, lpdflin, lpdflog, lpdfpos, ltiming, lmedapprox, lringwin, lskeimage, lkurimage, lmodimage, lplus
-     &             , lmaxmin, ldone, inellipse
+     &             , lmaxmin, ldone, inellipse, lnoiimage
                                                                                                                         
        integer       infu, iotty, iolog, nfu
 
@@ -37,6 +37,7 @@
      &             , nbins, nxy, fnlen1, fnlen2, ion, nto, m, n, npx, irc, ico, nedge, im1, jm1, ip1, jp1, lb, nm, kk, npp1, lenimg
      &             , lenmsk, npoints, nbinslo, nbinshi, ncx, ncy, imax2, jmax2, npmx, n1, n2, m1, m2, wchours, wcmins !,ir, nrmax
      &             , wcsecs, cpuhours, cpumins, cpusecs, ndc, ndw, nxco, nyco, nn, mm, iml, ipl, jml, jpl, icd, iar, npxstat
+     &             , nstep, ngx, ngy, ic, jc, ngood
 
        real          fitsvers
        real*8        timer, selectk, medapprox, modeapprox, wave, ra, dec, beam, sigma1, funmin1, funmax1, funmin2, funmax2, fmean2
@@ -52,6 +53,9 @@
        integer, allocatable :: cimask(:,:)
        real*8, allocatable :: fun1(:,:), fun2(:,:), funstd(:,:), funm(:,:), funpdf(:,:), funone(:), funint(:), plane(:), funx(:)
      &                      , funbin(:,:)  !!, rad(:), npts(:), funmean(:), fun1mean(:,:)
+       real*8, allocatable :: gnoise(:,:)
+       integer, allocatable :: igx(:), igy(:)
+       real*8        gmed, tt, uu
 
        parameter   ( sq_arcsecs_per_sterad = 3282.80635d0 * 3600.0d0**2, pc = 3.085678d18, amu = 1.6605402D-24, muH2 = 2.8d0
      &             , xau = 1.4959787e+13, Msun = 1.9891d33, almostzero = 1.0d-20, ltiming = .true., dot = '•' )
@@ -168,6 +172,7 @@
          write (iotty,'(a)') ' mean [+|-]<npts> ........... mean-filter image using a window with R=<npts>'
          write (iotty,'(a)') ' skewness <npts> ............ image of skewness using a window with R=<npts>'
          write (iotty,'(a)') ' kurtosis <npts> ............ image of kurtosis using a window with R=<npts>'
+         write (iotty,'(a)') ' noise <npts> ............... image of local noise (1.4826 MAD) with R=<npts>'
          write (iotty,'(a)') ' pdf [+|-]<pdfbin> .......... compute pixel distribution function (histogram)'
          write (iotty,'(a)') ' maxmin <max> <min> ......... compute statistics within the limits and save'
          write (iotty,'( )')   
@@ -198,6 +203,7 @@
        lmeaimage = .false.
        lskeimage = .false.
        lkurimage = .false.
+       lnoiimage = .false.
        lpdf = .false.
        linsave = .false.
        lsaveinmask = .false.
@@ -219,7 +225,7 @@
        if (arg1(1:ia1) .ne. 'save' .and. arg1(1:ia1) .ne. 'savein' .and. arg1(1:ia1) .ne. 'stdev' .and. 
      &     arg1(1:ia1) .ne. 'median' .and. arg1(1:ia1) .ne. 'medbin' .and. arg1(1:ia1) .ne. 'mode' .and.
      &     arg1(1:ia1) .ne. 'mean' .and. arg1(1:ia1) .ne. 'skewness' .and. arg1(1:ia1) .ne. 'kurtosis' .and.
-     &     arg1(1:ia1) .ne. 'maxmin' .and. .not.lfnam1) then
+     &     arg1(1:ia1) .ne. 'maxmin' .and. arg1(1:ia1) .ne. 'noise' .and. .not.lfnam1) then
          write (iotty,'(/a)') '   IMGSTAT: ERROR: Wrong action or file name: '''//arg1(1:ia1)//''''
          stop 99
        endif
@@ -252,6 +258,9 @@
        endif
        if (arg1(1:ia1) .eq. 'skewness') then
          lskeimage = .true.
+       endif
+       if (arg1(1:ia1) .eq. 'noise') then
+         lnoiimage = .true.
        endif
        if (arg1(1:ia1) .eq. 'kurtosis') then
          lkurimage = .true.
@@ -286,7 +295,7 @@
          arg4 = arg7
          arg5 = arg8
          arg6 = arg9
-       elseif (lmodimage .or. lmedimage .or. lmeaimage .or. lskeimage .or. lkurimage) then       
+       elseif (lmodimage .or. lmedimage .or. lmeaimage .or. lskeimage .or. lkurimage .or. lnoiimage) then       
          ia3 = lastc ( arg3 )
          if (ia3 .eq. 0) then
            write (iotty,'(/a)') '   IMGSTAT: ERROR: Too few command line parameters.'
@@ -551,7 +560,8 @@
        
 ! Compute statistics only if production of stdev or median images was not requested.
 
-       if (.not.lstd .and. .not.lmodimage .and. .not.lmedimage .and. .not.lmeaimage .and. .not.lskeimage .and. .not.lkurimage) then
+       if (.not.lstd .and. .not.lmodimage .and. .not.lmedimage .and. .not.lmeaimage .and. .not.lskeimage .and. .not.lkurimage
+     &     .and. .not.lnoiimage) then
          npxstat = 0
          totsum2 = 0.0d0
          funmin2 = 1.0d+30
@@ -1399,6 +1409,117 @@
          deallocate ( funstd, cimask )
        endif
        
+! Computing and writing an image of the local noise: 1.4826 times the median absolute deviation from the median of the pixels
+! inside the mask within a circular window of radius <npts>, evaluated on a grid with a step of half the radius and interpolated
+! bilinearly between its nodes (outside the mask the image is zero). Unlike a global estimate, it does not depend on the extent
+! of the image, and the grid makes it fast for large windows. Nodes with fewer than 20 pixels in their window take the median of
+! the other nodes.
+
+       if (lnoiimage) then
+         allocate ( funm(nx1,ny1), funx((2*npoints+1)**2), stat=irc )
+         if (irc .ne. 0) then
+           write (iotty,'(/a)') '   IMGSTAT: ERROR: Trouble allocating memory (180).'
+           stop 180
+         endif
+         nstep = max ( npoints / 2, 1 )
+         ngx = (nx1 - 1) / nstep + 2
+         ngy = (ny1 - 1) / nstep + 2
+         allocate ( gnoise(ngx,ngy), igx(ngx), igy(ngy), stat=irc )
+         if (irc .ne. 0) then
+           write (iotty,'(/a)') '   IMGSTAT: ERROR: Trouble allocating memory (190).'
+           stop 190
+         endif
+         do k=1,ngx
+           igx(k) = min ( 1 + (k - 1) * nstep, nx1 )
+         enddo
+         do l=1,ngy
+           igy(l) = min ( 1 + (l - 1) * nstep, ny1 )
+         enddo
+         rw2 = (dble ( npoints ) + 0.5d0)**2
+         if (cverbose .eq. '-verb2') write (iotty,'(a,i5,a,i4,a)') '   Local noise within a circular window of R =', npoints
+     &                                                          , ' pixels on a grid with a step of', nstep, ' pixels'
+         ngood = 0
+         do l=1,ngy
+           jc = igy(l)
+           do k=1,ngx
+             ic = igx(k)
+             nm = 0
+             do n=max(jc-npoints,1),min(jc+npoints,ny1)
+               do m=max(ic-npoints,1),min(ic+npoints,nx1)
+                 if (fun2(m,n) .gt. almostzero .and. dble ( (m - ic)**2 + (n - jc)**2 ) .le. rw2) then
+                   nm = nm + 1
+                   funx(nm) = fun1(m,n)
+                 endif
+               enddo
+             enddo
+             if (nm .ge. 20) then
+               gmed = selectk ( (nm + 1) / 2, nm, funx )
+               do kk=1,nm
+                 funx(kk) = abs ( funx(kk) - gmed )
+               enddo
+               gnoise(k,l) = 1.4826d0 * selectk ( (nm + 1) / 2, nm, funx )
+               ngood = ngood + 1
+             else
+               gnoise(k,l) = -1.0d0
+             endif
+           enddo
+         enddo
+         if (ngood .eq. 0) then
+           write (iotty,'(/a)') '   IMGSTAT: ERROR: Too few pixels inside the mask for the local noise.'
+           stop 99
+         endif
+         if (ngood .lt. ngx * ngy) then
+           nm = 0
+           do l=1,ngy
+             do k=1,ngx
+               if (gnoise(k,l) .ge. 0.0d0) then
+                 nm = nm + 1
+                 funx(min(nm,size(funx))) = gnoise(k,l)
+               endif
+             enddo
+           enddo
+           nm = min ( nm, size ( funx ) )
+           gmed = selectk ( (nm + 1) / 2, nm, funx )
+           do l=1,ngy
+             do k=1,ngx
+               if (gnoise(k,l) .lt. 0.0d0) gnoise(k,l) = gmed
+             enddo
+           enddo
+         endif
+         do j=1,ny1
+           l = min ( (j - 1) / nstep + 1, ngy - 1 )
+           uu = 0.0d0
+           if (igy(l+1) .gt. igy(l)) uu = dble ( j - igy(l) ) / dble ( igy(l+1) - igy(l) )
+           do i=1,nx1
+             k = min ( (i - 1) / nstep + 1, ngx - 1 )
+             tt = 0.0d0
+             if (igx(k+1) .gt. igx(k)) tt = dble ( i - igx(k) ) / dble ( igx(k+1) - igx(k) )
+             if (fun2(i,j) .gt. almostzero) then
+               funm(i,j) = (1.0d0 - tt) * (1.0d0 - uu) * gnoise(k,l) + tt * (1.0d0 - uu) * gnoise(k+1,l)
+     &                   + (1.0d0 - tt) * uu * gnoise(k,l+1) + tt * uu * gnoise(k+1,l+1)
+             else
+               funm(i,j) = 0.0d0
+             endif
+           enddo
+         enddo
+         if (ion .eq. 0) then
+           outfits = imagename(1:lenimg)
+           iof = lastc ( outfits )
+           if (outfits(max(iof-4,1):iof) .eq. '.fits') outfits = outfits(1:iof-5)
+           iof = lastc ( outfits )
+           write (cpmx,'(i4.4)') 2 * npoints + 1
+           outfits = outfits(1:iof)//'.noi'//cpmx//'.fits'
+         else
+           outfits = outname(1:ion)
+         endif
+         iof = lastc ( outfits )
+         if (cverbose .eq. '-verb2') write (iotty,'(/a)') '   Writing local noise image '''//outfits(1:iof)//''''
+         call wfits ( cfitsversion, nx1, ny1, bunit, ctype1, ctype2, crpix1, crpix2, crval1, crval2, funm, dx1, dy1, object
+     &              , crval1, crval2, outfits(1:iof), cdate, ctime, creator, beam, blank, crota1, crota2, cd11, cd12, cd21, cd22
+     &              , equinox, bzero, bscale, wave, datamin, datamax, history )
+         deallocate ( funm, funx, gnoise, igx, igy )
+       endif
+
 ! Computing and writing median- or mean- filtered image.
 
        if (lmodimage .or. lmedimage .or. lmeaimage .or. lskeimage .or. lkurimage) then
