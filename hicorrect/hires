@@ -338,9 +338,9 @@ then
           then 'ERROR' "Environment variable $kname with the path to the kernel image is not set" \
                        'Set it (and export it) or run without the "kern" option'
           fi
-          printlh; printlh ' ~> CONVOLVING TO THE '${wave[i]}' MICRON IMAGE RESOLUTION... ('`basename "$exponent"`')'
+          printlh; printlh ' ~> CONVOLVING TO THE '${wave[i]}' µm IMAGE RESOLUTION... ('`basename "$exponent"`')'
         else
-          printlh; printlh ' ~> CONVOLVING TO THE '${wave[i]}' MICRON IMAGE RESOLUTION...'
+          printlh; printlh ' ~> CONVOLVING TO THE '${wave[i]}' µm IMAGE RESOLUTION...'
         fi
         'convolve' ${beam[j]} ${beam[i]} "$exponent" ${oimage[j]}'.r'${wave[i]} $surfdenmask -o ${oimage[j]}'.r'${wave[i]} '-verb1'; chk_rc
         ('operate' ${oimage[j]}'.r'${wave[i]} x $surfdenmask -o ${oimage[j]}'.r'${wave[i]} $verb; echo $? > .rc) | 'tehi'
@@ -357,7 +357,7 @@ then
       print "#"                                                         > $config
       print "# CONFIGURATION FOR FITFLUXES (CREATED BY $scriptnameup)" >> $config
       print "#"                                                        >> $config
-      print "#  WAVE  BEAM  OFFSET  IMAGE (WITH OFFSET ADDED)   {+/-, microns, arcsecs, MJy/sr, files}" >> $config
+      print "#  WAVE  BEAM  OFFSET  IMAGE (WITH OFFSET ADDED)   {+/-, µm, arcsecs, MJy/sr, files}" >> $config
       print "#"                                                        >> $config
       for (( j=1; j <= $i; j++ ))
       do

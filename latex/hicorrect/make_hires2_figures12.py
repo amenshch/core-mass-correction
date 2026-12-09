@@ -1666,7 +1666,7 @@ def fig_aquila(out="fig_aquila.pdf"):
     ext = [-n * PIX / 120.0, n * PIX / 120.0] * 2
     tv = tt[np.isfinite(tt) & (tt > 0.0)]
     tlo, thi = np.percentile(tv, [0.0, 99.5])
-    tlo = 9.7
+    tlo = 8.0
 
     fig = plt.figure(figsize=(7.1, 6.9))
     gs = fig.add_gridspec(2, 2, wspace=0.075, hspace=0.0, left=0.010, right=0.940, bottom=0.015, top=0.955)
@@ -1697,9 +1697,9 @@ def fig_aquila(out="fig_aquila.pdf"):
         cb.ax.tick_params(which='major', length=4.0)
         cb.ax.tick_params(which='minor', length=2.8)
         if k == 3:
-            cb.set_ticks([9.7, 10, 12, 14, 16, 18, 20, 22])
+            cb.set_ticks([8.0, 9.0, 10, 12, 14, 16, 18, 20, 22])
             cb.ax.yaxis.set_major_formatter(matplotlib.ticker.FormatStrFormatter("%g"))
-            cb.ax.yaxis.set_minor_locator(matplotlib.ticker.FixedLocator(np.arange(9.0, 22.0, 1.0)))
+            cb.ax.yaxis.set_minor_locator(matplotlib.ticker.FixedLocator(np.arange(8.0, 22.0, 1.0)))
                         
     fig.savefig(out)
     plt.close(fig)
