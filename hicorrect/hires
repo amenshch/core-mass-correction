@@ -770,12 +770,14 @@ then
 # the noise of the images into a noise of the corrected terms (in the Aquila images, it nearly triples the pixel noise of the
 # corrected image). Besides the term corrected with the factor of its level (dfine), the uncorrected term (dunc) and the term
 # corrected with the factor of the coarsest level (dbase) are made, and dfine is replaced with dbase + w (dfine - dbase), where w
-# goes from 0 to 1 as |dsig| goes from 3 to 6 times its noise sigma, 1.4826 times the median absolute deviation of dsig over the
-# fainter half of the base image (faintmask), where dsig is dunc averaged within a radius of 0.75 beam of its level. The averaging
-# passes the significance of structures of the size of the beam, but not that of the noise of single pixels of the observed image
-# at 160 µm, which the factor of the finest level would otherwise turn into spikes of one or two (original) pixels; it also makes
-# the spikes less sensitive to the noise estimate, which depends on the extent of the image (in a field three times larger, the
-# fainter half is smoother and sigma is about half as large). The structures keep the factor of their level, while the noise gets that of the
+# goes from 0 to 1 as |dsig| goes from 3 to 6 times the noise sigma, where dsig is dunc averaged within a radius of 0.75 beam of
+# its level. The averaging passes the significance of structures of the size of the beam, but not that of the noise of single
+# pixels of the observed image at 160 µm, which the factor of the finest level would otherwise turn into spikes of one or two
+# (original) pixels. The noise sigma is 1.4826 times the median absolute deviation of the pixel-scale residual dunc - dsig over
+# the fainter half of the base image (faintmask). The residual is dominated by the noise of the images, whereas dsig itself, or
+# dunc, also contains the faint structures of the cloud, which differ from field to field: in an Aquila field three times larger,
+# the fainter half is smoother and their deviation is about half as large, which made the factors depend on the extent of the
+# image (the pixel-scale noise changes much less). The structures keep the factor of their level, while the noise gets that of the
 # coarsest level. The thresholds were chosen on the simulated star-forming region with noise added and on an Aquila sub-field;
 # larger ones begin to broaden compact cores again. They are fixed.
 
@@ -822,9 +824,10 @@ then
           'CALCULATE' radsig "3/4*${beam[i]}/$dxas" 2
           ('imgstat' mean $radsig $dunc $surfdenmask -o $dsig $verb; echo $? > .rc) | 'tehi'      # coherent structures only
           \rm -f '.+imgstat2' 2>$hell
-          ('imgstat' savein $dsig $faintmask '-verb0'; echo $? > .rc) | 'tehi' >> $hell
+          ('operate' $dunc - $dsig -o $wimg $verb; echo $? > .rc) | 'tehi'               # pixel-scale residual
+          ('imgstat' savein $wimg $faintmask '-verb0'; echo $? > .rc) | 'tehi' >> $hell
           read -r min max mea medu rest < '.+imgstat2'; chk_rc; \rm -f '.+imgstat2' 2>$hell
-          ('modfits' subtract $medu $dsig -o $wimg $verb; echo $? > .rc) | 'tehi'
+          ('modfits' subtract $medu $wimg -o $wimg $verb; echo $? > .rc) | 'tehi'
           ('modfits' abs $wimg -o $wimg $verb; echo $? > .rc) | 'tehi'
           ('imgstat' savein $wimg $faintmask '-verb0'; echo $? > .rc) | 'tehi' >> $hell
           read -r min max mea madu rest < '.+imgstat2'; chk_rc; \rm -f '.+imgstat2' 2>$hell
