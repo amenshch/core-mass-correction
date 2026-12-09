@@ -56,6 +56,8 @@ surface density at the fine resolution in three forms.
   (within 3 arcsec), the ring residual (between 0.5 and 1.5 r_h) and the largest residual of the radial profile within 3 r_h. They
   allow the results to be split by the size of the core.
 
+  The nodes that cannot be measured are listed in <output file>.skipped.txt, one line per node with the reason.
+
 Requires hicorrect.py (or the earlier hicorrect2.py) and hicorrect3.py in the same directory, and the harvested calibration table.
 
 Usage:
@@ -207,10 +209,11 @@ def main():
     perfoot = []                          # node, contrast, peak contrast, footprint radius, mass ratios of KEYS at each FOOTSHIFT
     used = 0
     skipped = {}
+    skiplist = []
     for nd in nodes:
         info = resolve(nd)
         if isinstance(info, str):
-            skipped[info] = skipped.get(info, 0) + 1
+            skipped[info] = skipped.get(info, 0) + 1; skiplist.append((os.path.relpath(nd, root), info))
             continue
         try:
             sf, sc = getdata(info["sd_f"]), getdata(info["sd_c"])
@@ -218,7 +221,7 @@ def main():
             sh = getdata(info["sd_h"]) if info["sd_h"] is not None else np.full(sf.shape, np.nan)
         except Exception as exc:
             why = "unreadable image (%s)" % type(exc).__name__
-            skipped[why] = skipped.get(why, 0) + 1
+            skipped[why] = skipped.get(why, 0) + 1; skiplist.append((os.path.relpath(nd, root), why))
             continue
         valid = (sf > 0.0) & (sc > 0.0) & (tf > 0.0) & (tr > 0.0)
         valid &= np.isfinite(sf) & np.isfinite(sc) & np.isfinite(tf) & np.isfinite(tr)
@@ -226,7 +229,7 @@ def main():
         good = valid & inmask
         if good.sum() < 100:
             why = "fewer than 100 valid pixels in the mask"
-            skipped[why] = skipped.get(why, 0) + 1
+            skipped[why] = skipped.get(why, 0) + 1; skiplist.append((os.path.relpath(nd, root), why))
             continue
         sf1, sc1, tf1 = np.where(valid, sf, 1.0e21), np.where(valid, sc, 1.0e21), np.where(valid, tf, 14.0)
         fc = np.interp(np.log10(sc1), np.log10(fitted), factor, left=factor[0], right=factor[-1])
@@ -292,6 +295,10 @@ def main():
         print("\n nodes not measured:")
         for why, n in sorted(skipped.items(), key=lambda x: -x[1]):
             print("   %6d  %s" % (n, why))
+        with open(out + ".skipped.txt", "w") as fh:
+            for nd, why in skiplist:
+                fh.write("%s  %s\n" % (nd, why))
+        print(" the nodes not measured are listed in %s.skipped.txt" % out)
     if used == 0:
         print("\n no node could be measured; nothing is written")
         return
