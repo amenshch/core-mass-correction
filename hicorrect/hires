@@ -653,11 +653,13 @@ then
 
 # With the correction (complete), the filtering is blended with the unfiltered temperatures, as the terms are blended below: the
 # fitted temperature is kept where its difference from the filtered one is significant against the noise of that difference in
-# the fainter half of the base image, w = (|dT| / sigma - 3) / 3 clipped to 0-1, T = T_filtered + w dT, sigma = 1.4826 MAD. Real
-# temperature structures, such as the cold centers of compact cores, keep their fitted temperatures, and only the noise is
-# filtered. On the simulated star-forming region, this raises the peaks of barely resolved cores from 0.48 to 0.59 of the truth and
-# their masses from 0.56 to 0.66, and in the Aquila sub-field the noise of the corrected image rises only from 1.16 to 1.18%.
-# Without noise in the fainter half (a noiseless model), the fitted temperatures are used without filtering.
+# the fainter half of the base image, w = (|dT| / sigma - 3) / 3 clipped to 0-1, T = T_filtered + w dT, sigma = 1.4826 MAD. The
+# difference dT is first averaged over the radius of the filter (half a beam), so that only spatially coherent differences pass:
+# the fitted temperatures of single pixels, amplified by the factors, would otherwise leave spikes of one or two pixels. Real
+# temperature structures, such as the cold centers of compact cores, keep most of their fitted temperatures. On the simulated
+# star-forming region with Aquila-like noise, this raises the peaks of barely resolved cores from 0.44 to 0.55 of the truth and
+# their masses from 0.53 to 0.61, with the noise of the corrected Aquila sub-field unchanged (1.15%). Without noise in the fainter
+# half (a noiseless model), the fitted temperatures are used without filtering.
 
   if [[ $blendterm == 'yes' ]]
   then
@@ -673,6 +675,9 @@ then
     do
       traw=${tempermf[j]}'.raw'; tdif=${tempermf[j]}'.dif'; twgt=${tempermf[j]}'.wgt'
       ('operate' $traw - ${tempermf[j]} -o $tdif $verb; echo $? > .rc) | 'tehi'
+      'CALCULATE' radmea "1/2*${beam[j]}/$dxas" 2
+      ('imgstat' mean $radmea $tdif $surfdenmask -o $tdif $verb; echo $? > .rc) | 'tehi'     # coherent differences only
+      \rm -f '.+imgstat2' 2>$hell
       ('imgstat' savein $tdif $tfaint '-verb0'; echo $? > .rc) | 'tehi' >> $hell
       read -r min max mea medt rest < '.+imgstat2'; chk_rc; \rm -f '.+imgstat2' 2>$hell
       ('modfits' subtract $medt $tdif -o $twgt $verb; echo $? > .rc) | 'tehi'
