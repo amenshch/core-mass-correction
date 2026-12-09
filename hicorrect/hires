@@ -663,6 +663,7 @@ then
 
   if [[ $blendterm == 'yes' ]]
   then
+    printlh
     tbase=$subdir'/surface.density.r'${beam[nwaves]/./p}'.tbase'
     tfaint=$subdir'/surface.density.r'${beam[nwaves]/./p}'.tfaint'
     ('operate' ${oimage[nwaves]}'.r'${wave[nwaves]} d${wave[nwaves]} ${tempermf[nwaves]} -o $tbase $verb; echo $? > .rc) | 'tehi'
