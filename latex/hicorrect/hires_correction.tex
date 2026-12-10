@@ -615,8 +615,9 @@ shorter wavelengths by much more than $\mathcal{F}_{n}$. The factors of the two 
 models of the grid above $5{\times}10^{21}$\,cm$^{-2}$, and their field factors were measured on the models as well, because the
 relations of uniform bodies do not hold for these sets of wavebands (Appendix~\ref{app:hires}). The factors of the finer fits
 are larger than those of the coarsest one, and they would amplify the noise of the images. The fitted temperatures are therefore
-filtered over one beam, the factors of the finer fits are applied only to the significant structures of their differential terms,
-and the ratio of the corrected to the uncorrected image is filtered over $3{\times}3$ pixels (Appendix~\ref{app:hiresnoise}).
+filtered except for their significant structures, the factors of the finer fits are applied only to the significant structures of
+their differential terms, and the ratio of the corrected to the uncorrected image is limited to at least $1$ and filtered over
+$3{\times}3$ pixels (Appendix~\ref{app:hiresnoise}).
 Unless it is given, $G_0$ is estimated at the coarsest resolution (Appendix~\ref{app:fieldest}) and used at all three.}
 
 \add{On the simulated star-forming region (Sect.~\ref{sec:modcloud}), the improved \emph{hires} restores the median half-maximum
@@ -1482,22 +1483,27 @@ $52$\% and $128$\%.}
 \add{The factors of the two finer fits are up to about $2.5$ times those of the coarsest fit (Fig.~\ref{fig:hiresfits}a), and
 they vary from pixel to pixel with the noise of the fitted
 temperatures, which they would amplify in the differences of Eq.~(\ref{eq:hirescorr}). Three steps prevent this. First, the
-temperatures $\mathcal{T}_{n}$ are filtered over one beam, with a median and then a mean filter. Second, the differential term
+temperatures $\mathcal{T}_{n}$ are filtered over one beam, with a median and then a mean filter, and their differences from the
+fitted ones, averaged within $0.75$ beam, are restored where they are significant, as below; noise of single pixels is removed,
+whereas real temperature structures, such as cold centers of compact cores, are kept. Second, the differential term
 $\Delta_{n}$ of each finer fit is blended with the same term $\Delta_{36.3}$ corrected with the factors of the coarsest fit,
 \begin{equation}
   \Delta = \Delta_{36.3} + w\,(\Delta_{n} - \Delta_{36.3}),
 \label{eq:blend}
 \end{equation}
-where the weight $w$ grows linearly from $0$ to $1$ as the absolute value of the uncorrected term $\Delta_{\rm U}$ grows from
-$3\sigma_{\rm U}$ to $6\sigma_{\rm U}$. The noise $\sigma_{\rm U}$ is the standard deviation of $\Delta_{\rm U}$, estimated from the
-median of $|\Delta_{\rm U} - \tilde{\Delta}_{\rm U}|$ over the fainter half of the base image ($\tilde{\Delta}_{\rm U}$ is the
-median of $\Delta_{\rm U}$ there), which for Gaussian noise is $0.6745\,\sigma_{\rm U}$ and is little affected by the structures.
-Significant structures thus keep the factors of their own fits, whereas the noise gets the smoother factors of the coarsest fit.
-Third, the ratio of the corrected to the uncorrected image is filtered with a median over $3{\times}3$ pixels, which removes the
-spikes of one or two pixels left where the noise makes the fitted temperatures too cold. In the images of \object{Aquila}
-(Sect.~\ref{sec:aquila}), the pixel noise in the faintest $40$\% of the image is then $0.9$\% of the corrected surface density,
-compared with $0.8$\% without the correction, whereas without the last two steps a reconstruction of \emph{hires} in Python gives
-nearly $3$ times the noise of the uncorrected image. On the simulated
+where the weight $w$ grows linearly from $0$ to $1$ as the absolute value of the uncorrected term $\Delta_{\rm U}$, averaged within
+$0.75$ beam to suppress the noise of single pixels, grows from $3\sigma_{\rm U}$ to $6\sigma_{\rm U}$. The noise $\sigma_{\rm U}$ is
+the standard deviation of the pixel-scale residual of $\Delta_{\rm U}$ (its difference from the average), estimated from the median
+of the absolute deviations over the fainter half of the observed area, which for Gaussian noise is $0.6745\,\sigma_{\rm U}$. The
+residual, unlike $\Delta_{\rm U}$ itself, contains little of the faint structures of the cloud, so that the results hardly depend
+on the extent of the image. Significant structures thus keep the factors of their own fits, whereas the noise gets the smoother
+factors of the coarsest fit. Third, the ratio of the corrected to the uncorrected image is limited to at least $1$ (all factors
+exceed $1$), which prevents the correction from deepening artificial depressions of the fitted surface densities near bright peaks,
+and it is filtered with a median over $3{\times}3$ pixels, which removes the remaining spikes of one or two pixels. In the images of
+\object{Aquila} (Sect.~\ref{sec:aquila}), the pixel noise in the faintest $40$\% of the image is then $\draftnote{0.9}$\% of the
+corrected surface density, compared with $\draftnote{0.8}$\% without the correction, whereas without the last two steps a
+reconstruction of \emph{hires} in Python gives nearly $3$ times the noise of the uncorrected image. In Aquila fields from
+$625{\times}625$ pixels to the entire map, the correction factors differ by less than about $6$\%. On the simulated
 star-forming region with noise added at levels up to four times that of \object{Aquila}, lower thresholds left more noise, and
 higher ones broadened the barely resolved cores again.}
 
