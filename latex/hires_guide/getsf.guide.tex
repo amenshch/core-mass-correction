@@ -907,14 +907,17 @@ resolutions \citep{Men'shchikov2027hicorrect}.
 
 The correction factors of the finer resolutions are larger than those of the coarsest one (up to ${\sim}5$ for the fit of
 160--250\,$\mu$m), and they vary from pixel to pixel with the noise of the fits. Three steps prevent them from amplifying the noise
-of the observed images. First, the fitted temperatures are filtered with a median and then a mean filter over one beam. Second,
-each differential term of a finer resolution is blended from two versions, one corrected with the factors of its own resolution and
-one with those of the coarsest resolution. The first version is used where the uncorrected term exceeds 6 times its noise, the
-second where it is below 3 times its noise, and a linear mixture of the two in between; the noise is estimated over the fainter
-half of the image. Structures thus keep the factors of their own resolutions, while the noise gets only the smoother factors of the
-coarsest resolution. Third, the ratio of the corrected to the
-uncorrected surface density is filtered with a median over $3{\times}3$ pixels, which removes isolated spikes of one or two pixels
-left by the noise of the fitted temperatures. The following images are created:\\
+of the observed images. First, the fitted temperatures are filtered with a median and then a mean filter over one beam, and their
+differences from the filtered ones, averaged within 0.75 beam, are restored where they are significant, so that real temperature
+structures, such as cold centers of cores, are kept while the noise is filtered. Second, each differential term of a finer
+resolution is blended from two versions, one corrected with the factors of its own resolution and one with those of the coarsest
+resolution. The first version is used where the uncorrected term, averaged within 0.75 beam, exceeds 6 times the noise, the second
+where it is below 3 times the noise, and a linear mixture of the two in between; the noise is that of the pixel-scale residual of
+the term, estimated over the fainter half of the observed area. Structures thus keep the factors of their own resolutions, while
+the noise gets only the smoother factors of the coarsest resolution, and the result hardly depends on the extent of the image.
+Third, the ratio of the corrected to the uncorrected surface density is limited to be at least 1 (all correction factors exceed 1)
+and filtered with a median over $3{\times}3$ pixels, which removes isolated spikes of one or two pixels and the deepening of
+artificial depressions of the fitted surface densities near bright peaks. The following images are created:\\
 %----------------------------------------------------------------------------------------------------------------------------------
 \vspace{-2mm}\noindent\\
 {\small\verb!hi.surface.density.rRRR.correct.fits!} $\,\,\leadsto$ corrected surface density at the resolution \verb!RRR!\\
