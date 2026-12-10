@@ -894,6 +894,25 @@ then
       fi
     done
 
+# Next to very bright and narrow peaks, the convolution in the differential terms spreads the peak into its neighbors, and the
+# negative terms of the 250 and 350 um levels can exceed the image of the coarser level, which made the surface densities negative
+# there (by -1.5e21 cm^-2 next to a peak in W3). Each term is therefore limited from below, so that a level can be at most 4 times
+# lower than the image accumulated from the coarser levels: term = max { term, -0.75 * max { accum, 0 } }, computed as
+# max { term + 0.75 accum, 0 } - 0.75 accum. On the simulated star-forming region and the models of cores no pixel is limited.
+
+    for acc in $hiresden $hiresdeu
+    do
+      if [[ $acc == $hiresden ]]; then term=$monosdav; else term=$monosdav'.u'; fi
+      if [[ $acc == $hiresdeu && $tcorrect != 'yes' ]]; then continue; fi
+      alim=$subdir'/hi.surface.density.alim'
+      ('modfits' minimum 0 n $acc -o $alim $verb; echo $? > .rc) | 'tehi'                 # max { accum, 0 }
+      ('modfits' multiply 0.75 $alim -o $alim $verb; echo $? > .rc) | 'tehi'
+      ('operate' $term + $alim -o $term $verb; echo $? > .rc) | 'tehi'
+      ('modfits' minimum 0 n $term -o $term $verb; echo $? > .rc) | 'tehi'
+      ('operate' $term - $alim -o $term $verb; echo $? > .rc) | 'tehi'
+      \rm -f $alim'.fits'
+    done
+
     ('operate' $hiresden + $monosdav -o $hiresden $verb; echo $? > .rc) | 'tehi'
     if [[ $tcorrect == 'yes' ]]
     then ('operate' $hiresdeu + $monosdav'.u' -o $hiresdeu $verb; echo $? > .rc) | 'tehi'
