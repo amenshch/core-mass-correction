@@ -917,7 +917,11 @@ the term, estimated over the fainter half of the observed area. Structures thus 
 the noise gets only the smoother factors of the coarsest resolution, and the result hardly depends on the extent of the image.
 Third, the ratio of the corrected to the uncorrected surface density is limited to be at least 1 (all correction factors exceed 1)
 and filtered with a median over $3{\times}3$ pixels, which removes isolated spikes of one or two pixels and the deepening of
-artificial depressions of the fitted surface densities near bright peaks. The following images are created:\\
+artificial depressions of the fitted surface densities near bright peaks. In all variants of the command, each differential term is
+also limited from below to $-0.75$ times the surface density accumulated from the coarser resolutions (where the latter is
+positive). Next to very bright peaks, the fits of noisy images may give large negative terms that would make the surface densities
+negative, also without the correction; the limit prevents this and leaves other pixels practically unchanged. The following images
+are created:\\
 %----------------------------------------------------------------------------------------------------------------------------------
 \vspace{-2mm}\noindent\\
 {\small\verb!hi.surface.density.rRRR.correct.fits!} $\,\,\leadsto$ corrected surface density at the resolution \verb!RRR!\\
