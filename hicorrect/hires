@@ -627,8 +627,19 @@ then
         ('readhead' save HIG0 $tempfit'.correct' $verb; echo $? > .rc) | 'tehi'
         read -r hig0c hig0 hig0rest < '.+readhead'; chk_rc; \rm '.+readhead' 2>&1; chk_rc
         g0use='-g0='$hig0
-        hig0src='(estimated at '${beam[j]}' arcsec)'
-        printlh ' HICORRECT: radiation field G0 = '$hig0' (estimated at '${beam[j]}'”, used at all resolutions)'
+
+# How HICORRECT obtained the field (HIG0SRC): estimated, with the resolution of its model temperatures, or its default G0 = 10
+# where too few diffuse pixels allow no estimate. The string is taken between its quotes (or up to the comment, if unquoted).
+
+        ('readhead' save HIG0SRC $tempfit'.correct' $verb; echo $? > .rc) | 'tehi'
+        hig0line=$(head -n 1 '.+readhead'); \rm '.+readhead' 2>&1
+        if [[ $hig0line == *"'"* ]]
+        then hig0src=${hig0line#*\'}; hig0src=${hig0src%%\'*}
+        else hig0src=${hig0line#* }; hig0src=${hig0src%% /*}
+        fi
+        hig0src=${hig0src%"${hig0src##*[![:space:]]}"}
+        if [[ $hig0src != '('*')' ]]; then hig0src='(estimated at '${beam[j]}' arcsec)'; fi
+        printlh ' HICORRECT: radiation field G0 = '$hig0' '$hig0src', used at all resolutions'
       fi
       cfac[j]=$subdir'/hi.cfactor.r'${beam[j]/./p}
       \mv -f $sdenfit'.cfactor.fits' ${cfac[j]}'.fits'; chk_rc

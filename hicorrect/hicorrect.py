@@ -146,9 +146,9 @@ warning: it is approximate anyway, because a single field per cloud is an
 approximation. A warning is also printed if the healthy pixels (surface
 densities of at least 10^19 cm^-2 and positive temperatures) cover less than the
 smallest observed Herschel maps (2000 x 2000 pixels of 3 arcsec): the image is
-then probably a cutout, and the field should be estimated from the full map. 
-The fields of all bins up to 10^23.2 cm^-2 are printed;
-in denser bins they are biased upward by superposition and internal heating.
+then probably a cutout, and the field should be estimated from the full map.
+The fields of all bins up to 10^23.2 cm^-2 are printed; in denser bins they are
+biased upward by superposition and internal heating.
 
 The correction must be applied once. It is not idempotent: applied again to an
 image it has already corrected, it would raise the values a second time. Every
@@ -156,8 +156,8 @@ output carries CREATOR = 'HICORRECT', and any input that carries it is refused,
 including the outputs of the Fortran version (inputs with the keyword HICORR,
 written by earlier versions of this script, are refused as well).
 The outputs also record the radiation field of the correction (HIG0), how it
-was obtained (HIG0SRC: '(from command line)', '(estimated at 36.3 arcsec)',
-with the resolution of the model temperatures, or '(default)'), the fields 
+was obtained (HIG0SRC: '(given with -g0=)', '(estimated at 36.3 arcsec)',
+with the resolution of the model temperatures, or '(default)'), the fields
 at the 16th and 84th percentiles if it was estimated (HIG0P16, HIG0P84), the
 wavebands fitted (HIBANDS) with their relative calibration uncertainties
 (HIERRS), and the four constants of the temperature relation (HITMIN, HIT0,
@@ -723,7 +723,7 @@ def stamp(header, g0, waves, g0src="(given with -g0=)", g0range=None):
     if "HICORR" in header:
         del header["HICORR"]
     header["HIG0"] = (float("%.6e" % g0), "radiation field of the correction (Habing units)")
-    header["HIG0SRC"] = (g0src, "radiation field given, estimated or default")
+    header["HIG0SRC"] = (g0src, "how the radiation field was obtained")
     if "estimated" in g0src and g0range is not None:
         header["HIG0P16"] = (float("%.6e" % g0range[0]), "estimated field at the 16th percentile of T")
         header["HIG0P84"] = (float("%.6e" % g0range[1]), "estimated field at the 84th percentile of T")

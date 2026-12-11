@@ -1460,7 +1460,7 @@
        call ftgiou ( unit, status )
        call ftopen ( unit, fname, 1, block, status )
        call ftpkyd ( unit, 'HIG0'   , g0    , 6, 'radiation field of the correction (Habing units)', status )
-       call ftpkys ( unit, 'HIG0SRC', g0src ,    'radiation field given, estimated or default', status )
+       call ftpkys ( unit, 'HIG0SRC', g0src ,    'how the radiation field was obtained', status )
        if (index ( g0src, 'estimated' ) .gt. 0) then
          call ftpkyd ( unit, 'HIG0P16', g16 , 6, 'estimated field at the 16th percentile of T', status )
          call ftpkyd ( unit, 'HIG0P84', g84 , 6, 'estimated field at the 84th percentile of T', status )
