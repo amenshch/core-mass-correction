@@ -2004,14 +2004,14 @@ def fig_simsky6(sky="simsky6_RT_enh_nocrater", cirrus="simsky6_RT_enh_cirronly",
     fitted, factor = h2.build_relation([160.0, 250.0, 350.0, 500.0])
     cor = lambda u: u * np.interp(np.log10(np.maximum(u, 1.0e18)), np.log10(fitted), factor)
 
-    T = g(os.path.join(sky, "/Users/amenshch/Astronomy/+SIMULATIONS_IMAGES/261007_simsky6_RT_enh_cirrdepth=2_nocrater/simsky6.w40.surfdens.r13p5.cores.fits"))
-    _, C, _, _ = hires_images("/Users/amenshch/Astronomy/+SIMULATIONS_IMAGES/261007_simsky6_RT_enh_cirrdepth=2_nocrater/+hires/+results")
+    T = g(os.path.join(sky, "/Users/amenshch/Astronomy/+SIMULATIONS_IMAGES/261007_simsky6_RT_enh_cirrdepth=2/simsky6.w40.surfdens.r13p5.cores.fits"))
+    _, C, _, _ = hires_images("/Users/amenshch/Astronomy/+SIMULATIONS_IMAGES/261007_simsky6_RT_enh_cirrdepth=2/+hires/+results")
     Tc = g(os.path.join(cirrus, "/Users/amenshch/Astronomy/+SIMULATIONS_IMAGES/261007_simsky6_RT_enh_cirrdepth=2_cirronly/simsky6.w40.surfdens.r13p5.fits"))
     _, Cc, _, _ = hires_images("/Users/amenshch/Astronomy/+SIMULATIONS_IMAGES/261007_simsky6_RT_enh_cirrdepth=2_cirronly/+hires/+results")
 
     R = C / T - 1.0
     Rc = Cc / Tc - 1.0
-    cat = [l.split() for l in open(os.path.join(sky, "/Users/amenshch/Astronomy/+SIMULATIONS_IMAGES/261007_simsky6_RT_enh_cirrdepth=2_nocrater/simsky6.w40.cores.cores.txt")) if not l.startswith("#") and l.strip()]
+    cat = [l.split() for l in open(os.path.join(sky, "/Users/amenshch/Astronomy/+SIMULATIONS_IMAGES/261007_simsky6_RT_enh_cirrdepth=2/simsky6.w40.cores.cores.txt")) if not l.startswith("#") and l.strip()]
     mask = np.zeros(T.shape, bool)
 
     for c in cat:
@@ -2368,8 +2368,8 @@ if __name__ == "__main__":
 #    fig_hiresfits()
 #    fig_grid_validation()
 #    fig_cylinders()
-#    fig_simsky6()
-    fig_aquila()
+    fig_simsky6()
+#    fig_aquila()
 #    fig_cube3d()
 #    fig_cube()           #   fig_cube_tall()
 #    fig_angular()
