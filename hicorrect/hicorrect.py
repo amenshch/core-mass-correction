@@ -137,12 +137,13 @@ interpolating log G_0 against the median temperature of the models in that bin
 Bins with fewer than 100 pixels are skipped. The field of the cloud is the
 median of the fields of the bins, weighted by their numbers of pixels, rounded
 to two significant digits; the 16th and 84th percentiles give its spread. The
-model temperatures are those of the hires images of the models at 13.5 arcsec,
-reconstructed from 160-500 um with the standard weights, the same quantity as the
-temperature image of a cloud; for an image at 36.3 arcsec, as in the coarsest fit
-of hires, the table TTAB36 of the temperatures of that fit is used once it has
-been made. For other resolutions or wavebands, the estimate is used with a
-warning: it is approximate anyway, because a single field per cloud is an
+model temperatures are those of the models reconstructed by hires from 160-500 um
+with the standard weights, the same quantity as the temperature image of a cloud,
+tabulated at 13.5 arcsec (TTAB, its final images) and 36.3 arcsec (TTAB36, its
+coarsest fit, the resolution of the 500 um image). They are interpolated in the
+beam of the image (keyword BEAM) between the two, and TTAB36 is used for an image
+without BEAM. For beams outside 13.5-36.3 arcsec, other wavebands or weights, or
+without BEAM, the estimate is used with a warning: it is approximate anyway, because a single field per cloud is an
 approximation. A warning is also printed if the healthy pixels (surface
 densities of at least 10^19 cm^-2 and positive temperatures) cover less than the
 smallest observed Herschel maps (2000 x 2000 pixels of 3 arcsec): the image is
@@ -437,9 +438,10 @@ TTAB = np.array([
     [ 7.900,  8.100,  8.500, np.nan, np.nan, np.nan, np.nan, 13.015, 14.100],  # 23.0-23.2
 ])
 
-# The same for the fit of hires at its coarsest resolution, 36.3 arcsec, with which the improved hires estimates the field before
-# any finer image exists (make_g0_table.py with r36p3 on the tables of harvest_calib3.py --coarse). Until that table is pasted
-# here, it is all NaN, and the table of 13.5 arcsec is used at 36.3 arcsec, with a warning.
+# The same for the fit of hires at its coarsest resolution, 36.3 arcsec, the resolution of the 500 um image, at which the
+# improved hires estimates the field before any finer image exists (make_g0_table.py with r36p3 on the tables of
+# harvest_calib3.py --coarse). For beams between 13.5 and 36.3 arcsec the two tables are interpolated; if this one is all NaN,
+# the table of 13.5 arcsec is used at every resolution.
 TTAB36 = np.array([
     [14.900, 15.500, 16.300, 17.500, 19.300, 21.700, 24.300, 27.500, 33.900],  # 21.0-21.2
     [14.900, 15.300, 16.100, 17.300, 19.100, 21.300, 23.900, 27.100, 30.700],  # 21.2-21.4
@@ -467,7 +469,8 @@ def wmedian(v, w):
 def estimate_field(sd, temp, verbose=False, table=None):
     """Radiation field of a cloud from its fitted surface density and temperature images, as in Appendix C.2 of the paper: the
     fields at the 16th, 50th and 84th percentiles of the temperature (pixel-weighted medians over the diffuse bins), the fraction
-    of the binned pixels warmer than the strongest field allows, and the number of diffuse pixels used. The table of model
+    of the binned pixels warmer than the strongest field allows, the number of diffuse pixels used, and the fraction of these
+    warmer than the strongest field allows. The table of model
     temperatures is TTAB unless another one (TTAB36) is given."""
     tab = TTAB if table is None else table
     ok = (sd > 0.0) & (temp > 0.0) & np.isfinite(sd) & np.isfinite(temp)
@@ -476,7 +479,7 @@ def estimate_field(sd, temp, verbose=False, table=None):
     nb = tab.shape[0]
     edges = TX0 + TDX * np.arange(nb + 1)
     d16, d50, d84 = [], [], []
-    nall, nhot = 0, 0
+    nall, nhot, nhotd = 0, 0, 0
     if verbose:
         print("\n   fields that the temperatures of the image require, in bins of the fitted surface density:")
         print("   log10 Sigma_F       pixels   T (K) at 16, 50, 84%     G_0 at 16, 50, 84%           too warm")
@@ -507,6 +510,7 @@ def estimate_field(sd, temp, verbose=False, table=None):
             d16.append((fl[0][0], npx))
             d50.append((fl[1][0], npx))
             d84.append((fl[2][0], npx))
+            nhotd += hot
         if verbose:
             print("   %4.1f -- %4.1f %10d   %6.1f %6.1f %6.1f   %s %s %s   %6.1f%%%s"
                   % (edges[k], edges[k + 1], npx, tp[0], tp[1], tp[2],
@@ -516,7 +520,8 @@ def estimate_field(sd, temp, verbose=False, table=None):
     if not d50:
         return None
     wm = lambda lst: wmedian([a for a, _ in lst], [b for _, b in lst])
-    return wm(d16), wm(d50), wm(d84), (nhot / nall if nall else 0.0), sum(b for _, b in d50)
+    ndif = sum(b for _, b in d50)
+    return wm(d16), wm(d50), wm(d84), (nhot / nall if nall else 0.0), ndif, (nhotd / ndif if ndif else 0.0)
 
 
 def is_temperature(a):
@@ -905,15 +910,27 @@ def main():
         if tdata.shape != base.shape:
             warn("Temperature image does not match the image; the field cannot be estimated, and G_0 = 10 is used")
         else:
-            # the table of the resolution of the image: that of 36.3 arcsec, if it has been made, for the coarsest fit of hires
-            use36 = beam > 0.0 and abs(beam / 36.3 - 1.0) <= 0.01 and bool(np.isfinite(TTAB36).any())
-            tres = 36.3 if use36 else 13.5
-            est = estimate_field(np.where(good, base, 0.0), tdata, VERB >= 2, TTAB36 if use36 else TTAB)
+            # the model temperatures at the resolution of the image: interpolated in the beam between the tables of 13.5 and
+            # 36.3 arcsec, the nearer table outside them, and that of 36.3 arcsec, the resolution of the 500 um image at which
+            # fits are usually made, for an image without BEAM; between the two, a bin with models in only one table takes
+            # its temperatures
+            tres = min(max(beam, 13.5), 36.3) if beam > 0.0 else 36.3
+            if not np.isfinite(TTAB36).any():
+                tres = 13.5
+            wt = (tres - 13.5) / (36.3 - 13.5)
+            if wt <= 0.0:
+                tsel = TTAB
+            elif wt >= 1.0:
+                tsel = TTAB36
+            else:
+                tsel = np.where(np.isfinite(TTAB) & np.isfinite(TTAB36), (1.0 - wt) * TTAB + wt * TTAB36,
+                                np.where(np.isfinite(TTAB), TTAB, TTAB36))
+            est = estimate_field(np.where(good, base, 0.0), tdata, VERB >= 2, tsel)
             if est is None:
                 warn("Too few pixels between 10^%.1f and 10^%.1f cm^-2 to estimate the field; G_0 = 10 is used"
                      % (TX0, TXFIELD))
             else:
-                g16, g50, g84, hot, ndif = est
+                g16, g50, g84, hot, ndif, hotd = est
                 # the source names the resolution of the model temperatures: that of the image when they match, else that
                 # of the table
                 if beam > 0.0 and abs(beam / tres - 1.0) <= 0.01:
@@ -924,7 +941,8 @@ def main():
                 say("   Radiation field G_0 estimated from %d pixels in the diffuse material (10^%.1f to 10^%.1f cm^-2):"
                     % (ndif, TX0, TXFIELD))
                 say("   G_0 = %8.2f (%8.2f to %8.2f at the 16th and 84th percentiles of the temperature)" % (g50, g16, g84))
-                say("   Pixels warmer than the strongest field allows: %5.1f%%" % (100.0 * hot))
+                say("   Pixels warmer than the strongest field allows: %5.1f%% of those used (%5.1f%% of all binned pixels)"
+                    % (100.0 * hotd, 100.0 * hot))
                 # the area of the healthy pixels: surface densities of at least 10^19 cm^-2 (lower values, which some
                 # methods produce around the usable area, are taken as bad) and positive temperatures; the smallest observed
                 # Herschel maps have about 2000 x 2000 pixels of 3 arcsec, and a smaller area is probably a cutout, whose
@@ -936,6 +954,15 @@ def main():
                 area = ngood * dx * dy / 6000.0 ** 2 if dx > 0.0 and dy > 0.0 else ngood / 2000.0 ** 2
                 if area < 1.0:
                     warn("the image appears to be a cutout of a larger map; estimate the field from the full map.")
+                # a pixel warmer than the strongest field of the models is given that field, so the estimate cannot exceed it:
+                # the field at the 84th percentile is a lower limit if more than 16% of the pixels used are too warm, and the
+                # estimate itself if more than half
+                if hotd > 0.5:
+                    warn("%5.1f%% of the diffuse pixels used are warmer than the strongest field allows; the estimate is a lower"
+                         " limit." % (100.0 * hotd))
+                elif hotd > 0.16:
+                    warn("%5.1f%% of the diffuse pixels used are warmer than the strongest field allows; the field at the 84th"
+                         " percentile is a lower limit." % (100.0 * hotd))
                 if beam <= 0.0:
                     warn("the image has no keyword BEAM; the field was estimated with the model temperatures of %4.1f"
                          " arcsec images." % tres)

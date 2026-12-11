@@ -93,10 +93,11 @@
 !                      with at least 100 pixels, the 16th, 50th and 84th percentiles of the temperatures of the image are
 !                      converted into fields by interpolating log G_0 against the model temperatures. The field is the median
 !                      of the fields of the bins weighted by their pixels, rounded to two significant digits; the 16th and 84th
-!                      percentiles give its spread. The model temperatures are those of the hires images of the models at 13.5
-!                      arcsec, reconstructed from 160-500 µm with the standard weights; for an image at 36.3 arcsec, as in the
-!                      coarsest fit of hires, the table ttab36 of the temperatures of that fit is used once it has been made. For
-!                      other resolutions or wavebands the estimate is used with a warning. A
+!                      percentiles give its spread. The model temperatures are those of the models reconstructed by hires from
+!                      160-500 µm with the standard weights, tabulated at 13.5 arcsec (its final images) and 36.3 arcsec (its
+!                      coarsest fit, the resolution of the 500 µm image); they are interpolated in the beam of the image (keyword
+!                      BEAM) between the two, and the table of 36.3 arcsec is used for an image without BEAM. For beams outside
+!                      13.5-36.3 arcsec, other wavebands or weights, or without BEAM, the estimate is used with a warning. A
 !                      warning is also printed if the healthy pixels (surface densities of at least 10^19 cm^-2 and positive
 !                      temperatures) cover less than the smallest observed Herschel maps (2000 x 2000 pixels of 3 arcsec): the
 !                      image is then probably a cutout, and the field should be estimated from the full map.
@@ -133,8 +134,8 @@
        real          fitsvers
        real*8        ttab(ntb,ngf), tx0, tdx, txfield, g16, g50, g84, hotfr, ee, gtab(ngx,ngf), gfld(ngf), gx0, gdx, g0, fieldfac
      &             , gtab350(ngx,ngf), gtab250(ngx,ngf), gsel(ngx,ngf), dnsx(22), dnstab(22,ncset), fdn, vb, yb0, yb1
-       logical       ldense, use36
-       real*8        ttab36(ntb,ngf), tres
+       logical       ldense
+       real*8        ttab36(ntb,ngf), tres, hotdf, tsel(ntb,ngf), wt
        parameter   ( tx0 = 21.0d0, tdx = 0.2d0, txfield = 21.8d0, gx0 = 20.95d0, gdx = 0.1d0 )
 
        real*8        wfit(mband), waveref, bb, invplanck
@@ -345,9 +346,10 @@
      &           , 33.900d0, 30.700d0, 26.700d0, 22.700d0, 20.300d0, 18.700d0, 17.900d0, 17.300d0 ! G_0 = 482.5
      &           , 15.513d0, 14.700d0, 14.100d0 /
 
-! The same for the fit of hires at its coarsest resolution, 36.3 arcsec, with which the improved hires estimates the field before
-! any finer image exists (make_g0_table.py with r36p3 on the tables of harvest_calib3.py --coarse). Until that table is pasted
-! here, it is all -1, and the table of 13.5 arcsec is used at 36.3 arcsec, with a warning.
+! The same for the fit of hires at its coarsest resolution, 36.3 arcsec, the resolution of the 500 µm image, at which the
+! improved hires estimates the field before any finer image exists (make_g0_table.py with r36p3 on the tables of
+! harvest_calib3.py --coarse). For beams between 13.5 and 36.3 arcsec the two tables are interpolated; if this one is all -1, the
+! table of 13.5 arcsec is used at every resolution.
 
        data ttab36 / 14.900d0, 14.900d0, 13.900d0, 12.500d0, 12.300d0, 11.300d0, 10.300d0, 9.500d0 ! G_0 = 0.98
      &             , 8.700d0, 8.100d0, 7.900d0
@@ -1056,18 +1058,29 @@
              stop
            endif
 
-! the table of the resolution of the image: that of 36.3 arcsec, if it has been made, for the coarsest fit of hires
+! The model temperatures at the resolution of the image: interpolated in the beam between the tables of 13.5 and 36.3 arcsec,
+! the nearer table outside them, and that of 36.3 arcsec, the resolution of the 500 µm image at which fits are usually made, for
+! an image without the keyword BEAM. Between the two, a bin with models in only one table takes its temperatures.
 
-           use36 = beamsd .gt. 0.0d0 .and. abs ( beamsd / 36.3d0 - 1.0d0 ) .le. 1.0d-2 .and. maxval ( ttab36 ) .gt. 0.0d0
-           if (use36) then
-             tres = 36.3d0
-             call estfield ( nx, ny, smap, iref, valid, ttab36, ntb, gfld, ngf, tx0, tdx, txfield, tminpix, cverbose, iotty
-     &                     , g16, g50, g84, hotfr, ndif, estok )
-           else
-             tres = 13.5d0
-             call estfield ( nx, ny, smap, iref, valid, ttab, ntb, gfld, ngf, tx0, tdx, txfield, tminpix, cverbose, iotty
-     &                     , g16, g50, g84, hotfr, ndif, estok )
-           endif
+           tres = 36.3d0
+           if (beamsd .gt. 0.0d0) tres = min ( max ( beamsd, 13.5d0 ), 36.3d0 )
+           if (maxval ( ttab36 ) .le. 0.0d0) tres = 13.5d0
+           wt = ( tres - 13.5d0 ) / ( 36.3d0 - 13.5d0 )
+           do j=1,ngf
+             do i=1,ntb
+               if (wt .le. 0.0d0) then
+                 tsel(i,j) = ttab(i,j)
+               else if (wt .ge. 1.0d0) then
+                 tsel(i,j) = ttab36(i,j)
+               else if (ttab(i,j) .gt. 0.0d0 .and. ttab36(i,j) .gt. 0.0d0) then
+                 tsel(i,j) = ( 1.0d0 - wt ) * ttab(i,j) + wt * ttab36(i,j)
+               else
+                 tsel(i,j) = max ( ttab(i,j), ttab36(i,j) )
+               endif
+             enddo
+           enddo
+           call estfield ( nx, ny, smap, iref, valid, tsel, ntb, gfld, ngf, tx0, tdx, txfield, tminpix, cverbose, iotty
+     &                   , g16, g50, g84, hotfr, hotdf, ndif, estok )
 
            if (estok) then
              ee = 10.0d0**(floor ( log10 ( g50 ) ) - 1)
@@ -1083,7 +1096,8 @@
      &                                  , ' pixels in the diffuse material (10^', tx0, ' to 10^', txfield, ' cm^-2):'
                write (iotty,'(a,f8.2,a,f8.2,a,f8.2,a)') '   G_0 =', g50, ' (', g16, ' to', g84
      &                                  , ' at the 16th and 84th percentiles of the temperature)'
-               write (iotty,'(a,0pf6.1,a)') '   Pixels warmer than the strongest field allows:', 100.0d0 * hotfr, '%'
+               write (iotty,'(a,0pf5.1,a,0pf5.1,a)') '   Pixels warmer than the strongest field allows:', 100.0d0 * hotdf
+     &                                          , '% of those used (', 100.0d0 * hotfr, '% of all binned pixels)'
              endif
 
 ! The area of the healthy pixels: surface densities of at least 10^19 cm^-2 (lower values, which some methods produce around the
@@ -1107,13 +1121,23 @@
                  write (iotty,'(a)') '   HICORRECT: WARNING: the image appears to be a cutout of a larger map;'
      &                             //' estimate the field from the full map.'
                endif
+! A pixel warmer than the strongest field of the models is given that field, so the estimate cannot exceed it: the field at the
+! 84th percentile is a lower limit if more than 16% of the pixels used are too warm, and the estimate itself if more than half.
+
+               if (hotdf .gt. 0.5d0) then
+                 write (iotty,'(a,0pf5.1,a)') '   HICORRECT: WARNING:', 100.0d0 * hotdf, '% of the diffuse pixels used are warmer'
+     &                             //' than the strongest field allows; the estimate is a lower limit.'
+               else if (hotdf .gt. 0.16d0) then
+                 write (iotty,'(a,0pf5.1,a)') '   HICORRECT: WARNING:', 100.0d0 * hotdf, '% of the diffuse pixels used are warmer'
+     &                             //' than the strongest field allows; the field at the 84th percentile is a lower limit.'
+               endif
                if (beamsd .le. 0.0d0) then
                  write (iotty,'(a,f4.1,a)') '   HICORRECT: WARNING: the image has no keyword BEAM; the field was estimated'
-     &                                    //' with the model temperatures of', tres, ' arcsec images.'
+     &                                    //' with the model temperatures of ', tres, ' arcsec images.'
                endif
                if (beamsd .gt. 0.0d0 .and. abs ( beamsd / tres - 1.0d0 ) .gt. 1.0d-2) then
                  write (iotty,'(a,f4.1,a,f7.2,a)') '   HICORRECT: WARNING: the field was estimated with the model temperatures'
-     &                                    //' of', tres, ' arcsec images; at', beamsd, ' arcsec it is approximate.'
+     &                                    //' of ', tres, ' arcsec images; at', beamsd, ' arcsec it is approximate.'
                endif
                if (icset .ne. 1) then
                  write (iotty,'(a)') '   HICORRECT: WARNING: The field was estimated with the model temperatures of 160-500 µm'
@@ -2050,7 +2074,7 @@ cc!      bscale = abs ( funmax - bzero ) / 32767.0d0
        subroutine estfield
 
      &          ( nx, ny, smap, tmap, valid, ttab, ntb, gfld, ngf, tx0, tdx, txfield, minpix, cverbose, iotty
-     &          , g16, g50, g84, hotfr, ndif, estok )
+     &          , g16, g50, g84, hotfr, hotdf, ndif, estok )
 !__________________________________________________________________________________________________________________________________
 !
 ! Radiation field of a cloud from its fitted surface density image smap and temperature image tmap, as in Appendix C.2 of the
@@ -2059,7 +2083,7 @@ cc!      bscale = abs ( funmax - bzero ) / 32767.0d0
 ! against the median model temperatures ttab of that bin, made non-decreasing with the field; a temperature outside them gives
 ! the weakest or the strongest field. The fields of the diffuse bins, below 10^txfield cm^-2, are combined into medians weighted
 ! by the pixels of the bins: g16, g50 and g84. hotfr is the fraction of the binned pixels warmer than the strongest field allows,
-! ndif the number of diffuse pixels used; estok is false if there are none.
+! hotdf the same fraction of the diffuse pixels used, ndif their number; estok is false if there are none.
 !__________________________________________________________________________________________________________________________________
 !
        implicit      none
@@ -2070,10 +2094,11 @@ cc!      bscale = abs ( funmax - bzero ) / 32767.0d0
        character*(*) cverbose
 
        integer       nx, ny, ntb, ngf, minpix, iotty, ndif, valid(nx,ny)
-       integer       i, j, k, n, m, npx, nall, nhot, nd, ib
+       integer       i, j, k, n, m, npx, nall, nhot, nhotd, nd, ib
        integer, allocatable :: ibin(:)
 
        real*8        smap(nx,ny), tmap(nx,ny), ttab(ntb,ngf), gfld(ngf), tx0, tdx, txfield, g16, g50, g84, hotfr
+       real*8        hotdf
        real*8,  allocatable :: tb(:)
        real*8        gs(ngf), tm(ngf), tp(3), fl(3), e0, e1, wmedf, pctl, fieldof, tprev
        real*8        dv16(ntb), dv50(ntb), dv84(ntb), dw(ntb), dw2(ntb)
@@ -2106,6 +2131,7 @@ cc!      bscale = abs ( funmax - bzero ) / 32767.0d0
 
        nall = 0
        nhot = 0
+       nhotd = 0
        nd   = 0
        ndif = 0
 
@@ -2158,6 +2184,7 @@ cc!      bscale = abs ( funmax - bzero ) / 32767.0d0
            dv84(nd) = fl(3)
            dw(nd)   = dble ( npx )
            ndif = ndif + npx
+           nhotd = nhotd + m
          endif
          if (cverbose .ge. '-verb2') then
            write (iotty,'(3x,f5.1,a,f5.1,i11,3x,3f7.1,3x,3(1x,a1,1pg10.3),0pf9.1,2a)') e0, ' --', e1, npx, tp
@@ -2170,6 +2197,8 @@ cc!      bscale = abs ( funmax - bzero ) / 32767.0d0
        estok = nd .gt. 0
        hotfr = 0.0d0
        if (nall .gt. 0) hotfr = dble ( nhot ) / dble ( nall )
+       hotdf = 0.0d0
+       if (ndif .gt. 0) hotdf = dble ( nhotd ) / dble ( ndif )
        if (.not.estok) return
 
        dw2 = dw
