@@ -585,7 +585,7 @@ then
 # all resolutions.
 
   g0use=$g0opt
-  if [[ $g0use == '' ]]; then hig0src=''; else hig0src='(given with -g0=)'; fi
+  if [[ $g0use == '' ]]; then hig0src=''; else hig0src='given with -g0='; fi
   for (( j=$nwaves; j >= $nwavefin; j-- ))
   do
     nn=$(( j - nwavefin ))
@@ -638,8 +638,9 @@ then
         else hig0src=${hig0line#* }; hig0src=${hig0src%% /*}
         fi
         hig0src=${hig0src%"${hig0src##*[![:space:]]}"}
-        if [[ $hig0src != '('*')' ]]; then hig0src='(estimated at '${beam[j]}' arcsec)'; fi
-        printlh ' HICORRECT: radiation field G0 = '$hig0' '$hig0src', used at all resolutions'
+        hig0src=${hig0src#(}; hig0src=${hig0src%)}
+        if [[ $hig0src == '' ]]; then hig0src='estimated at '${beam[j]}' arcsec'; fi
+        printlh ' HICORRECT: radiation field G0 = '$hig0' ('$hig0src', used at all resolutions)'
       fi
       cfac[j]=$subdir'/hi.cfactor.r'${beam[j]/./p}
       \mv -f $sdenfit'.cfactor.fits' ${cfac[j]}'.fits'; chk_rc
@@ -1031,18 +1032,13 @@ then
     fi
 
 # The surface densities are corrected already (by the factors of HICORRECT above): mark them as made by HICORRECT, which refuses
-# such images, so that they cannot be corrected again, and record the radiation field of the correction.
-
-# MODFITS rewrites the header with its standard keywords, so HIG0 and HIG0SRC (how the field was obtained: estimated at the
-# coarsest resolution or given with -g0=) must be written last.
+# such images, so that they cannot be corrected again. The keywords of the correction (HIG0, HIG0SRC, HIG0P16, HIG0P84, HIBANDS,
+# ...) need not be written: OPERATE carries them, with their comments, from the images corrected by HICORRECT into the corrected
+# images and from these into the factor images.
 
     if [[ $tcorrect == 'yes' ]]
     then
       ('modfits' keyword CREATOR 'HICORRECT' $hiresdenx -o $hiresdenx $verb; echo $? > .rc) | 'tehi'
-      ('modfits' keyword HIG0 ${g0use#-g0=} $hiresdenx -o $hiresdenx $verb; echo $? > .rc) | 'tehi'
-      ('modfits' keyword HIG0 ${g0use#-g0=} $hirescfx -o $hirescfx $verb; echo $? > .rc) | 'tehi'
-      ('modfits' keyword HIG0SRC "$hig0src" $hiresdenx -o $hiresdenx $verb; echo $? > .rc) | 'tehi'
-      ('modfits' keyword HIG0SRC "$hig0src" $hirescfx -o $hirescfx $verb; echo $? > .rc) | 'tehi'
     fi
 
     printlh ' ______________________________________________________________________________'

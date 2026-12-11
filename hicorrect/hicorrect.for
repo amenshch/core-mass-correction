@@ -426,7 +426,7 @@
        wfit(3)  = 350.0d0
        wfit(4)  = 500.0d0
        g0       = 10.0d0
-       g0src    = '(default)'
+       g0src    = 'default'
        g16      = 0.0d0
        g84      = 0.0d0
 
@@ -539,7 +539,7 @@
        if (arg .ne. '') then
          ia = lastc ( arg )
          read (arg(5:ia),*) g0
-         g0src = '(given with -g0=)'
+         g0src = 'given with -g0='
        endif
 
 ! The file names may be given without the extension '.fits', which is then added.
@@ -1038,7 +1038,7 @@
 ! The radiation field. Without -g0=, it is estimated from the fitted temperatures of the diffuse material (Appendix C.2 of the
 ! paper), if the temperature image is given. Reading that image overwrites some header values of the image, which are restored.
 
-       if (g0src .eq. '(default)' .and. tempfile .ne. ' ') then
+       if (g0src .eq. 'default' .and. tempfile .ne. ' ') then
          la = len_trim ( tempfile )
          sbunit = bunit
          sblank = blank
@@ -1074,9 +1074,9 @@
              g0 = anint ( g50 / ee ) * ee
 ! the source names the resolution of the model temperatures: that of the image when they match, else that of the table
              if (beamsd .gt. 0.0d0 .and. abs ( beamsd / tres - 1.0d0 ) .le. 1.0d-2) then
-               write (g0src,'(a,f4.1,a)') '(estimated at ', tres, ' arcsec)'
+               write (g0src,'(a,f4.1,a)') 'estimated at ', tres, ' arcsec'
              else
-               write (g0src,'(a,f4.1,a)') '(estimated with ', tres, '" table)'
+               write (g0src,'(a,f4.1,a)') 'estimated with ', tres, '" table'
              endif
              if (cverbose .gt. '-verb1') then
                write (iotty,'(a,i0,a,f4.1,a,f4.1,a)') '   Radiation field G_0 estimated from ', ndif
@@ -1135,14 +1135,14 @@
          bunit = sbunit
          blank = sblank
        else
-         if (g0src .eq. '(default)') then
+         if (g0src .eq. 'default') then
            if (cverbose .gt. '-verb1') write (iotty,'(a)') '   No temperature image given, so the field strength'
      &                                                   //' cannot be estimated'
          endif
        endif
 
        if (cverbose .ge. '-verb1') then
-         write (iotty,'(a,1pe9.2,a)') '   Radiation field G_0 =', g0, ' '//g0src(1:len_trim(g0src))
+         write (iotty,'(a,1pe9.2,a)') '   Radiation field G_0 =', g0, ' ('//g0src(1:len_trim(g0src))//')'
          if (g0 .lt. gfld(1) .or. g0 .gt. gfld(ngf)) then
            write (iotty,'(a,1pe9.2,a)') '   HICORRECT: WARNING: G_0 =', g0, ' is outside the grid;'
      &                                //' the field factor g for the nearest G_0 is used'

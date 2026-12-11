@@ -156,8 +156,8 @@ output carries CREATOR = 'HICORRECT', and any input that carries it is refused,
 including the outputs of the Fortran version (inputs with the keyword HICORR,
 written by earlier versions of this script, are refused as well).
 The outputs also record the radiation field of the correction (HIG0), how it
-was obtained (HIG0SRC: '(given with -g0=)', '(estimated at 36.3 arcsec)',
-with the resolution of the model temperatures, or '(default)'), the fields
+was obtained (HIG0SRC: 'given with -g0=', 'estimated at 36.3 arcsec', with
+the resolution of the model temperatures, or 'default'), the fields
 at the 16th and 84th percentiles if it was estimated (HIG0P16, HIG0P84), the
 wavebands fitted (HIBANDS) with their relative calibration uncertainties
 (HIERRS), and the four constants of the temperature relation (HITMIN, HIT0,
@@ -715,7 +715,7 @@ def invplanck(b, wave_um):
     return H_PLANCK * nu / (K_BOLTZ * np.log1p(pref / np.maximum(b, 1e-300)))
 
 
-def stamp(header, g0, waves, g0src="(given with -g0=)", g0range=None):
+def stamp(header, g0, waves, g0src="given with -g0=", g0range=None):
     """Record in a header how the image was corrected: the radiation field, the wavebands fitted and the temperature relation,
     with the keywords, values and comments of addkeys of the Fortran version."""
     # the same CREATOR card as the Fortran version writes, which both versions recognize and refuse as an input
@@ -742,7 +742,7 @@ def outname(path, suffix):
     return stem + suffix
 
 
-def write_temperature(ftemp, f, good, wref, header, out, g0, waves, g0src="(given with -g0=)", g0range=None):
+def write_temperature(ftemp, f, good, wref, header, out, g0, waves, g0src="given with -g0=", g0range=None):
     """Dust temperature that goes with the corrected surface density.
 
     The reconstruction derived the surface density from the reference waveband with the temperature it fitted at the resolution
@@ -798,9 +798,9 @@ def main():
         except ValueError:
             error("cannot read the field from -g0=%s" % g0[0])
             return
-        g0src = "(given with -g0=)"
+        g0src = "given with -g0="
     else:
-        g0, g0src = 10.0, "(default)"
+        g0, g0src = 10.0, "default"
     bands = [a[7:] for a in argv if a.startswith("-bands=")]
     errors = [a[8:] for a in argv if a.startswith("-errors=")]
 
@@ -901,7 +901,7 @@ def main():
 
     # Without -g0=, the field is estimated from the fitted temperatures of the diffuse material (Appendix C.2 of the paper).
     beam = float(hdu.header.get("BEAM", 0.0) or 0.0)
-    if g0src == "(default)" and ftemp is not None:
+    if g0src == "default" and ftemp is not None:
         if tdata.shape != base.shape:
             warn("Temperature image does not match the image; the field cannot be estimated, and G_0 = 10 is used")
         else:
@@ -917,9 +917,9 @@ def main():
                 # the source names the resolution of the model temperatures: that of the image when they match, else that
                 # of the table
                 if beam > 0.0 and abs(beam / tres - 1.0) <= 0.01:
-                    g0src = "(estimated at %4.1f arcsec)" % tres
+                    g0src = "estimated at %4.1f arcsec" % tres
                 else:
-                    g0src = '(estimated with %4.1f" table)' % tres
+                    g0src = 'estimated with %4.1f" table' % tres
                 g0, g0range = round2(g50), (g16, g84)
                 say("   Radiation field G_0 estimated from %d pixels in the diffuse material (10^%.1f to 10^%.1f cm^-2):"
                     % (ndif, TX0, TXFIELD))
@@ -945,10 +945,10 @@ def main():
                 if not standard:
                     warn("The field was estimated with the model temperatures of 160-500 um with standard weights; for"
                          " these wavebands or weights it is approximate.")
-    elif g0src == "(default)":
+    elif g0src == "default":
         say("   No temperature image given, so the field strength cannot be estimated")
 
-    say("   Radiation field G_0 = %8.2e %s" % (g0, g0src))
+    say("   Radiation field G_0 = %8.2e (%s)" % (g0, g0src))
     if g0 < GFIELD[0] or g0 > GFIELD[-1]:
         warn("G_0 = %8.2e is outside the grid; the field factor g for the nearest G_0 is used" % g0)
     if g0 != 10.0 and not standard and key not in GTABS:
