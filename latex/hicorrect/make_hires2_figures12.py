@@ -1661,7 +1661,7 @@ def fig_aquila(out="fig_aquila.pdf"):
 
     from matplotlib.colors import PowerNorm
 
-    lo, hi = np.nanpercentile(dd[dd > 0.0], 0.0), np.nanpercentile(cc[cc > 0.0], 99.9955)
+    lo, hi = np.nanpercentile(dd[dd > 0.0], 0.0), np.nanpercentile(cc[cc > 0.0], 99.9959)
     n = dd.shape[0]
     ext = [-n * PIX / 120.0, n * PIX / 120.0] * 2
     tv = tt[np.isfinite(tt) & (tt > 0.0)]

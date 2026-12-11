@@ -51,8 +51,8 @@ F-91191 Gif-sur-Yvette, France
 \vspace{5mm}
 \centerline{{The \textsl{getsf} method was published by \cite{Men'shchikov2021getsf}}}
 \vspace{3mm}
-\centerline{\normalsize{\url{https://irfu.cea.fr/Pisp/alexander.menshchikov/}}}
 \centerline{\normalsize{\url{https://amenshch.github.io/getsf/}}}
+\centerline{\normalsize{\url{https://irfu.cea.fr/Pisp/alexander.menshchikov/}}}
 \centerline{\normalsize{\url{https://ascl.net/2012.001}}}
 \thispagestyle{empty}  % No page number
 \let \newpage \snewpage
@@ -915,25 +915,24 @@ resolution. The first version is used where the uncorrected term, averaged withi
 where it is below 3 times the noise, and a linear mixture of the two in between; the noise is that of the pixel-scale residual of
 the term, estimated over the fainter half of the observed area. Structures thus keep the factors of their own resolutions, while
 the noise gets only the smoother factors of the coarsest resolution, and the result hardly depends on the extent of the image.
-Third, the ratio of the corrected to the uncorrected surface density is limited to be at least 1 (all correction factors exceed 1)
-and filtered with a median over $3{\times}3$ pixels, which removes isolated spikes of one or two pixels and the deepening of
-artificial depressions of the fitted surface densities near bright peaks. In all variants of the command, each differential term is
-also limited from below to $-0.75$ times the surface density accumulated from the coarser resolutions (where the latter is
-positive). Next to very bright peaks, the fits of noisy images may give large negative terms that would make the surface densities
-negative, also without the correction; the limit prevents this and leaves other pixels practically unchanged. The following images
-are created:\\
+Third, the ratio of the corrected to the uncorrected surface density is limited to be at least 1 and filtered with a median over
+$3{\times}3$ pixels, which removes isolated spikes of one or two pixels and the deepening of artificial depressions of the fitted
+surface densities near very bright peaks. In all variants of the command, each differential term is also limited from below to
+$-0.75$ times the surface density accumulated from the coarser resolutions (where the latter is positive). Next to very bright
+peaks, the fits of noisy images may give large negative terms that would make the surface densities negative, also without the
+correction; the limit prevents this and leaves other pixels unchanged. The following images are created:\\
 %----------------------------------------------------------------------------------------------------------------------------------
 \vspace{-2mm}\noindent\\
-{\small\verb!hi.surface.density.rRRR.correct.fits!} $\,\,\leadsto$ corrected surface density at the resolution \verb!RRR!\\
-{\small\verb!hi.surface.density.rRRR.fits!} $\,\,\leadsto$ uncorrected surface density at the resolution \verb!RRR!\\
-{\small\verb!hi.surface.density.rRRR.cfactor.fits!} $\,\,\leadsto$ correction factors: the corrected divided by the uncorrected
-surface density\\
-{\small\verb!hi.temperature.rRRR.correct.fits!} $\,\,\leadsto$ corrected temperature at the resolution \verb!RRR!\\
-{\small\verb!hi.temperature.rRRR.fits!} $\,\,\leadsto$ uncorrected temperature at the resolution \verb!RRR!\\
-{\small\verb!hi.cfactor.rOOO.fits!\vspace{-2mm}} $\,\,\leadsto$ correction factors of the fit at the resolution \verb!OOO!
+{\small\verb!hi.surface.density.rOOO.correct.fits!} $\,\,\leadsto$ corrected surface density at the resolution \verb!OOO!\\
+{\small\verb!hi.surface.density.rOOO.fits!} $\,\,\leadsto$ uncorrected surface density at the resolution \verb!OOO!\\
+{\small\verb!hi.surface.density.rOOO.cfactor.fits!} $\,\,\leadsto$ correction factors: ratio of the corrected and uncorrected
+image\\
+{\small\verb!hi.temperature.rOOO.correct.fits!} $\,\,\leadsto$ corrected temperature at the resolution \verb!OOO!\\
+{\small\verb!hi.temperature.rOOO.fits!} $\,\,\leadsto$ uncorrected temperature at the resolution \verb!OOO!\\
+{\small\verb!hi.cfactor.rFFF.fits!\vspace{-2mm}} $\,\,\leadsto$ correction factors of the fit at the resolution \verb!FFF!
 (\verb!18p2!, \verb!24p9!, \verb!36p3!)\\\\
 %----------------------------------------------------------------------------------------------------------------------------------
-where \verb!RRR! is each resolution present in \verb!+hires.cfg! (\verb!8p4!, \verb!9p4!, \verb!13p5!, \verb!18p2!,
+where \verb!OOO! is each resolution present in \verb!+hires.cfg! (\verb!8p4!, \verb!9p4!, \verb!13p5!, \verb!18p2!,
 \verb!24p9!, and \verb!36p3! for all \emph{Herschel} wavebands). The uncorrected images have the names of the images of the
 earlier versions of \textsl{hires}, but they are derived with the filtered temperatures, so that the corrected and uncorrected
 images differ by the correction alone. Each temperature image is the one with which the corresponding surface density reproduces
@@ -1006,9 +1005,9 @@ The corrected temperatures are the lower temperatures with which the corrected s
 at the longest fitted wavelength. The utility is run as follows:
 %----------------------------------------------------------------------------------------------------------------------------------
 \begin{verbnobox}[\mbox{}\small]
-> hicorrect surface.density temperature
-> hicorrect surface.density temperature -bands=250,350,500 -errors=0.1,0.1,0.1
-> hicorrect surface.density -g0=33
+> hicorrect surface.density.image temperature.image
+> hicorrect surface.density.image temperature.image -bands=250,350,500 -errors=0.1,0.1,0.1
+> hicorrect surface.density.image -g0=33
 \end{verbnobox}
 %----------------------------------------------------------------------------------------------------------------------------------
 The 1st parameter is the surface density image to be corrected (in H$_2$\,cm$^{-2}$); the correction factors of each pixel are
