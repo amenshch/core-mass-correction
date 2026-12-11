@@ -57,7 +57,7 @@ correction leads to an improvement of the \emph{hires} method, which largely rem
 high-resolution images. Tests on $1815$ additional models of cores, on the isolated filaments, and on a simulated star-forming
 region built from radiative transfer models of a cloud, filaments, and cores show that the correction raises the median core mass,
 integrated over the corrected image, from $0.63$ to $0.98$ of the true mass, the linear densities of filaments from $0.60$--$0.96$
-to $0.93$--$1.01$, and the total $\Sigma$ of the simulated region from $0.67$ to $0.98$ of the truth. Core masses can thus be
+to $0.93$--$1.01$, and the total $\Sigma$ of the simulated region from \add{$0.66$ to $0.92$} of the truth. Core masses can thus be
 measured in corrected images, as an alternative to fitting the integrated fluxes of cores. Applied to a dense sub-region of the
 \object{Aquila} cloud, the correction raises the total $\Sigma$ by a factor of \add{$1.89$}. For the adopted dust properties and known
 radiation fields, the errors of the method are ${\sim}20$\% in diffuse material and ${\sim}25$\% in dense structures.}
@@ -207,7 +207,8 @@ cloud were $3{\times}10^{20}$--$3{\times}10^{22}$\,cm$^{-2}$ (median $5{\times}1
 region combined this cloud with $7$ filaments and $96$ cores in an image of $1793{\times}1793$ pixels
 of $3{\arcsec}$. Every structural component was computed with the radiative transfer code, so that its emission and its surface
 density were consistent. The filaments and the cores were the models embedded in cylindrical and spherical envelopes
-(Sects.~\ref{sec:modfil} and \ref{sec:modcores}), with the emission of the envelopes subtracted. The envelopes were matched to the
+(Sects.~\ref{sec:modfil} and \ref{sec:modcores}), with the emission of the envelopes subtracted. \add{The cloud material within
+the volumes of the filaments, which they displace, was removed from the cloud.} The envelopes were matched to the
 simulated cloud at the positions of the structures, so that the filaments and the cores were shielded approximately as at the
 middle depth of the cloud (Appendices~\ref{app:embfil} and \ref{sec:grid}).
 
@@ -591,6 +592,10 @@ to $\Dim_{13.5}$, give core masses lower by about $5$\% (Table~\ref{tab:valgrid}
 %%%%% barely resolved cores are the 26 with contrasts of at least 5 (median true width 17 arcsec): width 1.03 (improved) and 1.25
 %%%%% (uncorrected x F_13.5), uncorrected 1.36; peak 0.53 and 0.38; excess (mass) 0.61 and 0.53. The 61 resolved cores: widths
 %%%%% 0.95-1.03 in both. Total over the image: 0.927 (improved), 0.925 (uncorrected x F_13.5), 0.667 (uncorrected).
+%%%%% NUMBERS (2026-12-11): the original hires is complete-nosmooth -g0=10 (temperatures not filtered) in
+%%%%% data/simsky/261007_simsky6_RT_enh_cirrdepth=2/complete-nosmooth: its uncorrected image times F_13.5 gives, for the 26 barely
+%%%%% resolved cores, width 1.24, peak 0.44, mass 0.60 (uncorrected: 1.35, 0.28, 0.41); total 0.927. The corrected image of the same
+%%%%% run (no noise suppression) gives 0.99, 0.63, 0.68. The text compares the improved hires with this original hires.
 %%%%% -----------------------------------------------------------------------------------------------------------------------------
 \add{Correcting the final image $\Dim_{13.5}$ cannot undo one effect of the single-temperature fits inside the original \emph{hires}
 \citep{Menshchikov2021method}. Its base image and differential terms are built with the temperatures $\mathcal{T}_{n}$ fitted at the
@@ -622,8 +627,9 @@ Unless it is given, $G_0$ is estimated at the coarsest resolution (Appendix~\ref
 
 \add{On the simulated star-forming region (Sect.~\ref{sec:modcloud}), the improved \emph{hires} restores the median half-maximum
 width of its barely resolved cores (true widths of ${\sim}17{\arcsec}$ at $O = 13.5{\arcsec}$) to $1.03$ of the truth,
-compared with $1.25$ when its uncorrected image is corrected with $\mathcal{F}_{13.5}$, and raises their masses from $0.53$ to
-$0.61$ of the truth. They remain underestimated, because the factors are evaluated in the coarse fits that do not resolve them. Elsewhere in this paper, the images $\Dim_{13.5}$ of the original
+compared with \add{$1.24$ when the image of the original \emph{hires} is corrected with $\mathcal{F}_{13.5}$, and raises their
+peaks from $0.44$ to $0.53$ of the truth. Their masses, $0.61$ and $0.60$ of the truth, remain underestimated}, because the factors
+are evaluated in the coarse fits that do not resolve them. Elsewhere in this paper, the images $\Dim_{13.5}$ of the original
 \emph{hires} are corrected with $\mathcal{F}_{13.5}$, unless stated otherwise.}
 
 The correction method is implemented in the \emph{Fortran} utility \emph{hicorrect}, which belongs to the source and filament
@@ -859,24 +865,35 @@ $\mathcal{F}_{13.5}$ and compared with the true surface density at the same reso
 alone was treated in the same way.
 
 %%%%% -----------------------------------------------------------------------------------------------------------------------------
-%%%%% NUMBERS (2026-10-20): Sect. 5.3 from python/paper_numbers/simsky_numbers.py on simsky6_RT_enh_cirrdepth=2_nocrater (the sky),
+%%%%% NUMBERS (2026-12-11): Sect. 5.3 from inject/simsky_numbers.py (current hicorrect.py, G_0 = 10) on the sky with the cloud
+%%%%% material displaced by the filaments removed (CRATER = True of make_simsky6.py), data/simsky/261007_simsky6_RT_enh_cirrdepth=2:
+%%%%% the uncorrected image of the original hires (complete-nosmooth -g0=10) and simsky6.w40.cores.cores.txt. Totals over the whole
+%%%%% image: 0.663 uncorrected, 0.918 corrected (0.918 also for the improved hires); cores masked: median 0.900, sums 0.906. Outer
+%%%%% rows: crests -0.125 to -0.189, flanks (15-45 arcsec) -0.044 to -0.133, wings (240 arcsec) -0.083 to -0.153. Central rows
+%%%%% (column 224 fully masked by cores): crests -0.050 to -0.143, flanks (15-45 arcsec) -0.111 to +0.049, profile maximum +0.064.
+%%%%% The sky without the crater (CRATER = False, the cloud also fills the volumes of the filaments; _nocrater) gives with the same
+%%%%% script 0.955 and 0.973 with the cores masked, outer crests -0.04 to -0.17, central flanks up to +0.157, as quoted before.
+%%%%% The cloud-alone numbers are unchanged.
+%%%%% OLD (2026-10-20): Sect. 5.3 from python/paper_numbers/simsky_numbers.py on simsky6_RT_enh_cirrdepth=2_nocrater (the sky),
 %%%%% simsky6_RT_enh_cirronly (the cloud alone) and the core catalog simsky6.w40.cores.cores.txt. The crests, flanks and wings are
 %%%%% read from the profiles at 0, 15-45 and 240 arcsec; the median accuracy ratio with the cores masked is 0.949 and 0.731
 %%%%% (corrected, uncorrected); the totals 0.98 and 0.67 are the ratios of the sums of corrected or uncorrected to true Sigma over
 %%%%% the whole image without masking (recomputed on 2026-11-09 with hicorrect2.py; with the cores masked, 0.968 and 0.663).
 %%%%% -----------------------------------------------------------------------------------------------------------------------------
 Figure~\ref{fig:simsky6} shows the relative error of the corrected surface density over the region, for the cloud alone, and across
-the filaments. The total surface density of the region is corrected from $0.67$ to $0.98$ of the truth. \add{The cloud alone
+the filaments. The total surface density of the region is corrected from \add{$0.66$ to $0.92$} of the truth. \add{The cloud alone
 remains underestimated by $6$\% at $10^{21}$\,cm$^{-2}$ and by $14$\% at $10^{22}$\,cm$^{-2}$, a consequence of the average of
 Sect.~\ref{sec:diffuse}, which gives half the weight to the sphere.}
 
 \add{In the outer parts of the region, where the cloud has $\Sigma \approx (2$--$5){\times}10^{21}$\,cm$^{-2}$, the crests of the
-filaments are accurate to $4$--$17$\%, their flanks to $5$\%, and their outer wings are under-corrected as much as the cloud. In the
-center, where the cloud reaches $(2$--$3){\times}10^{22}$\,cm$^{-2}$, the flanks of the dense filaments are over-corrected by
-$10$--$16$\%. A correction based on the surface density alone treats the two superposed structures as one, and the errors have the
-signs predicted in Appendix~\ref{app:arrange}. The background of the filaments in \object{Aquila},
-$6{\times}10^{21}$--$10^{22}$\,cm$^{-2}$ according to \emph{getsf}, is $2$--$3$ times less dense than this central cloud, so the
-over-correction of the filament flanks in such a region should be at most ${\sim}10$\%.}
+filaments are underestimated by $13$--$19$\%, their flanks by $4$--$13$\%, and their outer wings as much as the cloud. In the
+center, where the cloud reaches $(2$--$3){\times}10^{22}$\,cm$^{-2}$, the flanks of the dense filaments are accurate to within
+${-}11$ and ${+}5$\%. The cloud along the lines of sight through a filament lacks its coldest central layers, which the filament
+displaces, and the warmer remaining layers are under-corrected by a factor that depends on the surface density alone
+(cf. Appendix~\ref{app:arrange}). Without this displacement, with the cloud also filling the volumes of the filaments, the total
+would be corrected to $0.98$ and the flanks of the dense filaments would be over-corrected by up to $16$\%. The background of the
+filaments in \object{Aquila}, $6{\times}10^{21}$--$10^{22}$\,cm$^{-2}$ according to \emph{getsf}, is $2$--$3$ times less dense than
+this central cloud, so the errors of the filament flanks in such a region should be within ${\sim}10$\%.}
 
 \subsection{Remaining errors}
 \label{sec:base}
@@ -971,11 +988,11 @@ at the CDS, may also be useful wherever the dust temperatures of externally heat
 \add{The correction applies to images at any angular resolution (tested at $O = 8.4$--$36.3{\arcsec}$). On $1815$ models of cores
 not used in the calibration, it raises the median core mass from $0.63$ to $0.98$ of the truth; on $7$ isolated filaments, it
 restores the linear densities to $0.93$--$1.01$; on a simulated star-forming region, it raises the total surface density from
-$0.67$ to $0.98$. Masses of cores can therefore be measured on corrected images, instead of fitting a single modified blackbody to
+\add{$0.66$ to $0.92$}. Masses of cores can therefore be measured on corrected images, instead of fitting a single modified blackbody to
 their integrated fluxes, which suffers from the same bias \citep{Menshchikov2016}. This application will be presented in a
 forthcoming paper. Applied within \emph{hires}
 to its coarse fits, the correction also largely removes the broadening of unresolved and partially resolved structures: on the
-simulated region, the widths of barely resolved cores are recovered to $1.03$ of the truth instead of $1.25$.}
+simulated region, the widths of barely resolved cores are recovered to $1.03$ of the truth instead of \add{$1.24$}.}
 
 \add{The centers of cores and the crests of filaments remain underestimated by $13$\% in the median and by $6$--$22$\%,
 respectively, because they are colder than uniform structures with the same surface density. Structures superposed on a cloud are
@@ -1420,12 +1437,17 @@ massive stars, and are corrected with the same factor $f_{G_0}(\Sigma_{\rm F})$ 
 %%%%% -----------------------------------------------------------------------------------------------------------------------------
 %%%%% NUMBERS (2026-11-09): estimate_field of hicorrect2.py on hi.surface.density.r13p5.fits and hi.temperature.r13p5.fits of
 %%%%% hires/simsky6_RT_enh_cirronly (8.82; 7.29 and 10.88) and hires/simsky6_RT_enh_cirrdepth=2_nocrater (4.33; 2.75 and 6.08).
+%%%%% NUMBERS (2026-12-11): the sky with the crater (Sect. 5.3), estimate_field of hicorrect.py on hi.surface.density.r13p5.fits and
+%%%%% hi.temperature.r13p5.fits of data/simsky/261007_simsky6_RT_enh_cirrdepth=2 (complete -g0=10): 3.21 (1.22 and 4.75). hires
+%%%%% without -g0 estimates the field at 36.3 arcsec with the same table: 2.8 (HIG0 of complete-nosmooth run of 11 December; the
+%%%%% nocrater sky: 3.9 at 36.3 against 4.3 at 13.5 arcsec).
 %%%%% -----------------------------------------------------------------------------------------------------------------------------
 \add{On the simulated region, computed for $G_0 = 10$, the image of the cloud alone gives $G_0 = 8.8$ ($7.3$ and $10.9$ at the
-16th and 84th percentiles of the temperature), and that of the whole region gives $4.3$ ($2.7$ and $6.1$), probably because the
+16th and 84th percentiles of the temperature), and that of the whole region gives \add{$3.2$ ($1.2$ and $4.8$)}, probably because the
 diffuse bins contain the outer parts of filaments, which are colder than cloud material of the same surface density. The field of a
-cloud rich in filaments may therefore be underestimated by a factor of about $2$, included in the uncertainties of
-Appendix~\ref{sec:field}.}
+cloud rich in filaments may therefore be underestimated by a factor of \add{$2$--$3$}, included in the uncertainties of
+Appendix~\ref{sec:field}. \add{The improved \emph{hires} estimates $G_0$ from the temperatures of its coarsest fit at $36.3{\arcsec}$
+with the same model temperatures, tabulated at $13.5{\arcsec}$; on the simulated region this gives $2.8$ instead of $3.2$.}}
 
 \section{\add{Correction within the improved \emph{hires}}}
 \label{app:hires}
@@ -1579,7 +1601,7 @@ filament linear density $\Lambda$, accuracy ratio          & 0.60--0.96        &
 filament width $H_{13.5}$ (true $48{\arcsec}$), accuracy ratio & 1.21--1.65   & 1.15--1.31        & 6 filaments (\ref{sec:cyl}) \\
 filament slope $\alpha_{13.5}$, error                      & up to $-0.22$     & within $\pm 0.05$ & 7 filaments (\ref{sec:cyl}) \\
 diffuse cloud, accuracy ratio of $\Sigma$                  & 0.76              & 0.89 (0.86--0.94) & cloud model (\ref{sec:sim}) \\
-filament flanks in a dense cloud, relative error           & --                & $0.10$--$0.16$    & simulated region (\ref{sec:sim}) \\
+filament flanks in a dense cloud, relative error           & --                & \add{$-0.11$ to $0.05$} & simulated region (\ref{sec:sim}) \\
 superposed structures, relative error of $\Sigma$          & --                & $-0.13$ to $0.21$ & analytic (\ref{app:twocomp}) \\
 field $G_0 = 0.98$--$483$ with $g$, relative error            & --                & $-0.16$ to $0.02$ & 9 radiation fields (\ref{sec:field}) \\
 inclined layers, random, mean relative error               & --                & $0$--$0.23$     & analytic (\ref{sec:incl}) \\
