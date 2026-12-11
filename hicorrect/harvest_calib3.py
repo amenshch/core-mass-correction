@@ -43,7 +43,7 @@ The output is a few hundred kilobytes, so the grid is harvested where it lives a
 
 Usage:
 
-    python3 harvest_calib3.py <root directory> <output file> [<node> <node> ...]
+    python3 harvest_calib3.py [--coarse] <root directory> <output file> [<node> <node> ...]
     python3 harvest_calib3.py --combine [--fill[=<ygap>,<xgap>,<zext>]] <output file> <histogram file> ...
     python3 harvest_calib3.py --inspect <node directory>
 
@@ -53,6 +53,12 @@ interpolated in the three coordinates in turn: along the temperature for gaps up
 default), which bridges the bands of a ladder of radiation fields; along log10 Sigma for gaps up to <xgap> dex (0.35), which
 bridges the embedding surface densities of the grid; and along the contrast inside the populated range and <zext> levels beyond it
 (1). The filled cells are written with a pixel count of 0.
+
+With --coarse, x and y are taken from the coarsest image instead of the finest one: x = log10 Sigma_36.3 and y = T_36.3, the
+surface density and the temperature of the fit at the coarsest resolution, which hires writes as hi.surface.density.r36p3.fits and
+hi.temperature.r36p3.fits. Such a table serves only make_g0_table.py, which uses x, y and the pixel counts to tabulate the model
+temperatures for estimating the radiation field at that resolution; its z and f are still those of the finest image and are not a
+calibration. A histogram file records whether it was made with --coarse, and --combine refuses to add histograms of both kinds.
 """
 
 
@@ -82,6 +88,8 @@ FSTEP = np.log(6.0 / 0.9) / 140.0
 FEDGE = np.exp(np.arange(np.log(0.5), np.log(8.0) + FSTEP, FSTEP))
 
 AXES = ("x", "y", "z", "f")
+
+COARSE = False       # set by --coarse: x and y from the coarsest image (for make_g0_table.py only)
 
 # the filling done by --fill: widest gap along the temperature, as a fraction of it (the ladder of fields steps by 13.8 percent);
 # widest gap along log10 Sigma (the embedding surface densities step by about 0.25 dex); levels added beyond the populated contrasts
@@ -154,8 +162,9 @@ def accumulate(info, counts, outside):
     """
     sd_f = getdata(info["sd_fine"])
     sd_c = getdata(info["sd_coarse"])
-    t_f = getdata(info["t_fine"])
+    t_f = getdata(info["t_coarse"] if COARSE else info["t_fine"])
     tru = getdata(info["true_fine"])
+    sd_x = sd_c if COARSE else sd_f
     good = (sd_f > 0.0) & (sd_c > 0.0) & (t_f > 0.0) & (tru > 0.0)
     good &= np.isfinite(sd_f) & np.isfinite(sd_c) & np.isfinite(t_f) & np.isfinite(tru)
     if info["mask"] is not None:
@@ -163,7 +172,7 @@ def accumulate(info, counts, outside):
     if not good.any():
         return 0
     idx = []
-    for v, edge in ((np.log10(sd_f[good]), XEDGE), (t_f[good], YEDGE),
+    for v, edge in ((np.log10(sd_x[good]), XEDGE), (t_f[good], YEDGE),
                     (np.log10(sd_f[good] / sd_c[good]), ZEDGE), (tru[good] / sd_f[good], FEDGE)):
         idx.append(np.digitize(v, edge) - 1)
     ok = np.ones(idx[0].shape, bool)
@@ -195,7 +204,7 @@ def save_hist(path, counts, outside, used, failed, npix, sources):
     flat = np.flatnonzero(counts)
     np.savez_compressed(path, index=flat.astype(np.int64), count=counts.reshape(-1)[flat].astype(np.int64),
                         xedge=XEDGE, yedge=YEDGE, zedge=ZEDGE, fedge=FEDGE, outside=outside,
-                        used=used, failed=failed, npix=npix, sources=np.array(sources))
+                        used=used, failed=failed, npix=npix, sources=np.array(sources), coarse=COARSE)
 
 
 def load_hist(path, counts, outside):
@@ -206,7 +215,8 @@ def load_hist(path, counts, outside):
             raise ValueError("%s: the %s cells differ from those of this script" % (path, key[0]))
     np.add.at(counts.reshape(-1), h["index"], h["count"])
     outside += h["outside"]
-    return int(h["used"]), int(h["failed"]), int(h["npix"]), [str(s) for s in h["sources"]]
+    return (int(h["used"]), int(h["failed"]), int(h["npix"]), [str(s) for s in h["sources"]],
+            bool(h["coarse"]) if "coarse" in h.files else False)
 
 
 def measured(counts):
@@ -293,7 +303,12 @@ def write_table(out, counts, outside, used, nfailed, npix, sources, failed=(), g
                      % (gaps[1], gaps[2]))
             fh.write("! range;\n")
             fh.write("! the interpolated cells have a pixel count of 0\n")
-        fh.write("! x = log10 of the surface density of the finest image, cm^-2\n")
+        if COARSE:
+            fh.write("! made with --coarse, for make_g0_table.py only: x and y are those of the coarsest image, whereas z and f\n")
+            fh.write("! are those of the finest image and are not a calibration\n")
+            fh.write("! x = log10 of the surface density of the coarsest image, cm^-2\n")
+        else:
+            fh.write("! x = log10 of the surface density of the finest image, cm^-2\n")
         fh.write("! y = the temperature fitted at that resolution, K\n")
         fh.write("! z = log10 of the ratio of the finest to the coarsest surface density\n")
         fh.write("! f = the factor that restores the true surface density; f16 and f84 bracket its spread in the cell\n")
@@ -334,10 +349,16 @@ def inspect(node):
 
 
 def combine(out, paths, gaps=None):
+    global COARSE
     counts, outside = empty(), np.zeros((4, 2), np.int64)
     used = nfailed = npix = 0
+    kinds = set()
     for p in paths:
-        u, f, n, _ = load_hist(p, counts, outside)
+        u, f, n, _, c = load_hist(p, counts, outside)
+        kinds.add(c)
+        if len(kinds) > 1:
+            raise ValueError("%s: histograms made with and without --coarse cannot be combined" % p)
+        COARSE = c
         used, nfailed, npix = used + u, nfailed + f, npix + n
         print(" %s: %d nodes, %d pixels" % (p, u, n))
     write_table(out, counts, outside, used, nfailed, npix, paths, gaps=gaps)
@@ -357,10 +378,14 @@ def main():
             args = args[1:]
         combine(args[0], args[1:], gaps)
         return
-    if len(sys.argv) < 3:
+    global COARSE
+    args = sys.argv[1:]
+    if args and args[0] == "--coarse":
+        COARSE, args = True, args[1:]
+    if len(args) < 2:
         print(__doc__)
         return
-    root, out, names = sys.argv[1], sys.argv[2], sys.argv[3:]
+    root, out, names = args[0], args[1], args[2:]
     if names:
         nodes = [os.path.join(root, s) for s in names]
     else:

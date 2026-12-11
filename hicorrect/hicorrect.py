@@ -137,13 +137,17 @@ interpolating log G_0 against the median temperature of the models in that bin
 Bins with fewer than 100 pixels are skipped. The field of the cloud is the
 median of the fields of the bins, weighted by their numbers of pixels, rounded
 to two significant digits; the 16th and 84th percentiles give its spread. The
-model temperatures are those of images at 13.5 arcsec fitted to 160-500 um with
-the standard weights. For other resolutions or wavebands, the estimate is used
-with a warning: it is approximate anyway, because a single field per cloud is an
+model temperatures are those of the hires images of the models at 13.5 arcsec,
+reconstructed from 160-500 um with the standard weights, the same quantity as the
+temperature image of a cloud; for an image at 36.3 arcsec, as in the coarsest fit
+of hires, the table TTAB36 of the temperatures of that fit is used once it has
+been made. For other resolutions or wavebands, the estimate is used with a
+warning: it is approximate anyway, because a single field per cloud is an
 approximation. A warning is also printed if the healthy pixels (surface
 densities of at least 10^19 cm^-2 and positive temperatures) cover less than the
 smallest observed Herschel maps (2000 x 2000 pixels of 3 arcsec): the image is
-then probably a cutout, and the field should be estimated from the full map. The fields of all bins up to 10^23.2 cm^-2 are printed;
+then probably a cutout, and the field should be estimated from the full map. 
+The fields of all bins up to 10^23.2 cm^-2 are printed;
 in denser bins they are biased upward by superposition and internal heating.
 
 The correction must be applied once. It is not idempotent: applied again to an
@@ -152,9 +156,9 @@ output carries CREATOR = 'HICORRECT', and any input that carries it is refused,
 including the outputs of the Fortran version (inputs with the keyword HICORR,
 written by earlier versions of this script, are refused as well).
 The outputs also record the radiation field of the correction (HIG0), how it
-was obtained (HIG0SRC: '(from command line)', '(estimated from images)' or
-'(default)'), the fields at the 16th and
-84th percentiles if it was estimated (HIG0P16, HIG0P84), the
+was obtained (HIG0SRC: '(from command line)', '(estimated at 36.3 arcsec)',
+with the resolution of the model temperatures, or '(default)'), the fields 
+at the 16th and 84th percentiles if it was estimated (HIG0P16, HIG0P84), the
 wavebands fitted (HIBANDS) with their relative calibration uncertainties
 (HIERRS), and the four constants of the temperature relation (HITMIN, HIT0,
 HISSTAR, HIGAMMA), as the Fortran version does.
@@ -414,8 +418,8 @@ def field_factor(logs, g0, table=None):
 
 # The radiation field of a cloud is estimated from the fitted temperatures of its diffuse material. TTAB is the median fitted
 # temperature (K) of the models of the grid in each field GFIELD, in bins of 0.2 dex of the fitted surface density from 10^TX0
-# cm^-2, from the images at 13.5 arcsec fitted to 160-500 um with the standard weights (make_g0_table.py on the tables of
-# harvest_calib3.py; NaN where a bin has no models).
+# cm^-2, from the temperature images of hires at 13.5 arcsec of the models, reconstructed from 160-500 um with the standard weights
+# (make_g0_table.py on the tables of harvest_calib3.py; NaN where a bin has no models).
 TX0, TDX = 21.0, 0.2
 TXFIELD = 21.8       # upper limit of the diffuse bins from which the field is taken
 TMINPIX = 100        # bins with fewer pixels of the image are skipped
@@ -433,6 +437,23 @@ TTAB = np.array([
     [ 7.900,  8.100,  8.500, np.nan, np.nan, np.nan, np.nan, 13.015, 14.100],  # 23.0-23.2
 ])
 
+# The same for the fit of hires at its coarsest resolution, 36.3 arcsec, with which the improved hires estimates the field before
+# any finer image exists (make_g0_table.py with r36p3 on the tables of harvest_calib3.py --coarse). Until that table is pasted
+# here, it is all NaN, and the table of 13.5 arcsec is used at 36.3 arcsec, with a warning.
+TTAB36 = np.array([
+    [14.900, 15.500, 16.300, 17.500, 19.300, 21.700, 24.300, 27.500, 33.900],  # 21.0-21.2
+    [14.900, 15.300, 16.100, 17.300, 19.100, 21.300, 23.900, 27.100, 30.700],  # 21.2-21.4
+    [13.900, 14.100, 14.700, 15.700, 17.100, 18.900, 20.900, 23.500, 26.500],  # 21.4-21.6
+    [12.500, 12.700, 13.300, 14.100, 15.100, 16.500, 18.300, 20.300, 22.500],  # 21.6-21.8
+    [12.300, 11.500, 12.100, 12.700, 13.900, 15.126, 16.700, 18.300, 20.100],  # 21.8-22.0
+    [11.300, 11.500, 11.100, 11.854, 12.900, 14.100, 15.500, 16.900, 18.500],  # 22.0-22.2
+    [10.300, 10.700, 11.100, 10.900, 11.900, 13.020, 14.500, 15.700, 17.500],  # 22.2-22.4
+    [ 9.500,  9.700, 10.100, 10.900, 10.702, 11.853, 13.900, 14.900, 16.900],  # 22.4-22.6
+    [ 8.700,  8.900,  9.300,  9.900, 10.900, 11.900, 13.100, 14.100, 15.374],  # 22.6-22.8
+    [ 8.100,  8.300,  8.500,  9.100,  9.900, 10.700, 11.700, 12.988, 14.500],  # 22.8-23.0
+    [ 7.900,  8.100,  8.500, np.nan, np.nan, np.nan, np.nan, 12.700, 13.900],  # 23.0-23.2
+])
+
 
 def wmedian(v, w):
     """Median of the values v with the weights w, interpolated between the cumulative weights at the centers of the values."""
@@ -443,14 +464,16 @@ def wmedian(v, w):
     return float(np.interp(0.5, c, v))
 
 
-def estimate_field(sd, temp, verbose=False):
+def estimate_field(sd, temp, verbose=False, table=None):
     """Radiation field of a cloud from its fitted surface density and temperature images, as in Appendix C.2 of the paper: the
     fields at the 16th, 50th and 84th percentiles of the temperature (pixel-weighted medians over the diffuse bins), the fraction
-    of the binned pixels warmer than the strongest field allows, and the number of diffuse pixels used."""
+    of the binned pixels warmer than the strongest field allows, and the number of diffuse pixels used. The table of model
+    temperatures is TTAB unless another one (TTAB36) is given."""
+    tab = TTAB if table is None else table
     ok = (sd > 0.0) & (temp > 0.0) & np.isfinite(sd) & np.isfinite(temp)
     x = np.log10(sd[ok])
     tt = temp[ok]
-    nb = TTAB.shape[0]
+    nb = tab.shape[0]
     edges = TX0 + TDX * np.arange(nb + 1)
     d16, d50, d84 = [], [], []
     nall, nhot = 0, 0
@@ -468,13 +491,13 @@ def estimate_field(sd, temp, verbose=False):
     for k in range(nb):
         s = (x >= edges[k]) & (x < edges[k + 1])
         npx = int(s.sum())
-        okm = np.isfinite(TTAB[k])
+        okm = np.isfinite(tab[k])
         if npx < TMINPIX or okm.sum() < 2:
             continue
         gs = GFIELD[okm]
         # the model temperatures must increase with the field for the interpolation of log G_0 against them; a few bins have
         # equal or slightly decreasing values from the binning of the models, which are raised to the previous value
-        tm = np.maximum.accumulate(TTAB[k, okm])
+        tm = np.maximum.accumulate(tab[k, okm])
         tp = np.percentile(tt[s], [16.0, 50.0, 84.0])
         fl = [field_of(v, gs, tm) for v in tp]
         hot = int((tt[s] > tm[-1]).sum())
@@ -882,13 +905,22 @@ def main():
         if tdata.shape != base.shape:
             warn("Temperature image does not match the image; the field cannot be estimated, and G_0 = 10 is used")
         else:
-            est = estimate_field(np.where(good, base, 0.0), tdata, VERB >= 2)
+            # the table of the resolution of the image: that of 36.3 arcsec, if it has been made, for the coarsest fit of hires
+            use36 = beam > 0.0 and abs(beam / 36.3 - 1.0) <= 0.01 and bool(np.isfinite(TTAB36).any())
+            tres = 36.3 if use36 else 13.5
+            est = estimate_field(np.where(good, base, 0.0), tdata, VERB >= 2, TTAB36 if use36 else TTAB)
             if est is None:
                 warn("Too few pixels between 10^%.1f and 10^%.1f cm^-2 to estimate the field; G_0 = 10 is used"
                      % (TX0, TXFIELD))
             else:
                 g16, g50, g84, hot, ndif = est
-                g0, g0src, g0range = round2(g50), "(estimated from images)", (g16, g84)
+                # the source names the resolution of the model temperatures: that of the image when they match, else that
+                # of the table
+                if beam > 0.0 and abs(beam / tres - 1.0) <= 0.01:
+                    g0src = "(estimated at %4.1f arcsec)" % tres
+                else:
+                    g0src = '(estimated with %4.1f" table)' % tres
+                g0, g0range = round2(g50), (g16, g84)
                 say("   Radiation field G_0 estimated from %d pixels in the diffuse material (10^%.1f to 10^%.1f cm^-2):"
                     % (ndif, TX0, TXFIELD))
                 say("   G_0 = %8.2f (%8.2f to %8.2f at the 16th and 84th percentiles of the temperature)" % (g50, g16, g84))
@@ -904,9 +936,12 @@ def main():
                 area = ngood * dx * dy / 6000.0 ** 2 if dx > 0.0 and dy > 0.0 else ngood / 2000.0 ** 2
                 if area < 1.0:
                     warn("the image appears to be a cutout of a larger map; estimate the field from the full map.")
-                if beam > 0.0 and abs(beam / 13.5 - 1.0) > 0.01:
-                    warn("the field was estimated with the model temperatures of 13.5 arcsec images; at %7.2f arcsec it is"
-                         " approximate." % beam)
+                if beam <= 0.0:
+                    warn("the image has no keyword BEAM; the field was estimated with the model temperatures of %4.1f"
+                         " arcsec images." % tres)
+                if beam > 0.0 and abs(beam / tres - 1.0) > 0.01:
+                    warn("the field was estimated with the model temperatures of %4.1f arcsec images; at %7.2f arcsec it is"
+                         " approximate." % (tres, beam))
                 if not standard:
                     warn("The field was estimated with the model temperatures of 160-500 um with standard weights; for"
                          " these wavebands or weights it is approximate.")

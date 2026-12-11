@@ -93,8 +93,10 @@
 !                      with at least 100 pixels, the 16th, 50th and 84th percentiles of the temperatures of the image are
 !                      converted into fields by interpolating log G_0 against the model temperatures. The field is the median
 !                      of the fields of the bins weighted by their pixels, rounded to two significant digits; the 16th and 84th
-!                      percentiles give its spread. The model temperatures are those of 13.5 arcsec images fitted to 160-500 µm
-!                      with the standard weights; for other resolutions or wavebands the estimate is used with a warning. A
+!                      percentiles give its spread. The model temperatures are those of the hires images of the models at 13.5
+!                      arcsec, reconstructed from 160-500 µm with the standard weights; for an image at 36.3 arcsec, as in the
+!                      coarsest fit of hires, the table ttab36 of the temperatures of that fit is used once it has been made. For
+!                      other resolutions or wavebands the estimate is used with a warning. A
 !                      warning is also printed if the healthy pixels (surface densities of at least 10^19 cm^-2 and positive
 !                      temperatures) cover less than the smallest observed Herschel maps (2000 x 2000 pixels of 3 arcsec): the
 !                      image is then probably a cutout, and the field should be estimated from the full map.
@@ -116,7 +118,7 @@
        character*8   ctime, cfpptime
        character*10  cdate
        character*21  compda
-       character*23  g0src
+       character*32  g0src
        character*80  bunit, ctype1, ctype2, object, creator, history,  sbunit, chead(5)
        character*256 mapfile, stem, fname, tempfile, arg1, arg2, arg3, arg4, arg5, arg6, arg
 
@@ -131,7 +133,8 @@
        real          fitsvers
        real*8        ttab(ntb,ngf), tx0, tdx, txfield, g16, g50, g84, hotfr, ee, gtab(ngx,ngf), gfld(ngf), gx0, gdx, g0, fieldfac
      &             , gtab350(ngx,ngf), gtab250(ngx,ngf), gsel(ngx,ngf), dnsx(22), dnstab(22,ncset), fdn, vb, yb0, yb1
-       logical       ldense
+       logical       ldense, use36
+       real*8        ttab36(ntb,ngf), tres
        parameter   ( tx0 = 21.0d0, tdx = 0.2d0, txfield = 21.8d0, gx0 = 20.95d0, gdx = 0.1d0 )
 
        real*8        wfit(mband), waveref, bb, invplanck
@@ -312,8 +315,8 @@
 
 ! The median fitted temperature (K) of the models of the grid of radiation fields, for estimating the field of a cloud when -g0= is
 ! not given. Rows are bins of 0.2 dex of the fitted surface density from 10^tx0 cm^-2; columns are the fields gfld; -1 where a bin
-! has no models. From the images at 13.5 arcsec fitted to 160-500 µm with the standard weights (make_g0_table.py on the tables of
-! harvest_calib3.py).
+! has no models. From the temperature images of hires at 13.5 arcsec of the models, reconstructed from 160-500 µm with the
+! standard weights (make_g0_table.py on the tables of harvest_calib3.py).
 
        data ttab / 14.900d0, 14.900d0, 13.900d0, 12.500d0, 12.300d0, 11.300d0, 10.500d0, 9.700d0  ! G_0 = 0.98
      &           , 8.897d0, 8.100d0, 7.900d0
@@ -341,6 +344,37 @@
      
      &           , 33.900d0, 30.700d0, 26.700d0, 22.700d0, 20.300d0, 18.700d0, 17.900d0, 17.300d0 ! G_0 = 482.5
      &           , 15.513d0, 14.700d0, 14.100d0 /
+
+! The same for the fit of hires at its coarsest resolution, 36.3 arcsec, with which the improved hires estimates the field before
+! any finer image exists (make_g0_table.py with r36p3 on the tables of harvest_calib3.py --coarse). Until that table is pasted
+! here, it is all -1, and the table of 13.5 arcsec is used at 36.3 arcsec, with a warning.
+
+       data ttab36 / 14.900d0, 14.900d0, 13.900d0, 12.500d0, 12.300d0, 11.300d0, 10.300d0, 9.500d0 ! G_0 = 0.98
+     &             , 8.700d0, 8.100d0, 7.900d0
+
+     &             , 15.500d0, 15.300d0, 14.100d0, 12.700d0, 11.500d0, 11.500d0, 10.700d0, 9.700d0 ! G_0 = 2.12
+     &             , 8.900d0, 8.300d0, 8.100d0
+
+     &             , 16.300d0, 16.100d0, 14.700d0, 13.300d0, 12.100d0, 11.100d0, 11.100d0, 10.100d0 ! G_0 = 4.61
+     &             , 9.300d0, 8.500d0, 8.500d0
+
+     &             , 17.500d0, 17.300d0, 15.700d0, 14.100d0, 12.700d0, 11.854d0, 10.900d0, 10.900d0 ! G_0 = 10
+     &             , 9.900d0, 9.100d0, -1.0d0
+
+     &             , 19.300d0, 19.100d0, 17.100d0, 15.100d0, 13.900d0, 12.900d0, 11.900d0, 10.702d0 ! G_0 = 21.7
+     &             , 10.900d0, 9.900d0, -1.0d0
+
+     &             , 21.700d0, 21.300d0, 18.900d0, 16.500d0, 15.126d0, 14.100d0, 13.020d0, 11.853d0 ! G_0 = 47.1
+     &             , 11.900d0, 10.700d0, -1.0d0
+
+     &             , 24.300d0, 23.900d0, 20.900d0, 18.300d0, 16.700d0, 15.500d0, 14.500d0, 13.900d0 ! G_0 = 102.4
+     &             , 13.100d0, 11.700d0, -1.0d0
+
+     &             , 27.500d0, 27.100d0, 23.500d0, 20.300d0, 18.300d0, 16.900d0, 15.700d0, 14.900d0 ! G_0 = 222.2
+     &             , 14.100d0, 12.988d0, 12.700d0
+
+     &             , 33.900d0, 30.700d0, 26.500d0, 22.500d0, 20.100d0, 18.500d0, 17.500d0, 16.900d0 ! G_0 = 482.5
+     &             , 15.374d0, 14.500d0, 13.900d0 /
 !__________________________________________________________________________________________________________________________________
 !
 ! The command line. The first positional argument is the surface density image to be corrected, the second one, optional, is the
@@ -1022,13 +1056,28 @@
              stop
            endif
 
-           call estfield ( nx, ny, smap, iref, valid, ttab, ntb, gfld, ngf, tx0, tdx, txfield, tminpix, cverbose, iotty
-     &                   , g16, g50, g84, hotfr, ndif, estok )
+! the table of the resolution of the image: that of 36.3 arcsec, if it has been made, for the coarsest fit of hires
+
+           use36 = beamsd .gt. 0.0d0 .and. abs ( beamsd / 36.3d0 - 1.0d0 ) .le. 1.0d-2 .and. maxval ( ttab36 ) .gt. 0.0d0
+           if (use36) then
+             tres = 36.3d0
+             call estfield ( nx, ny, smap, iref, valid, ttab36, ntb, gfld, ngf, tx0, tdx, txfield, tminpix, cverbose, iotty
+     &                     , g16, g50, g84, hotfr, ndif, estok )
+           else
+             tres = 13.5d0
+             call estfield ( nx, ny, smap, iref, valid, ttab, ntb, gfld, ngf, tx0, tdx, txfield, tminpix, cverbose, iotty
+     &                     , g16, g50, g84, hotfr, ndif, estok )
+           endif
 
            if (estok) then
              ee = 10.0d0**(floor ( log10 ( g50 ) ) - 1)
              g0 = anint ( g50 / ee ) * ee
-             g0src = '(estimated from images)'
+! the source names the resolution of the model temperatures: that of the image when they match, else that of the table
+             if (beamsd .gt. 0.0d0 .and. abs ( beamsd / tres - 1.0d0 ) .le. 1.0d-2) then
+               write (g0src,'(a,f4.1,a)') '(estimated at ', tres, ' arcsec)'
+             else
+               write (g0src,'(a,f4.1,a)') '(estimated with ', tres, '" table)'
+             endif
              if (cverbose .gt. '-verb1') then
                write (iotty,'(a,i0,a,f4.1,a,f4.1,a)') '   Radiation field G_0 estimated from ', ndif
      &                                  , ' pixels in the diffuse material (10^', tx0, ' to 10^', txfield, ' cm^-2):'
@@ -1058,9 +1107,13 @@
                  write (iotty,'(a)') '   HICORRECT: WARNING: the image appears to be a cutout of a larger map;'
      &                             //' estimate the field from the full map.'
                endif
-               if (beamsd .gt. 0.0d0 .and. abs ( beamsd / 13.5d0 - 1.0d0 ) .gt. 1.0d-2) then
-                 write (iotty,'(a,f7.2,a)') '   HICORRECT: WARNING: the field was estimated with the model temperatures of'
-     &                                    //' 13.5 arcsec images; at', beamsd, ' arcsec it is approximate.'
+               if (beamsd .le. 0.0d0) then
+                 write (iotty,'(a,f4.1,a)') '   HICORRECT: WARNING: the image has no keyword BEAM; the field was estimated'
+     &                                    //' with the model temperatures of', tres, ' arcsec images.'
+               endif
+               if (beamsd .gt. 0.0d0 .and. abs ( beamsd / tres - 1.0d0 ) .gt. 1.0d-2) then
+                 write (iotty,'(a,f4.1,a,f7.2,a)') '   HICORRECT: WARNING: the field was estimated with the model temperatures'
+     &                                    //' of', tres, ' arcsec images; at', beamsd, ' arcsec it is approximate.'
                endif
                if (icset .ne. 1) then
                  write (iotty,'(a)') '   HICORRECT: WARNING: The field was estimated with the model temperatures of 160-500 µm'

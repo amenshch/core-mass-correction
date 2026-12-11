@@ -609,6 +609,12 @@ then
       ('operate' ${oimage[j]}'.r'${wave[j]} d${wave[j]} $tempers -o $sdenfit $verb; echo $? > .rc) | 'tehi'
       ('modfits' keyword BUNIT 'H2/cm^2' $sdenfit -o $sdenfit $verb; echo $? > .rc) | 'tehi'
       \cp -f $tempers'.fits' $tempfit'.fits'; chk_rc
+
+# HICORRECT takes the resolution from the keyword BEAM, which the fitted images do not carry; it chooses with it the table of model
+# temperatures for estimating the field (36.3 arcsec at the coarsest resolution) and checks that the two images match.
+
+      ('modfits' keyword BEAM ${beam[j]} $sdenfit -o $sdenfit $verb; echo $? > .rc) | 'tehi'
+      ('modfits' keyword BEAM ${beam[j]} $tempfit -o $tempfit $verb; echo $? > .rc) | 'tehi'
       ('hicorrect' $sdenfit $tempfit -bands=$fitbands -errors=$fiterrs $g0use $verb; echo $? > .rc) | 'tehi'
       if [[ ! -e $tempfit'.correct.fits' ]]
       then printlh
