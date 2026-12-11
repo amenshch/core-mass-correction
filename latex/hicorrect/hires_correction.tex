@@ -692,12 +692,12 @@ Fig.~\ref{fig:valgrid} shows the radial profile of the error.}
 %%%%% Sect. 5.1 are from validate3_finRTlaw.txt, written by
 %%%%% validate_calib3.py on the subdivision grid: rows 'hicorrect2, fine' (factor at 13.5 arcsec) and 'hicorrect2, coarse' (36.3);
 %%%%% Center and 21 arcsec from the radial table at 3 and 21 arcsec; the footprint errors from the table of the misjudged footprint.
-%%%%% NUMBERS (2026-12-09): the row 'Improved' from validate3_finRTlaw_new.txt, row 'hires, corrected' (validate_calib3.py on
-%%%%% hi.surface.density.r13p5.correct.fits of the improved hires, complete -g0=10 with patches 0040, 0046, 0049, all 1815 nodes):
-%%%%% total 0.9840 (0.8995-1.0220), mass 0.9519 (0.6841-1.0981), radial residual -0.1301 at 3 and +0.0095 at 21 arcsec; ring minus
-%%%%% center +0.0627 (fraction above 0.1: 0.381), against +0.0898 (0.472) for 'hicorrect, fine' in validate3_finRTlaw.txt. The
-%%%%% other rows of this file are not used: they start from the uncorrected images of this run, whose temperatures are filtered
-%%%%% over one beam (uncorrected mass 0.579 instead of 0.629).
+%%%%% NUMBERS (2026-12-11): the row 'Improved' from validate3_finRTlaw_new.txt, row 'hires, corrected' (validate_calib3.py on
+%%%%% hi.surface.density.r13p5.correct.fits of the final improved hires, complete -g0=10 with patches 0040-0065, all 1815 nodes):
+%%%%% total 0.9879 (0.9058-1.0260), mass 0.9961 (0.7061-1.1464), radial residual -0.1114 at 3 and +0.0182 at 21 arcsec; ring minus
+%%%%% center +0.0560 (fraction above 0.1: 0.357), against +0.0897 (0.472) for 'hicorrect2, fine' in validate3_finRTlaw.txt, whose
+%%%%% total is 0.9874, mass 0.9765, residual -0.1293 at 3 arcsec. The other rows of the new file are not used: they start from the
+%%%%% uncorrected images of this run, whose temperatures are filtered (uncorrected mass 0.602 instead of 0.629).
 %%%%% -----------------------------------------------------------------------------------------------------------------------------
 \caption{Validation of the correction method on the radiative transfer models of embedded spherical cores.}
 \label{tab:valgrid}
@@ -713,7 +713,7 @@ Fig.~\ref{fig:valgrid} shows the radial profile of the error.}
 \,$\Dim_{13.5}$                     & 0.78 (0.56--0.93) & 0.63 (0.46--0.86) &\!\!\! $-0.44$ &\!\!\! $-0.21$\,\\
 \,$\mathcal{F}_{13.5\,}\Dim_{13.5}$ & 0.99 (0.92--1.03) & 0.98 (0.75--1.11) &\!\!\! $-0.13$ &\!\!\! $0.02$\,\\
 \,$\mathcal{F}_{36.3\,}\Dim_{13.5}$ & 0.98 (0.90--1.02) & 0.93 (0.70--1.08) &\!\!\! $-0.16$ &\!\!\! $0.01$\,\\
-\,\add{Improved}                       & \add{0.98 (0.90--1.02)} & \add{0.95 (0.68--1.10)} &\!\!\! \add{$-0.13$} &\!\!\! \add{$0.01$}\,\\
+\,\add{Improved}                       & \add{0.99 (0.91--1.03)} & \add{1.00 (0.71--1.15)} &\!\!\! \add{$-0.11$} &\!\!\! \add{$0.02$}\,\\
 \noalign{\smallskip}
 \hline
 \end{tabular}
@@ -807,8 +807,8 @@ uniform envelope dominates, the corrected $\Sigma$ is overestimated by about $2$
 of Sect.~\ref{sec:diffuse} slightly over-corrects it.} An underestimation of $13$\% remains at the core centers. No correction that
 depends on the surface density alone can remove it, because the center of a core is colder than the center of a uniform structure
 with the same $\Sigma$, and $\Sigma$ does not reveal this. \add{The images of the improved \emph{hires} (Sect.~\ref{sec:apply}) give
-a median total $\Sigma$ and mass lower by $1$ and $3$\%, the same error at the core centers, and a ring of over-correction around
-them weaker by about $30$\%.}
+the same median total $\Sigma$, a median mass higher by $2$\%, an underestimation of $11$\% at the core centers, and a ring of
+over-correction around them weaker by about $40$\%.}
 
 \add{The errors of individual models are larger: the corrected mass is underestimated by more than $25$\% for one-sixth of the cores
 and overestimated by more than $11$\% for another one-sixth. Cores with contrasts above $10$ (the ratio of the peak surface density
