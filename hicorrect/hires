@@ -585,6 +585,7 @@ then
 # all resolutions.
 
   g0use=$g0opt
+  if [[ $g0use == '' ]]; then hig0src=''; else hig0src='(given with -g0=)'; fi
   for (( j=$nwaves; j >= $nwavefin; j-- ))
   do
     nn=$(( j - nwavefin ))
@@ -626,6 +627,7 @@ then
         ('readhead' save HIG0 $tempfit'.correct' $verb; echo $? > .rc) | 'tehi'
         read -r hig0c hig0 hig0rest < '.+readhead'; chk_rc; \rm '.+readhead' 2>&1; chk_rc
         g0use='-g0='$hig0
+        hig0src='(estimated at '${beam[j]}' arcsec)'
         printlh ' HICORRECT: radiation field G0 = '$hig0' (estimated at '${beam[j]}'”, used at all resolutions)'
       fi
       cfac[j]=$subdir'/hi.cfactor.r'${beam[j]/./p}
@@ -1020,13 +1022,16 @@ then
 # The surface densities are corrected already (by the factors of HICORRECT above): mark them as made by HICORRECT, which refuses
 # such images, so that they cannot be corrected again, and record the radiation field of the correction.
 
-# MODFITS rewrites the header with its standard keywords, so HIG0 must be written last.
+# MODFITS rewrites the header with its standard keywords, so HIG0 and HIG0SRC (how the field was obtained: estimated at the
+# coarsest resolution or given with -g0=) must be written last.
 
     if [[ $tcorrect == 'yes' ]]
     then
       ('modfits' keyword CREATOR 'HICORRECT' $hiresdenx -o $hiresdenx $verb; echo $? > .rc) | 'tehi'
       ('modfits' keyword HIG0 ${g0use#-g0=} $hiresdenx -o $hiresdenx $verb; echo $? > .rc) | 'tehi'
       ('modfits' keyword HIG0 ${g0use#-g0=} $hirescfx -o $hirescfx $verb; echo $? > .rc) | 'tehi'
+      ('modfits' keyword HIG0SRC "$hig0src" $hiresdenx -o $hiresdenx $verb; echo $? > .rc) | 'tehi'
+      ('modfits' keyword HIG0SRC "$hig0src" $hirescfx -o $hirescfx $verb; echo $? > .rc) | 'tehi'
     fi
 
     printlh ' ______________________________________________________________________________'

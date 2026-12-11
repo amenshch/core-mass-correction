@@ -539,7 +539,7 @@
        if (arg .ne. '') then
          ia = lastc ( arg )
          read (arg(5:ia),*) g0
-         g0src = '(from command line)'
+         g0src = '(given with -g0=)'
        endif
 
 ! The file names may be given without the extension '.fits', which is then added.

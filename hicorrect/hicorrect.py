@@ -715,7 +715,7 @@ def invplanck(b, wave_um):
     return H_PLANCK * nu / (K_BOLTZ * np.log1p(pref / np.maximum(b, 1e-300)))
 
 
-def stamp(header, g0, waves, g0src="(from command line)", g0range=None):
+def stamp(header, g0, waves, g0src="(given with -g0=)", g0range=None):
     """Record in a header how the image was corrected: the radiation field, the wavebands fitted and the temperature relation,
     with the keywords, values and comments of addkeys of the Fortran version."""
     # the same CREATOR card as the Fortran version writes, which both versions recognize and refuse as an input
@@ -742,7 +742,7 @@ def outname(path, suffix):
     return stem + suffix
 
 
-def write_temperature(ftemp, f, good, wref, header, out, g0, waves, g0src="(from command line)", g0range=None):
+def write_temperature(ftemp, f, good, wref, header, out, g0, waves, g0src="(given with -g0=)", g0range=None):
     """Dust temperature that goes with the corrected surface density.
 
     The reconstruction derived the surface density from the reference waveband with the temperature it fitted at the resolution
@@ -798,7 +798,7 @@ def main():
         except ValueError:
             error("cannot read the field from -g0=%s" % g0[0])
             return
-        g0src = "(from command line)"
+        g0src = "(given with -g0=)"
     else:
         g0, g0src = 10.0, "(default)"
     bands = [a[7:] for a in argv if a.startswith("-bands=")]
