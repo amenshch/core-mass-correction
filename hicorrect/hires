@@ -680,6 +680,10 @@ then
 # temperatures. On the simulated star-forming region with Aquila-like noise, this raises the peaks of barely resolved cores from
 # 0.44 to 0.51 of the truth and their masses from 0.53 to 0.59, with the noise of the corrected Aquila sub-field unchanged (1.17%,
 # against 1.16%). Without noise in the fainter half (a noiseless model), the fitted temperatures are used without filtering.
+# The blended temperature is kept between the fitted and the filtered values of each pixel. Because dT is averaged, it can exceed
+# the difference of a single pixel next to failed fits: in Cygnus X, 31 pixels of a peak with a saturation-corrected 250 um image
+# had no solution of the 160-250 um fit (T at the bound of 2000 K), and the blending gave temperatures of -10 to 3 K in a ring one
+# beam around them, where the surface densities reached 1e30 cm^-2. The fitted temperatures there are 25-34 K.
 
   if [[ $blendterm == 'yes' ]]
   then
@@ -719,7 +723,13 @@ then
         ('modfits' minimum 0 n $twgt -o $twgt $verb; echo $? > .rc) | 'tehi'
         ('modfits' maximum 1 n $twgt -o $twgt $verb; echo $? > .rc) | 'tehi'
         ('operate' $tdif x $twgt -o $tdif $verb; echo $? > .rc) | 'tehi'
+        tlo=${tempermf[j]}'.tlo'; thi=${tempermf[j]}'.thi'
+        ('operate' $traw l ${tempermf[j]} -o $tlo $verb; echo $? > .rc) | 'tehi'            # min (fitted, filtered)
+        ('operate' $traw g ${tempermf[j]} -o $thi $verb; echo $? > .rc) | 'tehi'            # max (fitted, filtered)
         ('operate' ${tempermf[j]} + $tdif -o ${tempermf[j]} $verb; echo $? > .rc) | 'tehi'
+        ('operate' ${tempermf[j]} g $tlo -o ${tempermf[j]} $verb; echo $? > .rc) | 'tehi'   # kept between the fitted
+        ('operate' ${tempermf[j]} l $thi -o ${tempermf[j]} $verb; echo $? > .rc) | 'tehi'   # and the filtered values
+        \rm -f $tlo'.fits' $thi'.fits'
       fi
       \rm -f $traw'.fits' $tdif'.fits' $twgt'.fits'
     done
