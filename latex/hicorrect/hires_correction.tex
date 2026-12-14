@@ -46,22 +46,24 @@
 \abstract{Surface densities of molecular clouds are derived by fitting one modified blackbody to each pixel of far-infrared images.
 In dense structures, the spectral distribution of intensities, and therefore the fitted temperature, is dominated by the warmer
 material along the line of sight, and the fitting underestimates the surface densities by more than a factor of $2$ in the densest
-material. This underestimation changes the spectral shapes by only a few percent and cannot be detected from them. This paper
-presents a correction method for surface densities $\Sigma$, calibrated on radiative transfer models. The dust temperature $T$
-depends only on the effective attenuating column $\Sigma_{\rm A}$ that shields the dust from the interstellar radiation field. A
-single relation $T(\Sigma_{\rm A})$ reproduces the dust temperatures of $2086$ models of embedded Bonnor--Ebert spheres and $7$
-cylindrical filaments with a scatter of $2.4$\%. The correction factor is an explicit function of the derived $\Sigma$, depends only
-slightly on the shapes of structures, and is adapted to field strengths $G_0 = 0.98$--$483$ with models computed in $9$ fields. The
-method applies to any surface density image derived by single-temperature fitting, at any angular resolution. The correction leads
-to an improved version of the \emph{hires} method, which largely removes the broadening of structures in its high-resolution images.
-Tests on $1815$ additional models of cores, on the isolated filaments, and on a simulated star-forming region built from radiative
-transfer models of a cloud, filaments, and cores show that the correction raises the median core mass, integrated over the corrected
-image, from $0.60$ to $0.95$ of the true mass ($0.99$ in the images corrected within \emph{hires}), the linear densities of
-filaments from $0.60$--$0.96$ to $0.93$--$1.01$, and the total $\Sigma$ of the simulated region from \add{$0.66$ to $0.92$} of the
-truth. Core masses can thus be measured in corrected images, as an alternative to fitting the integrated fluxes of cores. Applied to
-a dense sub-region of the \object{Aquila} cloud, the correction raises the total $\Sigma$ by a factor of \add{$1.89$}. For the
-adopted dust properties and known radiation fields, the errors of the method are ${\sim}20$\% in diffuse material and ${\sim}25$\%
-in dense structures.}
+material. This underestimation changes the spectral shapes by only a few percent and cannot be detected from the spectra. This
+paper presents a correction method for surface densities $\Sigma$, calibrated on radiative transfer models. The dust temperature
+$T$ depends only on the effective attenuating column $\Sigma_{\rm A}$ that shields the dust from the interstellar radiation field.
+A single relation $T(\Sigma_{\rm A})$ reproduces the dust temperatures of $2086$ models of embedded Bonnor--Ebert spheres and $7$
+cylindrical filaments with a scatter of $2.4$\%. The correction factor is an explicit function of the derived $\Sigma$, depends
+only slightly on the shapes of structures, and is adapted to field strengths $G_0 = 0.98$--$483$ with models computed in $9$
+radiation fields. The method applies to any surface density image derived by single-temperature fitting, at any angular resolution.
+The correction leads to an improved version of the \emph{hires} method, which largely removes the broadening of structures that the
+original method produced in its high-resolution images. Tests on $1815$ additional models of cores, on the isolated filaments, and
+on a simulated star-forming region built from radiative transfer models of a cloud, filaments, and cores show that the correction
+raises the median core mass, integrated over the corrected image, from $0.60$ to $0.95$ of the true mass (to $0.99$ in the images
+corrected within \emph{hires}), the linear densities of filaments from $0.60$--$0.96$ to $0.93$--$1.01$, and the total $\Sigma$ of
+the simulated region from $0.66$ to $0.92$ of the truth. Core masses can thus be measured in corrected images, as an alternative to
+fitting the integrated fluxes of cores. Applied to a dense sub-region of the \object{Aquila} cloud, the correction raises the total
+$\Sigma$ by a factor of $1.89$. For the adopted dust properties, the errors of the method relative to the true surface densities of 
+the models, with known radiation fields, are ${\sim}20$\% in diffuse material and ${\sim}25$\% in dense structures. For real clouds, 
+the uncertainties, including those of the radiation field, the floor temperature, and the calibration, are ${\sim}30$\% and 
+${\sim}50$\%.}
 
 \keywords{ISM: clouds -- ISM: structure -- Dust, extinction
 -- Radiative transfer -- Stars: formation -- Techniques: image processing}
@@ -108,22 +110,22 @@ structure, because the central parts of a more concentrated structure are better
 
 The bias has been studied with radiative transfer models of clouds, cores, and filaments \citep{Shetty+2009b, Malinen+2011,
 Juvela+Ysard2012, Juvela+2013}, which found that the fitting underestimates the surface density toward the densest structures by up
-to a factor of $3$ \citep{Juvela+2013}. \add{The proposed remedies invert the intensity profiles of a core assumed to be spherical
+to a factor of $3$ \citep{Juvela+2013}. The proposed remedies invert the intensity profiles of a core assumed to be spherical
 \citep{Roy+2014}, distribute the surface density along each line of sight over several temperatures fitted to all wavebands at
 their own resolutions \citep{Marsh+2015}, or fit radiative transfer or empirical models to the images of a whole region
 \citep{Juvela+2013, Juvela+Montillaud2013}. They need an assumed geometry, a model of the region, or a multi-temperature fit, whose
 accuracy is limited by that of the photometry (Appendix~\ref{app:colors}). The method developed in this paper needs none of them:
 calibrated on radiative transfer models, it multiplies any surface density image by a factor that depends on the value of each
-pixel and on the radiation field of the cloud.}
+pixel and on the radiation field of the cloud.
 
-\add{Sections~\ref{sec:models}--\ref{sec:corr} describe the models, the relation between the dust temperature and the shielding
-column, and the correction factor derived from it. Sections~\ref{sec:valid} and \ref{sec:aquila} test the correction and apply it
-to the \object{Aquila} cloud.}
+Sections~\ref{sec:models}--\ref{sec:corr} describe the models, the relation between the dust temperature and the shielding column,
+and the correction factor derived from it. Sections~\ref{sec:valid} and \ref{sec:aquila} test the correction and apply it to the
+\object{Aquila} cloud.
 
 In this paper, images are denoted by calligraphic letters, e.g., $\Dim$ for a surface density image and $\mathcal{F}$ for an image
-of correction factors. The surface density along the line of sight of a pixel is denoted $\Sigma$, and the angular resolution of an
-image, the full width at half maximum of its beam, is denoted $O$. A numeric subscript indicates $O$ (e.g., $\Dim_{13.5}$ and
-$H_{13.5}$ for an image and a width at $O = 13.5{\arcsec}$).
+of correction factors. The surface density along the line of sight of a pixel is denoted $\Sigma$, and $O$ denotes the angular
+resolution of an image, the full width at half maximum of its beam. A numeric subscript indicates $O$ (e.g., $\Dim_{13.5}$ at 
+$O = 13.5{\arcsec}$).
 
 % =====================================================================
 
@@ -132,53 +134,52 @@ $H_{13.5}$ for an image and a width at $O = 13.5{\arcsec}$).
 
 The surface density correction method is based on accurate radiative transfer models of spherical cores, cylindrical filaments, and
 a diffuse cloud, in which the true surface density is known. All models were computed with the Monte Carlo dust continuum
-radiative-transfer code \emph{radmc-3d}\footnote{\url{https://www.ita.uni-heidelberg.de/~dullemond/software/radmc-3d}}
+radiative transfer code \emph{radmc-3d}\footnote{\url{https://www.ita.uni-heidelberg.de/~dullemond/software/radmc-3d}}
 \citep{Dullemond+2012} to derive their one-, two-, or three-dimensional temperature structure and images of their surface density
 and emergent surface brightness in the \emph{Herschel} photometric bands ($70$, $100$, $160$, $250$, $350$, and $500${\um}).
 
 The models were heated from outside by the isotropic interstellar radiation field \citep{Black1994}, which has the strength $G_0 =
 0.98$ in the units of \citet{Habing1968}. A hot blackbody component of $2.2{\times}10^4$\,K was added to obtain stronger fields.
-Integrated over its far-ultraviolet part, the adopted fiducial field has $G_0 \approx 10$. The dust opacity was that tabulated by
+Integrated over its far-ultraviolet part, the adopted fiducial field has $G_0 = 10$. The dust opacity was that tabulated by
 \citet{Ossenkopf+Henning1994} for grains with thin ice mantles, corresponding to a coagulation time of $10^{5}$\,yr and a hydrogen
-atom number density of $10^{6}$\,cm$^{-3}$. The opacities (per gram of dust) were scaled by a factor of $1.0746$ to match at
+atom number density of $10^{6}$\,cm$^{-3}$. The opacities (per gram of dust) were multiplied by a factor of $1.0746$ to match at
 $300${\um} the analytic approximation $\kappa_\lambda = 10\,(300\,\mu{\rm m}/\lambda)^2\,{\rm cm^2\,g^{-1}}$ commonly used in
 observational studies. The analytic law replaced the tabulated opacities at $\lambda \ge 60${\um}, with an accuracy of $0.5$\%. The
 adopted fiducial distance of $260$\,pc corresponds to the value previously used for the \object{Aquila} cloud \citep{Konyves+2015}.
-Details are given in Appendix~\ref{app:rtmodels}.
+Appendix~\ref{app:rtmodels} gives more details.
 
 \subsection{Cores}
 \label{sec:modcores}
 
 Each model of a core was a Bonnor--Ebert sphere \citep{Ebert1955, Bonnor1956}, with the radial volume density distribution
-$\rho(r)$ of an isothermal sphere, embedded in a uniform spherical envelope that stood for the surrounding cloud. Three grids of
-models were computed
-(Appendix~\ref{sec:grid}). The $2086$ models of the main grid spanned surface densities
-$3.75{\times}10^{20}$--$9.6{\times}10^{22}$\,cm$^{-2}$ of the envelope, masses $1.6{\times}10^{-3}$--$31\,M_{\odot}$ of the
-sphere, and half-maximum widths $0.003$--$0.25$\,pc of its volume density profile, with central-to-edge density ratios
+$\rho(r)$ of an isothermal sphere, embedded in a uniform spherical envelope that represented the surrounding cloud. Three grids of
+models were computed (Appendix~\ref{sec:grid}). The $2086$ models of the main grid spanned surface densities
+$3.75{\times}10^{20}$--$9.6{\times}10^{22}$\,cm$^{-2}$ of the envelope, masses $1.6{\times}10^{-3}$--$31\,M_{\odot}$ of the sphere,
+and half-maximum widths $0.003$--$0.25$\,pc of its volume density profile, with central-to-edge density ratios
 $1.04$--$2.1{\times}10^{3}$. The main grid was used to fit the relation of Sect.~\ref{sec:relation}, together with the filaments.
 The $1815$ models of a subdivision grid, with parameters between those of the main grid, served to test the correction
-(Sect.~\ref{sec:valgrid}). A grid of radiation fields repeated $339$ models, mostly of the main grid, in $9$ fields, $G_0 =
+(Sect.~\ref{sec:valgrid}). A grid of radiation fields repeated $339$ models, mostly of the main grid, in $9$ fields with $G_0 =
 0.98$--$483$ (Sect.~\ref{sec:g0corr}).
 
 \subsection{Filaments}
 \label{sec:modfil}
 
 Each filament was computed twice, for two purposes. As an isolated cylinder, without any surrounding cloud, it was used to
-determine the temperature relation (Sect.~\ref{sec:relation}). Inside a cylindrical envelope that stood for the surrounding cloud,
-which shields the outer parts of the filament and makes them colder, it was used to populate the simulated star-forming region
-(Sect.~\ref{sec:modcloud} and Appendix~\ref{app:embfil}). The isolated cylinder had a length of $7.2$\,pc and the radial volume
-density profile
+determine the temperature relation (Sect.~\ref{sec:relation}). Inside a cylindrical envelope that represented the surrounding
+cloud, which shields the outer parts of the filament and makes them colder, it was used to populate the simulated star-forming
+region (Sect.~\ref{sec:modcloud} and Appendix~\ref{app:embfil}). The isolated cylinder had a length of $7.2$\,pc and the radial
+volume density profile
 \begin{equation}
   \rho(r) = \rho_{\rm C}\left(1 + \left(2^{2/\beta}-1\right)\left(2r/h\right)^{2}\right)^{-\beta/2},
 \label{eq:fdens}
 \end{equation}
 truncated at the radius $R = 0.5$\,pc, where $h$ is the half-maximum width of the volume density profile and the factor
 $(2^{2/\beta}-1)$ makes $h$ independent of the slope $\beta$ \citep{Menshchikov2021method}. The surface density profile of the
-cylinder has the half-maximum width $H$ of $1.7$--$2$ times $h$ for the slopes $\beta = 2$ and $1.75$ and the extents $R/h
-\approx 9$--$20$ of the models \citep{Menshchikov+Zhang2026}. Only the middle section of each cylinder was used, where the
-radiation entering through its ends is negligible and the temperature depends only on the distance $r$ from the axis. The
-parameters of the eight filaments are given in Table~\ref{tab:cylpar}. The densest one was not optically thin at $100${\um} (optical
-depth of $0.84$ through its axis) and was not used.
+cylinder has the half-maximum width $H$ of $1.7$--$2$ times $h$ for the slopes $\beta = 2$ and $1.75$ and the extents $R/h \approx
+9$--$20$ of the models \citep{Menshchikov+Zhang2026}. Only the middle section of each cylinder was used, where the radiation
+entering through its ends is negligible and the temperature depends only on the distance $r$ from the axis. Table~\ref{tab:cylpar}
+gives the parameters of the $8$ filaments. The densest one was not optically thin at $100${\um} (optical depth of $0.84$ through
+its axis) and was not used.
 
 \begin{figure*}
 \centering
@@ -201,17 +202,17 @@ $\Sigma_{\rm A}$ through Eq.~(\ref{eq:law}). The dotted line marks the floor tem
 Most of the observed area of a molecular cloud is covered by extended diffuse material, referred to here as the diffuse cloud, or
 simply the cloud. It was modeled as a rectangular box of $6.8{\times}6.8$\,pc with a $2$\,pc depth along the line of sight. Its
 projection was a surface density map with scale-free fluctuations and with an enhancement toward the center
-(Fig.~\ref{fig:cube3d}). The map was derived from the same scale-free background used previously by
-\citet{Menshchikov_etal2012,Menshchikov2021method,Menshchikov2021bench}. The volume density was constructed to fluctuate along
+(Fig.~\ref{fig:cube3d}). The map was derived from the same scale-free background used previously
+\citep{Menshchikov_etal2012,Menshchikov2021method,Menshchikov2021bench}. The volume density was constructed to fluctuate along
 every line of sight with the same power spectrum as across the sky (Appendix~\ref{app:simcloud}). The surface densities of the
 cloud were $3{\times}10^{20}$--$3{\times}10^{22}$\,cm$^{-2}$ (median $5{\times}10^{21}$\,cm$^{-2}$). The simulated star-forming
-region combined this cloud with $7$ filaments and $96$ cores in an image of $1793{\times}1793$ pixels
-of $3{\arcsec}$. Every structural component was computed with the radiative transfer code, so that its emission and its surface
-density were consistent. The filaments and the cores were the models embedded in cylindrical and spherical envelopes
-(Sects.~\ref{sec:modfil} and \ref{sec:modcores}), with the emission of the envelopes subtracted. \add{The cloud material within
-the volumes of the filaments, which they displace, was removed from the cloud.} The envelopes were matched to the
-simulated cloud at the positions of the structures, so that the filaments and the cores were shielded approximately as at the
-middle depth of the cloud (Appendices~\ref{app:embfil} and \ref{sec:grid}).
+region combined this cloud with $7$ filaments and $96$ cores in an image of $1793{\times}1793$ pixels of $3{\arcsec}$. Every
+structural component was computed with the radiative transfer code, so that its emission and its surface density were consistent.
+The filaments and the cores were the models embedded in cylindrical and spherical envelopes (Sects.~\ref{sec:modfil} and
+\ref{sec:modcores}), with the emission of the envelopes subtracted. The cloud material within the volumes of the filaments was
+removed, so that the filaments were embedded in the cloud rather than superposed on it. The envelopes were matched to the simulated
+cloud at the positions of the structures, so that the filaments and the cores were shielded approximately as at the middle depth of
+the cloud (Appendices~\ref{app:embfil} and \ref{sec:grid}).
 
 The emission of the simulated star-forming region was convolved to the beams of the wavebands at $160$--$500${\um} and its surface
 density $\Dim_{13.5}$ was derived with \emph{hires}, as done for real observations. The true surface density was also convolved to
@@ -223,9 +224,10 @@ the same resolution.
 \label{sec:law}
 
 Dust in molecular clouds is heated mostly by the interstellar radiation field that arrives from outside the clouds, and locally
-also by young stars formed within them. The temperature of a dust grain is set by the amount of radiation that reaches it. The
-models and the correction of this paper consider the external heating only, for which this amount is reduced by the material
-between the grain and the outside of the cloud. Internal heating is discussed in Appendix~\ref{sec:notdo}.
+also by young stars formed within them. The equilibrium temperature of a dust grain is set by the balance between the absorbed and
+emitted radiation, and for given dust properties it depends only on the radiation that reaches the grain. This paper considers only
+external heating, for which this radiation is attenuated by the material between the grain and the outside of the cloud.
+Appendix~\ref{sec:notdo} discusses internal heating.
 
 \subsection{Effective attenuating column}
 \label{sec:why}
@@ -519,7 +521,7 @@ the cores and underestimated by $11$\% in the model cloud (Sects.~\ref{sec:valgr
 
 The relation $T(\Sigma_{\rm A})$ of Eq.~(\ref{eq:law}) and the correction factor $f$ were calibrated for $G_0 = 10$. However,
 different clouds are heated by radiation of very different strengths. The diffuse material of the molecular clouds listed in
-Table~\ref{tab:g0regions} requires fields from $G_0 < 1$ to $G_0 \approx 250$. A stronger field heats the dust to higher
+Table~\ref{tab:g0regions} requires fields from $G_0 < 1$ to $G_0 \approx 260$. A stronger field heats the dust to higher
 temperatures at all attenuating columns, and it changes the temperature contrast along the line of sight, whose largest value is
 $T_{\rm max}/T_{\rm min}$. The correction factor that a line of sight requires therefore depends on the radiation field
 (Appendix~\ref{app:field}).
@@ -938,7 +940,7 @@ toward protostars} (Appendix~\ref{sec:notdo}).
 The strength $G_0$ of the radiation field of the cloud was estimated by \emph{hicorrect} with the procedure of
 Appendix~\ref{app:fieldest}, from the diffuse material of the entire \object{Aquila} region, which contains $2.9{\times}10^{7}$
 pixels. The
-observations require a field strength $G_0 \approx 33$, with $G_0 = 25$ and $41$ from the 16th and 84th percentiles of the fitted
+observations require a field strength $G_0 \approx 33$, with $G_0 = 26$ and $40$ from the 16th and 84th percentiles of the fitted
 temperature. The correction method therefore used $G_0 = 33$ in Eq.~(\ref{eq:factorg0}), about $3$ times the field adopted in the
 calibration of the method.
 
@@ -989,7 +991,7 @@ of Eq.~(\ref{eq:factorg0}) extends it to radiation fields with $G_0 = 0.98$--$48
 at the CDS, may also be useful wherever the dust temperatures of externally heated clouds are needed.}
 
 \add{The correction applies to images at any angular resolution (tested at $O = 8.4$--$36.3{\arcsec}$). On $1815$ models of cores
-not used in the calibration, it raises the median core mass from $0.60$ to $0.95$ of the truth ($0.99$ in the images corrected
+not used in the calibration, it raises the median core mass from $0.60$ to $0.95$ of the truth (to $0.99$ in the images corrected
 within \emph{hires}); on $7$ isolated filaments, it restores the linear densities to $0.93$--$1.01$; on a simulated star-forming
 region, it raises the total surface density from \add{$0.66$ to $0.92$}. Masses of cores can therefore be measured on corrected
 images, instead of fitting a single modified blackbody to their integrated fluxes, which suffers from the same bias
@@ -1392,19 +1394,19 @@ F}, G_0)$, which describes only the change with the field and keeps the calibrat
 \subsection{Estimating the radiation fields of observed clouds}
 \label{app:fieldest}
 
-\add{The field strength of a cloud is estimated by comparing the temperatures of its image $\mathcal{T}_{13.5}$ with those of the
-models of the grid of radiation fields (Appendix~\ref{sec:grid}), both derived by \emph{hires}. For each $G_0$, the median
-temperature of the model pixels was tabulated in bins of $0.2$\,dex of the fitted surface density. Since it rises monotonically with
-$G_0$, the temperature of each pixel of the cloud is converted into $G_0$ by interpolation in its bin. Only the diffuse bins,
-between $10^{21}$ and $6.31{\times}10^{21}$\,cm$^{-2}$, are used. In denser bins, the estimate rises with the surface density in
-every cloud (in \object{Aquila}, from $20$--$40$ to above $100$), even in \object{Scorpius}, which has no strong heating source.
-This is a bias: a dense structure seen through warm diffuse material has a higher fitted temperature than an isolated core of the
-same surface density. The field of a cloud is the median of the diffuse bins, weighted by their numbers of pixels
-(Table~\ref{tab:g0regions}). The utility \emph{hicorrect} applies this procedure whenever it is given a temperature image and no
-field strength.}
+\add{The field strength of a cloud is estimated by comparing the fitted temperatures of its image with those of the models of the
+grid of radiation fields (Appendix~\ref{sec:grid}), both derived by \emph{hires} at the same resolution, $13.5$ or $36.3{\arcsec}$
+(interpolated between them for other resolutions). For each $G_0$, the median temperature of the model pixels was tabulated in bins
+of $0.2$\,dex of the fitted surface density. Since it rises monotonically with $G_0$, the temperature of each pixel of the cloud is
+converted into $G_0$ by interpolation in its bin. Only the diffuse bins, between $10^{21}$ and $6.31{\times}10^{21}$\,cm$^{-2}$, are
+used. In denser bins, the estimate rises with the surface density in every cloud (in \object{Aquila}, from $20$--$70$ to about $100$
+and above), even in \object{Scorpius}, which has no strong heating source. This is a bias: a dense structure seen through warm
+diffuse material has a higher fitted temperature than an isolated core of the same surface density. The field of a cloud is the
+median of the diffuse bins, weighted by their numbers of pixels (Table~\ref{tab:g0regions}). The utility \emph{hicorrect} applies
+this procedure whenever it is given a temperature image and no field strength.}
 
 \begin{table}[ht!]
-\caption{Estimates of $G_0$ for $9$ regions observed with \emph{Herschel}.}
+\caption{Estimates of $G_0$ for $9$ regions observed with \emph{Herschel}, from the fits of \emph{hires} at $36.3{\arcsec}$.}
 \label{tab:g0regions}
 \centering
 \begin{tabular}{lcccc}
@@ -1415,14 +1417,14 @@ Cloud & $G_{0,16}$\tablefootmark{a} & $G_{0,50}$\tablefootmark{a} & $G_{0,84}$\t
 \hline
 \noalign{\smallskip}
 \object{Taurus}      &\phantom{0}$<$0.98             &\phantom{0} $<$0.98 &\phantom{0} $<$0.98 & \phantom{0}0.0 \\
-\object{California}  &\phantom{0} 3.6                &\phantom{0} 5.4     &\phantom{0} 6.9     & \phantom{0}0.1 \\
-\object{Perseus}     &\phantom{0} 3.2                &\phantom{0} 4.7     &\phantom{0} 6.1     & \phantom{0}0.1 \\
-\object{Scorpius}    &\phantom{0} 6.2                &\phantom{0} 7.9     & 10\phantom{0}      & \phantom{0}0.0 \\
-\object{Orion A}     &\phantom{0} 5.9                &\phantom{0} 8.9     & 28\phantom{0}      & \phantom{0}2.0 \\
-\object{Ophiuchus}   & 14\phantom{0}                 & 31\phantom{0}      & 55\phantom{0}      & \phantom{0}0.7 \\
-\object{Aquila}      & 25\phantom{0}                 & 33\phantom{0}      & 41\phantom{0}      & \phantom{0}0.4 \\
-\object{W3} \object{W4} \object{W5} & 54\phantom{0}                 & 62\phantom{0}      & 73\phantom{0}      & \phantom{0}1.3 \\
-\object{Cygnus X}    & 200\phantom{0}\phantom{0}     & 250\phantom{0}\phantom{0}     & 320\phantom{0}\phantom{0}     & 21.8           \\
+\object{California}  &\phantom{0} 4.1                &\phantom{0} 5.7     &\phantom{0} 7.2     & \phantom{0}0.1 \\
+\object{Perseus}     &\phantom{0} 3.3                &\phantom{0} 5.2     &\phantom{0} 6.7     & \phantom{0}0.1 \\
+\object{Scorpius}    &\phantom{0} 6.9                &\phantom{0} 9.2     & 10\phantom{0}      & \phantom{0}0.0 \\
+\object{Orion A}     &\phantom{0} 6.6                & 10\phantom{0}      & 28\phantom{0}      & \phantom{0}2.0 \\
+\object{Ophiuchus}   & 15\phantom{0}                 & 31\phantom{0}      & 54\phantom{0}      & \phantom{0}0.7 \\
+\object{Aquila}      & 26\phantom{0}                 & 33\phantom{0}      & 40\phantom{0}      & \phantom{0}0.4 \\
+\object{W3} \object{W4} \object{W5} & 55\phantom{0}                 & 64\phantom{0}      & 75\phantom{0}      & \phantom{0}1.2 \\
+\object{Cygnus X}    & 210\phantom{0}\phantom{0}     & 260\phantom{0}\phantom{0}     & 330\phantom{0}\phantom{0}     & 24.1           \\
 \noalign{\smallskip}
 \hline
 \end{tabular}
@@ -1431,13 +1433,18 @@ Cloud & $G_{0,16}$\tablefootmark{a} & $G_{0,50}$\tablefootmark{a} & $G_{0,84}$\t
 bins between $10^{21}$ and $6.31{\times}10^{21}$\,cm$^{-2}$ weighted by their pixels (Appendix~\ref{app:fieldest}); $G_{0,50}$ is
 taken as the field of the region. The values preceded by "$<$" are upper limits, below the weakest field
 of the grid, for which the correction uses $G_0 = 0.98$.}
-\tablefoottext{b}{Percentage of all pixels of the map warmer than the models in the strongest field of the grid. These pixels lie
-outside the range of the calibration, heated by protostars or nearby
+\tablefoottext{b}{Percentage of the pixels in all bins above $10^{21}$\,cm$^{-2}$ warmer than the models in the strongest field
+of the grid. These pixels lie outside the range of the calibration, heated by protostars or nearby
 massive stars, and are corrected with the same factor $f_{G_0}(\Sigma_{\rm F})$ as all other pixels.}
 }
 \end{table}
 
 %%%%% -----------------------------------------------------------------------------------------------------------------------------
+%%%%% NUMBERS (2026-12-13/14): Table tab:g0regions from hicorrect -verb2 on thin.+hires.r500.cfg.02.surfden and .tempers (the plain fit
+%%%%% at 36.3 arcsec, 36.3 arcsec table) of the full maps: G0 at 16, 50, 84% and too warm (all binned / used): Taurus <0.98 (0.0/0.0),
+%%%%% California 4.08 5.66 7.20 (0.1/0.1), Perseus 3.30 5.19 6.67 (0.1/0.0), Scorpius 6.89 9.18 10.40 (0.0/0.0), Orion A 6.60 10.08
+%%%%% 28.04 (2.0/0.9), Ophiuchus 14.87 30.91 53.69 (0.7/0.2), Aquila 26.06 32.67 39.92 (0.4/0.1), W3W4W5 54.57 63.59 75.33 (1.2/0.5),
+%%%%% Cygnus X 214.57 264.71 333.75 (24.1/3.3).
 %%%%% NUMBERS (2026-11-09): estimate_field of hicorrect2.py on hi.surface.density.r13p5.fits and hi.temperature.r13p5.fits of
 %%%%% hires/simsky6_RT_enh_cirronly (8.82; 7.29 and 10.88) and hires/simsky6_RT_enh_cirrdepth=2_nocrater (4.33; 2.75 and 6.08).
 %%%%% NUMBERS (2026-12-11): the sky with the crater (Sect. 5.3), estimate_field of hicorrect.py on hi.surface.density.r13p5.fits and
@@ -1741,5 +1748,7 @@ keep the correction independent of any source extraction, which would be needed 
 corrected. The masses of protostellar cores measured in corrected images should be used with caution.
 
 \end{document}
+
+
 
 

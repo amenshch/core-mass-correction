@@ -1674,7 +1674,7 @@ def fig_aquila(out="fig_aquila.pdf"):
     panels = [(dd, r"Surface density $\mathcal{D}_{13.5}$ (cm$^{-2}$)", SD_CMAP, LogNorm(vmin=lo, vmax=hi), ""),
               (cc, r"Corrected surface density $\mathcal{D}_{13.5\,\rm C}$ (cm$^{-2}$)", SD_CMAP, LogNorm(vmin=lo, vmax=hi), ""),
               (ff, r"Correction factors $\mathcal{F}_{13.5}$", SD_CMAP, None, ""),
-              (tt, r"Corrected dust temperature $\mathcal{T}_{13.5\,C}$ (K)", SD_CMAP, PowerNorm(gamma=0.5, vmin=tlo, vmax=thi), "")]
+              (tt, r"Corrected dust temperature $\mathcal{T}_{13.5\,\rm C}$ (K)", SD_CMAP, PowerNorm(gamma=0.5, vmin=tlo, vmax=thi), "")]
 
 #    ax.set_xticks([0.1, 0.2, 0.5, 1.0, 2.0])
 #    ax.set_xticklabels(["0.1", "0.2", "0.5", "1", "2"])
@@ -1741,7 +1741,7 @@ def read_grid_validation(table):
     """The radial profiles and the core masses with misjudged footprints, read from the output of validate_calib3.py."""
 
     names = {"uncorrected": r"$\mathcal{D}_{13.5}$", "hicorrect, coarse": r"$\mathcal{F}_{36.3}\,\mathcal{D}_{13.5}$",
-             "hicorrect, fine": r"$\mathcal{F}_{13.5}\,\mathcal{D}_{13.5}$", "hires, corrected": r"$\mathcal{D}_{13.5\,\rm C}$ (hires)"}
+             "hicorrect, fine": r"$\mathcal{F}_{13.5}\,\mathcal{D}_{13.5}$", "hires, corrected": r"$\mathcal{D}_{13.5\,\rm C}$"}
     cols = {"uncorrected": CCURVE[2], "hicorrect, coarse": CCURVE[1], "hicorrect, fine": CCURVE[0], "hires, corrected": "magenta"}
     # the columns of the radial profiles: radius, then uncorrected, coarse, fine, reshaped, hicorrect3 and (in the tables of the
     # current validate_calib3.py) the images corrected within hires
@@ -1783,7 +1783,7 @@ def read_grid_validation(table):
     return names, cols, prof, np.array(svals[:2] + [0.0] + svals[2:]), mass0, foot
 
 
-def fig_grid_validation(table="/Users/amenshch/Astronomy/+SIMULATIONS_IMAGES/260910_RT_BES_radmc3d_subdivision/validate3_finRTlaw.txt",
+def fig_grid_validation(table="/Users/amenshch/Astronomy/+SIMULATIONS_IMAGES/260910_RT_BES_radmc3d_subdivision/validate3_finRTlaw_new.txt",
                         out="fig_grid_validation.pdf"):
 
     """The correction measured on the radiative transfer models of the subdivision grid.
@@ -1802,7 +1802,7 @@ def fig_grid_validation(table="/Users/amenshch/Astronomy/+SIMULATIONS_IMAGES/260
 
     ax.axhline(0.0, **REF)
     ax.axvline(0.5 * FINE, ls="--", lw=0.5, color="0.3")
-    ax.text(0.5 * FINE + 2.0, 0.09, "%.1f″ beam" % FINE, fontsize=7, color="black", va="top", transform=ax.get_xaxis_transform())
+    ax.text(0.5 * FINE + 2.0, 0.08, "%.1f″ beam" % FINE, fontsize=7, color="black", va="top", transform=ax.get_xaxis_transform())
     ax.set_xlim(0.0, 124.0)
     ax.set_ylim(-0.45, 0.12)
     ax.tick_params(labelsize=7.7)
@@ -1810,7 +1810,7 @@ def fig_grid_validation(table="/Users/amenshch/Astronomy/+SIMULATIONS_IMAGES/260
     ax.set_ylabel(r"Relative error of $\Sigma(r\,)$", fontsize=7.7, labelpad=1.5)
     ax.text(0.5 * FINE + 3.0, 0.06, "Radial profiles (1815 models)", fontsize=7.3)
     h, l = ax.get_legend_handles_labels()
-    ax.legend([h[i] for i in order], [l[i] for i in order], loc="upper left", bbox_to_anchor=(0.13, 0.76), fontsize=7.5)
+    ax.legend([h[i] for i in order], [l[i] for i in order], loc="upper left", bbox_to_anchor=(0.13, 0.8), fontsize=7.5)
     ax.set_box_aspect(1.0 / 1.25)
 
     shift_top_labels(ax)
@@ -1821,7 +1821,7 @@ def fig_grid_validation(table="/Users/amenshch/Astronomy/+SIMULATIONS_IMAGES/260
     print("written %s" % out)
 
 
-def fig_footprint(table="/Users/amenshch/Astronomy/+SIMULATIONS_IMAGES/260910_RT_BES_radmc3d_subdivision/validate3_finRTlaw.txt",
+def fig_footprint(table="/Users/amenshch/Astronomy/+SIMULATIONS_IMAGES/260910_RT_BES_radmc3d_subdivision/validate3_finRTlaw_new.txt",
                   out="fig_footprint.pdf"):
 
     """How much a misjudged footprint costs on the models of the subdivision grid.
@@ -1842,7 +1842,7 @@ def fig_footprint(table="/Users/amenshch/Astronomy/+SIMULATIONS_IMAGES/260910_RT
         lo = np.concatenate([f[:2, 1], [mass0[key][1]], f[2:, 1]])
         hi = np.concatenate([f[:2, 2], [mass0[key][2]], f[2:, 2]])
         ax.plot(s, med, "o-", ms=3.0, mfc="none", mew=0.7, color=cols[key], label=names[key])
-        if key == "hicorrect, coarse":
+        if key == "hicorrect, fine":
             ax.fill_between(s, lo, hi, color=cols[key], alpha=0.2, lw=0.0)
 
     ax.axhline(1.0, **REF)
@@ -1852,9 +1852,9 @@ def fig_footprint(table="/Users/amenshch/Astronomy/+SIMULATIONS_IMAGES/260910_RT
     ax.tick_params(labelsize=7.7)
     ax.set_xlabel(r"Footprint error $\Delta R\,/R$", fontsize=7.7, labelpad=1.5)
     ax.set_ylabel("Accuracy ratio of core mass", fontsize=7.7, labelpad=1.5)
-    ax.text(-0.42, 1.806, "Core masses (1750 models)", fontsize=7.3, bbox=dict(facecolor="white", edgecolor="none", pad=1.5), zorder=5)
+    ax.text(-0.42, 1.806, "Core masses (1750 models)", fontsize=7.3, bbox=dict(facecolor="white", edgecolor="none", pad=0.5), zorder=5)
     h, l = ax.get_legend_handles_labels()
-    ax.legend([h[i] for i in order], [l[i] for i in order], loc="upper left", bbox_to_anchor=(0.03, 0.76), fontsize=7.5)
+    ax.legend([h[i] for i in order], [l[i] for i in order], loc="upper left", handlelength=1.5, bbox_to_anchor=(0.02, 0.83), fontsize=7.5)
     ax.set_box_aspect(1.0 / 1.25)
 
     shift_top_labels(ax)
@@ -2366,14 +2366,14 @@ if __name__ == "__main__":
 #    fig_relation()
 #    fig_fieldfactor()
 #    fig_hiresfits()
-#    fig_grid_validation()
+    fig_grid_validation()
 #    fig_cylinders()
-    fig_simsky6()
-#    fig_aquila()
+#    fig_simsky6()
+    fig_aquila()
 #    fig_cube3d()
 #    fig_cube()           #   fig_cube_tall()
 #    fig_angular()
 #    fig_superposition()
 #    fig_field_errors()  #   fig_field_errors_tall()
 #    fig_mixing()
-#    fig_footprint()
+    fig_footprint()
