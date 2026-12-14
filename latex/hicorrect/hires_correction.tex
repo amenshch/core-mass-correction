@@ -53,15 +53,15 @@ single relation $T(\Sigma_{\rm A})$ reproduces the dust temperatures of $2086$ m
 cylindrical filaments with a scatter of $2.4$\%. The correction factor is an explicit function of the derived $\Sigma$, depends only
 slightly on the shapes of structures, and is adapted to field strengths $G_0 = 0.98$--$483$ with models computed in $9$ fields. The
 method applies to any surface density image derived by single-temperature fitting, at any angular resolution. The correction leads
-to an improvement of the \emph{hires} method, which largely removes the broadening of structures in its high-resolution images.
+to an improved version of the \emph{hires} method, which largely removes the broadening of structures in its high-resolution images.
 Tests on $1815$ additional models of cores, on the isolated filaments, and on a simulated star-forming region built from radiative
 transfer models of a cloud, filaments, and cores show that the correction raises the median core mass, integrated over the corrected
-image, from $0.60$ to $0.95$ of the true mass ($0.99$ in the images of the improved \emph{hires}), the linear densities of filaments
-from $0.60$--$0.96$ to $0.93$--$1.01$, and the total $\Sigma$ of the simulated region from \add{$0.66$ to $0.92$} of the truth. Core
-masses can thus be measured in corrected images, as an alternative to fitting the integrated fluxes of cores. Applied to a dense
-sub-region of the \object{Aquila} cloud, the correction raises the total $\Sigma$ by a factor of \add{$1.89$}. For the adopted dust
-properties and known radiation fields, the errors of the method are ${\sim}20$\% in diffuse material and ${\sim}25$\% in dense
-structures.}
+image, from $0.60$ to $0.95$ of the true mass ($0.99$ in the images corrected within \emph{hires}), the linear densities of
+filaments from $0.60$--$0.96$ to $0.93$--$1.01$, and the total $\Sigma$ of the simulated region from \add{$0.66$ to $0.92$} of the
+truth. Core masses can thus be measured in corrected images, as an alternative to fitting the integrated fluxes of cores. Applied to
+a dense sub-region of the \object{Aquila} cloud, the correction raises the total $\Sigma$ by a factor of \add{$1.89$}. For the
+adopted dust properties and known radiation fields, the errors of the method are ${\sim}20$\% in diffuse material and ${\sim}25$\%
+in dense structures.}
 
 \keywords{ISM: clouds -- ISM: structure -- Dust, extinction
 -- Radiative transfer -- Stars: formation -- Techniques: image processing}
@@ -605,7 +605,7 @@ beams do not resolve is diluted in them, its temperature is overestimated, and t
 center. The structure becomes wider and fainter in $\Dim_{13.5}$, and $\mathcal{F}_{13.5}$ raises its peak but does not restore its
 shape.}
 
-\add{The improved \emph{hires}, as the new version of the method is called below, therefore corrects the surface densities at
+\add{The improved \emph{hires}, called simply \emph{hires} below, therefore corrects the surface densities at
 each of these resolutions. The fit at $O_{n}$ gives the
 surface density $\Dim_{n}$, derived from its longest waveband $\lambda_{n}$, and the factors $\mathcal{F}_{n} = f_{G_0}(\Dim_{n})$
 for the wavebands of that fit ($160$--$250$, $160$--$350$, or $160$--$500${\um}). Each surface density derived from an image
@@ -626,18 +626,18 @@ their differential terms, and the ratio of the corrected to the uncorrected imag
 $3{\times}3$ pixels (Appendix~\ref{app:hiresnoise}).
 Unless it is given, $G_0$ is estimated at the coarsest resolution (Appendix~\ref{app:fieldest}) and used at all three.}
 
-\add{On the simulated star-forming region (Sect.~\ref{sec:modcloud}), the improved \emph{hires} restores the median half-maximum
+\add{On the simulated star-forming region (Sect.~\ref{sec:modcloud}), \emph{hires} restores the median half-maximum
 width of its barely resolved cores (true widths of ${\sim}17{\arcsec}$ at $O = 13.5{\arcsec}$) to $1.03$ of the truth,
 compared with \add{$1.24$ when the image of the original \emph{hires} is corrected with $\mathcal{F}_{13.5}$, and raises their
 peaks from $0.44$ to $0.53$ of the truth. Their masses, $0.61$ and $0.60$ of the truth, remain underestimated}, because the factors
-are evaluated in the coarse fits that do not resolve them. Elsewhere in this paper, $\Dim_{13.5}$ is the uncorrected image of the
-improved \emph{hires}, corrected with $\mathcal{F}_{13.5}$ unless stated otherwise.}
+are evaluated in the coarse fits that do not resolve them. Elsewhere in this paper, $\Dim_{13.5}$ is the uncorrected image of
+\emph{hires}, corrected with $\mathcal{F}_{13.5}$ unless stated otherwise.}
 
 The correction method is implemented in the \emph{Fortran} utility \emph{hicorrect}, which belongs to the source and filament
 extraction method \emph{getsf} and is available on its webpage\footnote{\url{https://irfu.cea.fr/Pisp/alexander.menshchikov/} and\\
 \url{https://amenshch.github.io/getsf/}}. It corrects any surface density image given to it (Eq.~(\ref{eq:correction})). The
-\emph{hires} method \citep{Menshchikov2021method} and its script in \emph{getsf} were improved accordingly: \add{each run of the
-improved \emph{hires} gives the corrected and the uncorrected images at all resolutions and their ratios, the effective correction
+\emph{hires} method \citep{Menshchikov2021method} and its script in \emph{getsf} were improved accordingly: \add{each run of
+\emph{hires} now gives the corrected and the uncorrected images at all resolutions and their ratios, the effective correction
 factors. The corrected images must not be corrected again (Sect.~\ref{sec:needs}).}
 
 \subsection{Requirements of the correction method}
@@ -662,7 +662,7 @@ The correction method can also be applied to images derived with other wavebands
 for the uniform sphere and layer (Sect.~\ref{sec:factor}) with the specified wavebands and weights. At low $\Sigma_{\rm F}$, it
 combines $f$ with the calibration on the model cloud (Sect.~\ref{sec:diffuse}), which is available for \add{seven} sets:
 $160$--$500${\um} with the standard or equal weights, $250$--$500${\um}, $100$--$500${\um}, and $70$--$500${\um}\add{, as well
-as $160$--$350$ and $160$--$250${\um} with the standard weights, used in the coarse fits of the improved \emph{hires}
+as $160$--$350$ and $160$--$250${\um} with the standard weights, used in the coarse fits of \emph{hires}
 (Sect.~\ref{sec:apply})}. The field factor was measured with
 the standard set \add{and the two finer fits of \emph{hires} (Appendix~\ref{app:hirescal})}. For $160$--$500$ and $250$--$500${\um}
 it is accurate to within $5$\% in fields $G_0 \lesssim 50$ and to
@@ -719,13 +719,13 @@ Fig.~\ref{fig:valgrid} shows the radial profile of the error.}
 \,$\Dim_{13.5}$                     & 0.78 (0.55--0.92) & 0.60 (0.44--0.84) &\!\!\! $-0.46$ &\!\!\! $-0.22$\,\\
 \,$\mathcal{F}_{13.5\,}\Dim_{13.5}$ & 0.98 (0.90--1.02) & 0.95 (0.69--1.10) &\!\!\! $-0.15$ &\!\!\! $0.02$\,\\
 \,$\mathcal{F}_{36.3\,}\Dim_{13.5}$ & 0.98 (0.89--1.02) & 0.90 (0.65--1.08) &\!\!\! $-0.18$ &\!\!\! $0.00$\,\\
-\,\add{Improved}                       & \add{0.99 (0.91--1.03)} & \add{0.99 (0.71--1.14)} &\!\!\! \add{$-0.11$} &\!\!\! \add{$0.02$}\,\\
+\,\add{\emph{hires}}                  & \add{0.99 (0.91--1.03)} & \add{0.99 (0.71--1.14)} &\!\!\! \add{$-0.11$} &\!\!\! \add{$0.02$}\,\\
 \noalign{\smallskip}
 \hline
 \end{tabular}
 \tablefoot{These $1815$ models were not used to fit the relation of Eq.~(\ref{eq:law}).
-\tablefoottext{a}{The uncorrected images of the improved \emph{hires} before the correction and after it, with $\mathcal{F}_{13.5}$
-or $\mathcal{F}_{36.3}$\add{, and the images corrected within the improved \emph{hires} (Sect.~\ref{sec:apply})}.}
+\tablefoottext{a}{The uncorrected images of \emph{hires} before the correction and after it, with $\mathcal{F}_{13.5}$ or
+$\mathcal{F}_{36.3}$\add{, and the images corrected within \emph{hires} (Sect.~\ref{sec:apply})}.}
 \tablefoottext{b}{The accuracy ratio of the total surface density over the true model footprint: the median over the models, with
 the 16th and 84th percentiles in parentheses.}
 \tablefoottext{c}{The accuracy ratio of the core mass, for the $1750$ models in which it can be measured: the median and
@@ -739,8 +739,10 @@ percentiles as in (\emph{b}).}
 \centering
 \includegraphics[width=0.96\columnwidth]{fig_grid_validation.pdf}
 \caption{Test of the correction method on the radiative transfer models of embedded cores. The relative error of the surface density
-before and after correction (Sect.~\ref{sec:valgrid}) is shown against the distance from the center of the core, as the median over
-the $1815$ models. The dashed line marks $O/2$ for $O = 13.5{\arcsec}$.}
+(Sect.~\ref{sec:valgrid}) is shown against the distance from the center of the core, as the median over the $1815$ models, for the
+uncorrected images of \emph{hires} ($\Dim_{13.5}$), the same images corrected with $\mathcal{F}_{13.5}$ or $\mathcal{F}_{36.3}$, and
+the images corrected within \emph{hires} ($\Dim_{13.5{\rm C}}$, Sect.~\ref{sec:apply}). The dashed line marks $O/2$ for $O =
+13.5{\arcsec}$.}
 \label{fig:valgrid}
 \end{figure}
 
@@ -771,7 +773,7 @@ the $1815$ models. The dashed line marks $O/2$ for $O = 13.5{\arcsec}$.}
 \noalign{\smallskip}
 \cline{2-4}\cline{5-7}\cline{8-11}\cline{12-15}
 \noalign{\smallskip}
-\,\, & orig. & corr. & \add{impr.} & orig. & corr. & \add{impr.} & true & orig. & corr. & \add{impr.} & true & orig. & corr. & \add{impr.}\,\,\\
+\,\, & unc. & corr. & \add{\emph{hires}} & unc. & corr. & \add{\emph{hires}} & true & unc. & corr. & \add{\emph{hires}} & true & unc. & corr. & \add{\emph{hires}}\,\,\\
 \noalign{\smallskip}
 \hline
 \noalign{\smallskip}
@@ -786,8 +788,8 @@ the $1815$ models. The dashed line marks $O/2$ for $O = 13.5{\arcsec}$.}
 \hline
 \end{tabular}
 \tablefoot{The $7$ filaments have $\beta = 1.75$ and intrinsic $H = 40{\arcsec}$, except where noted (cf. Table~\ref{tab:cylpar}),
-and were convolved to $O = 13.5{\arcsec}$. \add{The columns give the uncorrected images of the improved \emph{hires} (orig.), the
-same images corrected with $\mathcal{F}_{13.5}$ (corr.), and the images of the improved \emph{hires} (impr.,
+and were convolved to $O = 13.5{\arcsec}$. \add{The columns give the uncorrected images of \emph{hires} (unc.), the
+same images corrected with $\mathcal{F}_{13.5}$ (corr.), and the images corrected within \emph{hires} (\emph{hires},
 Sect.~\ref{sec:apply}).}
 \tablefoottext{a}{The true surface density on the axis.}
 \tablefoottext{b}{The accuracy ratio of the surface density on the axis.}
@@ -813,8 +815,8 @@ correction restores them to $98$\% and $95$\% (Table~\ref{tab:valgrid}). \add{Be
 uniform envelope dominates, the corrected $\Sigma$ is overestimated by about $2$\% (Fig.~\ref{fig:valgrid}), because the calibration
 of Sect.~\ref{sec:diffuse} slightly over-corrects it.} An underestimation of $15$\% remains at the core centers. No correction that
 depends on the surface density alone can remove it, because the center of a core is colder than the center of a uniform structure
-with the same $\Sigma$, and $\Sigma$ does not reveal this. \add{The images of the improved \emph{hires} (Sect.~\ref{sec:apply}) give
-the same median total $\Sigma$, a median mass higher by $5$\%, an underestimation of $11$\% at the core centers, and a ring of
+with the same $\Sigma$, and $\Sigma$ does not reveal this. \add{The images corrected within \emph{hires} (Sect.~\ref{sec:apply})
+give the same median total $\Sigma$, a median mass higher by $5$\%, an underestimation of $11$\% at the core centers, and a ring of
 over-correction around them (at $0.5$--$1.5$ half radii) weaker by about $45$\%.}
 
 \add{The errors of individual models are larger: the corrected mass is underestimated by more than $31$\% for one-sixth of the cores
@@ -854,8 +856,8 @@ with $H_{13.5} = 47$--$48{\arcsec}$ (intrinsic $H = 40{\arcsec}$) are overestima
 filament, like the center of a core, is colder than the middle of a uniform structure with the same surface density. Beyond
 ${\sim}20{\arcsec}$ from the crest, the corrected profiles are within $8$\% of the truth (Fig.~\ref{fig:cylinders}).
 
-\add{The improved \emph{hires} (Sect.~\ref{sec:apply}) gives almost the same results (Table~\ref{tab:cyl}), because these
-filaments are wider than even the largest beam of its coarse fits and are not broadened by them.}
+\add{The images corrected within \emph{hires} (Sect.~\ref{sec:apply}) give almost the same results (Table~\ref{tab:cyl}), because
+these filaments are wider than even the largest beam of its coarse fits and are not broadened by them.}
 
 \subsection{Tests on the simulated star-forming region}
 \label{sec:sim}
@@ -929,7 +931,7 @@ The correction method was applied to a dense sub-region of the \object{Aquila} s
 centered at $\alpha_{2000} = 18^{\rm h}29^{\rm m}54.4^{\rm s}$, $\delta_{2000} = -1\degr59\arcmin47\arcsec$) observed for the
 \emph{Herschel} Gould Belt survey \citep{Andre+2010, Konyves+2015}. The high-resolution surface density image $\Dim_{13.5}$ with
 $625{\times}625$ pixels of $3{\arcsec}$ was derived with \emph{hires} using the observed images at wavelengths of $160$, $250$,
-$350$, and $500${\um}. \add{The image was corrected within the improved \emph{hires} (Sect.~\ref{sec:apply}), and
+$350$, and $500${\um}. \add{The image was corrected within \emph{hires} (Sect.~\ref{sec:apply}), and
 $\mathcal{F}_{13.5}$ is the ratio of the corrected to the uncorrected image; the correction applies to every pixel, including those
 toward protostars} (Appendix~\ref{sec:notdo}).
 
@@ -987,13 +989,13 @@ of Eq.~(\ref{eq:factorg0}) extends it to radiation fields with $G_0 = 0.98$--$48
 at the CDS, may also be useful wherever the dust temperatures of externally heated clouds are needed.}
 
 \add{The correction applies to images at any angular resolution (tested at $O = 8.4$--$36.3{\arcsec}$). On $1815$ models of cores
-not used in the calibration, it raises the median core mass from $0.60$ to $0.95$ of the truth ($0.99$ in the images of the improved
-\emph{hires}); on $7$ isolated filaments, it restores the linear densities to $0.93$--$1.01$; on a simulated star-forming region, it
-raises the total surface density from \add{$0.66$ to $0.92$}. Masses of cores can therefore be measured on corrected images, instead
-of fitting a single modified blackbody to their integrated fluxes, which suffers from the same bias \citep{Menshchikov2016}. This
-application will be presented in a forthcoming paper. Applied within \emph{hires} to its coarse fits, the correction also largely
-removes the broadening of unresolved and partially resolved structures: on the simulated region, the widths of barely resolved cores
-are recovered to $1.03$ of the truth instead of \add{$1.24$}.}
+not used in the calibration, it raises the median core mass from $0.60$ to $0.95$ of the truth ($0.99$ in the images corrected
+within \emph{hires}); on $7$ isolated filaments, it restores the linear densities to $0.93$--$1.01$; on a simulated star-forming
+region, it raises the total surface density from \add{$0.66$ to $0.92$}. Masses of cores can therefore be measured on corrected
+images, instead of fitting a single modified blackbody to their integrated fluxes, which suffers from the same bias
+\citep{Menshchikov2016}. This application will be presented in a forthcoming paper. Applied within \emph{hires} to its coarse fits,
+the correction also largely removes the broadening of unresolved and partially resolved structures: on the simulated region, the
+widths of barely resolved cores are recovered to $1.03$ of the truth instead of \add{$1.24$}.}
 
 \add{The centers of cores and the crests of filaments remain underestimated by $15$\% in the median and by $6$--$22$\%,
 respectively, because they are colder than uniform structures with the same surface density. Structures superposed on a cloud are
@@ -1447,14 +1449,14 @@ massive stars, and are corrected with the same factor $f_{G_0}(\Sigma_{\rm F})$ 
 and 84th percentiles of the temperature), and that of the whole region gives \add{$3.2$ ($1.2$ and $4.8$)}, probably because the
 diffuse bins contain the outer parts of filaments, which are colder than cloud material of the same surface density. The field of a
 cloud rich in filaments may therefore be underestimated by a factor of \add{$2$--$3$}, included in the uncertainties of
-Appendix~\ref{sec:field}. \add{The improved \emph{hires} estimates $G_0$ from its fit at $36.3{\arcsec}$, with the model
+Appendix~\ref{sec:field}. \add{The \emph{hires} method estimates $G_0$ from its fit at $36.3{\arcsec}$, with the model
 temperatures of the same fit. On the simulated region, the diffuse material is about $0.1$\,K colder at this resolution than at
 $13.5{\arcsec}$, and the estimate is $2.8$ instead of $3.2$, a difference within the spread of the estimate ($1.2$--$4.2$).}}
 
-\section{\add{Correction within the improved \emph{hires}}}
+\section{\add{Correction within \emph{hires}}}
 \label{app:hires}
 
-\add{This appendix describes the calibration of the two finer fits of the improved \emph{hires} (Sect.~\ref{sec:apply}) and the
+\add{This appendix describes the calibration of the two finer fits of \emph{hires} (Sect.~\ref{sec:apply}) and the
 suppression of the noise that their correction factors would add to the images.}
 
 \subsection{\add{Calibration of the finer fits}}
@@ -1672,8 +1674,10 @@ underestimates the masses of resolved cores by factors of up to $1.8$ in filamen
 \caption{Accuracy ratio of the core mass against the error of its estimated footprint. The ratio is shown for the $1750$ models of
 the subdivision grid in which it could be measured, when the estimated radius $R$ of the core, and hence of its footprint, is
 underestimated ($\Delta R < 0$) or overestimated ($\Delta R > 0$). The background is always taken in a ring just outside the
-footprint used. The lines are medians over the models, and the band marks the 16th to 84th percentiles for
-$\mathcal{F}_{13.5\,}\mathcal{D}_{13.5}$.}
+footprint. The lines are medians over the models for the uncorrected images of \emph{hires} ($\Dim_{13.5}$), the same images
+corrected with $\mathcal{F}_{13.5}$ or $\mathcal{F}_{36.3}$, and the images corrected within \emph{hires} ($\Dim_{13.5{\rm C}}$,
+Sect.~\ref{sec:apply}), and the band marks the 16th to 84th percentiles for $\mathcal{F}_{13.5\,}\mathcal{D}_{13.5}$. At $\Delta
+R/R = 0.5$ and $1$, the mass could be measured for $1532$ and $1154$ of the models.}
 \label{fig:footprint}
 \end{figure}
 
@@ -1737,4 +1741,5 @@ keep the correction independent of any source extraction, which would be needed 
 corrected. The masses of protostellar cores measured in corrected images should be used with caution.
 
 \end{document}
+
 
