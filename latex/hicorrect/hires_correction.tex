@@ -376,8 +376,8 @@ $\Sigma$ that lies in front of it, from $u = 0$ at the near surface to $u = 1$ a
 steps (Fig.~\ref{fig:method}), separately for each line of sight.
 
 (1) The effective attenuating column $\Sigma_{\rm A}$ of every segment was computed from Eq.~(\ref{eq:seff}), separately for the
-sphere and the layer. The two values were averaged for each segment, for the reason given in Sect.~\ref{sec:orient}, which yields a
-single profile $\Sigma_{\rm A}(u)$ for the line of sight (Fig.~\ref{fig:geometry}).
+sphere and the layer. The two values were averaged for each segment (for the reason given in Sect.~\ref{sec:orient}), which yields
+a single profile $\Sigma_{\rm A}(u)$ for the line of sight (Fig.~\ref{fig:geometry}).
 
 (2) The dust temperature of every segment was determined from the relation $T(\Sigma_{\rm A}(u))$ of Eq.~(\ref{eq:law}), shown in
 Fig.~\ref{fig:shielding}. The temperature is therefore highest at the two surfaces of the line of sight and lowest in its middle,
@@ -427,19 +427,20 @@ maximum (Sect.~\ref{sec:factor}). The thin magenta curves are the adopted relati
 Figure~\ref{fig:relation} shows the result. For the analytic structures, the factor is within $1$\% of unity below
 $10^{21}$\,cm$^{-2}$, where the attenuation is negligible. It rises steeply through the range of surface densities of most of a
 molecular cloud. It reaches a maximum of $1.86$ near $4{\times}10^{22}$\,cm$^{-2}$ and then declines to $1.45$ at
-$3{\times}10^{23}$\,cm$^{-2}$. The factor is largest when a line of sight contains both a warm surface layer, which dominates the
-emission, and a cold interior that holds most of the mass (Fig.~\ref{fig:geometry}). The surface layer has a nearly fixed surface
+$3{\times}10^{23}$\,cm$^{-2}$. The factor is largest when a line of sight contains both a warm outer part, which dominates the
+emission, and a cold interior that holds most of the mass (Fig.~\ref{fig:geometry}). This outer part has a nearly fixed surface
 density of a few $10^{21}$\,cm$^{-2}$, set by the depth to which the heating radiation penetrates. Up to about
 $4{\times}10^{22}$\,cm$^{-2}$, the cold interior grows with $\Sigma$, and so does the bias of the fit. At higher surface densities,
 most of the material of a uniform body has reached the temperature floor $T_{\rm min}$. The cold interior then dominates the
 emission as well as the mass, $T_{\rm F}$ approaches $T_{\rm min}$, and the line of sight becomes nearly isothermal again, so the
 factor declines toward unity.
 
-The decline of the analytic relation above its maximum is an artifact of the uniform bodies. A concentrated structure has a cold
-center inside warmer outer layers at any surface density, and the radiative transfer models require factors of $2.0$--$2.4$ up to
-their highest surface densities of ${\sim}10^{23}$\,cm$^{-2}$. The factor was therefore held at its maximum above the surface
-density at which it is reached, so that it never decreases with the surface density. The adopted relation differs from the analytic
-one in this respect and below $10^{22}$\,cm$^{-2}$, for the reason given in Sect.~\ref{sec:diffuse}.
+The decline of the analytic factor $f(\Sigma_{\rm F})$ at surface densities above that of its maximum is an artifact of the uniform
+bodies. A concentrated structure has a cold center inside warmer outer parts at any surface density, and the radiative transfer
+models require factors of $2.0$--$2.4$ up to their highest surface densities of ${\sim}10^{23}$\,cm$^{-2}$. The factor was
+therefore held at its maximum above the surface density at which it is reached, so that it never decreases with the surface
+density. The adopted relation differs from the analytic one in this respect and below $10^{22}$\,cm$^{-2}$, for the reason given in
+Sect.~\ref{sec:diffuse}.
 
 \subsection{Weak dependence on shapes and density distributions}
 \label{sec:orient}
@@ -499,7 +500,7 @@ was compared with the true surface density.
 The analytic layer, averaged with the sphere in Sect.~\ref{sec:factor}, does not reproduce the correction factors that the
 radiative transfer model of the cloud requires. The layer needs almost no correction below $10^{21}$\,cm$^{-2}$, but the model
 cloud needs $5$\% even at $\Sigma_{\rm F} = 3.5{\times}10^{20}$\,cm$^{-2}$ and $15$--$25$\% at $\Sigma_{\rm F} =
-(2$--$4.5){\times}10^{21}$\,cm$^{-2}$. The reason is the surface of the cloud, whose outer layers are heated by the unattenuated
+(2$--$4.5){\times}10^{21}$\,cm$^{-2}$. The reason is the surface of the cloud, whose outer parts are heated by the unattenuated
 ultraviolet radiation from half the sky. They are up to $3$\,K warmer than Eq.~(\ref{eq:law}) predicts, because that relation
 describes the attenuation with a gray cross section. The temperature therefore varies more along a line of sight through the model
 cloud than through the analytic layer.
@@ -568,18 +569,20 @@ f_{G_0\!}(\Dim)$ of the correction factors computed from the image itself,
   \mathcal{T}_{\rm C} = T_0 \left(\ln\left(1 + \mathcal{F}\left(\exp\left(T_0/\mathcal{T}\right) - 1\right)\right)\right)^{-1},
 \label{eq:correction}
 \end{equation}
-where $f_{G_0\!}$ of Eq.~(\ref{eq:factorg0}) is evaluated pixel by pixel and $T_0 = hc/(\lambda k) = 28.78$\,K for $\lambda =
-500${\um}. The temperatures $\mathcal{T}_{\rm C}$ are the (lower) dust temperatures at which $\Dimc$ gives the same emission at
-$500${\um} as the fitted $\Dim$ and $\mathcal{T}$. The expression for $\mathcal{T}_{\rm C}$ assumes optically thin
-emission and inverts only the Planck function at this wavelength, not the image, hence $\mathcal{T}_{\rm C}$ preserves the
-resolution of $\Dim$. By design, the correction factor $f_{G_0}(\Sigma_{\rm F})$ is a function of only two quantities ($\Sigma_{\rm
-F}$ and $G_0$). The factor $f$ is computed for single lines of sight (of the analytic bodies and of the columns of the model cloud)
-and does not depend on the angular resolution, whereas the field factor $g$ and the model temperatures used to estimate $G_0$ of an
-observed cloud (Appendix~\ref{app:fieldest}) were obtained from the images at $O = 13.5{\arcsec}$.
+where $f_{G_0\!}$ of Eq.~(\ref{eq:factorg0}) is evaluated pixel by pixel and $T_0 = h_{\rm P} c/(\lambda_{\rm R} k_{\rm B}) =
+28.78$\,K, with $\lambda_{\rm R} = 500${\um}. The temperatures $\mathcal{T}_{\rm C}$ are the (lower) dust temperatures at which
+$\Dimc$ gives the same emission at $500${\um} as the fitted $\Dim$ and $\mathcal{T}$. For an optically thin medium, this requires
+$B_{\lambda_{\rm R}\!}(\mathcal{T}_{\rm C}) = B_{\lambda_{\rm R}\!}(\mathcal{T})/\mathcal{F}$
+(Eqs.~(\ref{eq:emission})--(\ref{eq:factor})), and $B_{\lambda}(T) \propto \left(\exp(T_0/T) - 1\right)^{-1}$ leads to
+the expression for $\mathcal{T}_{\rm C}$ in Eq.~(\ref{eq:correction}). Only the Planck function at this wavelength is inverted, not
+the image, hence $\mathcal{T}_{\rm C}$ preserves the resolution of $\Dim$.
 
-\add{When no estimate of $G_0$ is available, the method applies the default $G_0 = 10$. This paper uses the images
-$\Dim_{13.5}$, the finest that are usually available, because the even finer \emph{hires} images need the observed images at $70$
-and $100${\um}, which are usually too noisy in cold molecular clouds.}
+By design, the correction factor $f_{G_0}(\Sigma_{\rm F})$ is a function of only two quantities ($\Sigma_{\rm F}$ and $G_0$). The
+factor $f$ is computed for single lines of sight, of the analytic bodies and of the columns of the model cloud, and does not depend
+on the angular resolution. However, the field factor $g$ and the model temperatures used to estimate $G_0$ of an observed cloud
+(Appendix~\ref{app:fieldest}) were obtained from \emph{hires} images of the models. When no estimate of $G_0$ is available, the
+method assumes $G_0 = 10$. This paper uses the images $\Dim_{13.5}$, the finest that are usually available, because the even finer
+\emph{hires} images need the observed images at $70$ and $100${\um}, which are usually too noisy in cold molecular clouds.
 
 \add{The correction method applies to surface density images at any angular resolution. Applied to the \emph{hires} images of the
 subdivision grid (Sect.~\ref{sec:modcores}) at $O = 8.4$--$36.3{\arcsec}$ with their own factors, it restores the median total
@@ -895,10 +898,10 @@ Sect.~\ref{sec:diffuse}, which gives half the weight to the sphere.}
 \add{In the outer parts of the region, where the cloud has $\Sigma \approx (2$--$5){\times}10^{21}$\,cm$^{-2}$, the crests of the
 filaments are underestimated by $13$--$19$\%, their flanks by $4$--$13$\%, and their outer wings as much as the cloud. In the
 center, where the cloud reaches $(2$--$3){\times}10^{22}$\,cm$^{-2}$, the flanks of the dense filaments are accurate to within
-${-}11$ and ${+}5$\%. Along the lines of sight through a filament, the filament displaces the coldest central layers of the cloud,
-so the rest of the cloud is warmer than a uniform structure of the same surface density and is under-corrected
-(cf. Appendix~\ref{app:arrange}). Without this displacement, with the cloud also filling the volumes of the filaments, the total
-would be corrected to $0.96$ and the flanks of the dense filaments would be over-corrected by up to $16$\%. The background of the
+${-}11$ and ${+}5$\%. Along the lines of sight through a filament, the filament displaces the coldest central material of the
+cloud, so the rest of the cloud is warmer than a uniform structure of the same surface density and is under-corrected (cf.
+Appendix~\ref{app:arrange}). Without this displacement, with the cloud also filling the volumes of the filaments, the total would
+be corrected to $0.96$ and the flanks of the dense filaments would be over-corrected by up to $16$\%. The background of the
 filaments in \object{Aquila}, $6{\times}10^{21}$--$10^{22}$\,cm$^{-2}$ according to \emph{getsf}, is $2$--$3$ times less dense than
 this central cloud, so the errors of the filament flanks in such a region should be within ${\sim}10$\%.}
 
@@ -967,12 +970,13 @@ mass of dense gas above the threshold for the formation of prestellar cores \cit
 
 Figure~\ref{fig:aquila} shows the images before and after the correction, together with $\mathcal{F}_{13.5}$ and
 $\mathcal{T}_{13.5\,\rm C}$. \add{The corrected temperature $\mathcal{T}_{13.5\,\rm C}$, with which the corrected surface density
-reproduces the intensity at $500${\um}, has a median of $12.2$\,K and 1st and 99th percentiles of $9.4$ and $18.6$\,K, against a
-median of $15.0$\,K for the uncorrected $\mathcal{T}_{13.5}$.} The correction factor is smallest in the diffuse material between the
-structures and largest along the crests of the filaments and at the cores, so the correction raises the contrast of the image as
-well as its overall level. \add{The warm corner in the upper left of $\mathcal{T}_{13.5\,\rm C}$ is the edge of the \ion{H}{ii}
-region of the massive \object{W40} cluster \citep{Konyves+2015}, where the single field $G_{0} = 33$ adopted for the cloud
-underestimates the local field (Appendices~\ref{app:fieldest} and \ref{sec:field}).}
+gives the same emission at $500${\um} as the fitted $\Dim_{13.5}$ and $\mathcal{T}_{13.5}$, has a median of $12.2$\,K and 1st and
+99th percentiles of $9.4$ and $18.6$\,K, against a median of $15.0$\,K for the uncorrected $\mathcal{T}_{13.5}$.} The correction
+factor is smallest in the diffuse material between the structures and largest along the crests of the filaments and at the cores,
+so the correction raises the contrast of the image as well as its overall level. \add{The warm corner in the upper left of
+$\mathcal{T}_{13.5\,\rm C}$ is the edge of the \ion{H}{ii} region of the massive \object{W40} cluster \citep{Konyves+2015}, where
+the single field $G_{0} = 33$ adopted for the cloud underestimates the local field (Appendices~\ref{app:fieldest} and
+\ref{sec:field}).}
 
 \section{Conclusions}
 \label{sec:conclusions}
@@ -1233,16 +1237,16 @@ sight, for the two limiting shapes and their adopted average, with the shortest-
 \end{figure*}
 
 The cylinder in Fig.~\ref{fig:relation} shows that the correction factors for the sphere and the layer are indeed the lower and
-upper limits for other shapes: the factor of the cylinder lies between them at every surface density, within $5$\% of the sphere and
-within $6$\% of the layer. The layer is an extreme case because it is unbounded across the line of sight. A whole band of directions
-near the plane of the layer does not deliver radiation, however thin the layer is (Fig.~\ref{fig:angular}). In a bounded body, the
-path to the boundary is finite in every direction, and every direction delivers some radiation. The sphere is the opposite extreme
-among bodies not elongated along the line of sight: with a given central surface density, it attenuates the radiation from the
-smallest part of the sky. Uniform bodies of other such shapes are bounded in some directions and extended in others, and their
-correction factors lie between the two limits. A body elongated along the line of sight, such as a filament seen close to its axis,
-is shielded less than the sphere and is over-corrected (Appendix~\ref{sec:incl}). The method averages the
+upper limits for other shapes: the factor of the cylinder lies between them at every surface density, within $5$\% of the sphere
+and within $6$\% of the layer. The layer is an extreme case because it is unbounded across the line of sight. A whole band of
+directions near the plane of the layer does not deliver radiation, however thin the layer is (Fig.~\ref{fig:angular}). In a bounded
+body, the path to the boundary is finite in every direction, and every direction delivers some radiation. The sphere is the
+opposite extreme among bodies not elongated along the line of sight: with a given central surface density, it attenuates the
+radiation from the smallest part of the sky. Uniform bodies of other such shapes are bounded in some directions and extended in
+others, and their correction factors lie between the two limits. A body elongated along the line of sight, such as a filament seen
+close to its axis, is shielded less than the sphere and is over-corrected (Appendix~\ref{sec:incl}). The method averages the
 attenuating columns of the two limiting shapes (Sect.~\ref{sec:factor}), so the error due to the shape of a uniform body is at most
-${\sim}5$\%. The surface layers of an extended cloud (Sect.~\ref{sec:diffuse}) and the concentration of the material
+${\sim}5$\%. The outer parts of an extended cloud (Sect.~\ref{sec:diffuse}) and the concentration of the material
 (Appendix~\ref{app:concentr}) can move the required factor outside these limits.
 
 \subsection{Centrally concentrated structures}
@@ -1486,22 +1490,21 @@ suppression of the noise that their correction factors would add to the images.}
 \subsection{\add{Calibration of the finer fits}}
 \label{app:hirescal}
 
-\add{Above about $5{\times}10^{21}$\,cm$^{-2}$, the factors of the two finer fits of \emph{hires}
-(Sect.~\ref{sec:apply}) were calibrated on the radiative transfer models of the grid
-(Sect.~\ref{sec:modcores}), because without the $500${\um} waveband, and even more without the $350${\um} one, the fitted surface
-density of dense material depends strongly on the distribution of temperatures along the line of sight, which uniform bodies do not
-represent well. At $160$--$250${\um}, the cold interior of a dense uniform body contributes little to the intensities, so its
-$\Sigma_{\rm F}$ rises slowly with the true $\Sigma$ and its factor grows steeply. The models of the grid give higher
-$\Sigma_{\rm F}$ for the same true $\Sigma$, because part of their material lies in warmer, less shielded layers. They therefore
-require smaller factors: the relation of uniform bodies overestimates them by up to $30$\% above $10^{22}$\,cm$^{-2}$ for
-$160$--$250${\um}, whereas for $160$--$500${\um} it agrees with the models within a few percent up to
-$2.5{\times}10^{22}$\,cm$^{-2}$ (Fig.~\ref{fig:hiresfits}a). The factors of the finer fits therefore change smoothly from
-$5{\times}10^{21}$ up to $10^{22}$\,cm$^{-2}$ to the factors that the models of the grid require at $G_0 = 10$, obtained as for
-the field factor (Sect.~\ref{sec:g0corr}): the mean logarithms of the required factor and of $\Sigma_{\rm F}$ in bins of the true
-surface density, at the resolution of each fit. Above $2.5{\times}10^{22}$\,cm$^{-2}$, the factors are held at their maximum. The
-field factors $g$ of the finer fits were measured in the same way as that of the standard set (Appendix~\ref{app:fieldR}). They
-depend much more strongly on the field (Fig.~\ref{fig:hiresfits}b): at $G_0 = 47$, the factor of the fit at $160$--$250${\um} is
-up to $1.6$ times that at $G_0 = 10$, and that of the standard set up to $1.24$ times.}
+\add{Above about $5{\times}10^{21}$\,cm$^{-2}$, the factors of the two finer fits of \emph{hires} (Sect.~\ref{sec:apply}) were
+calibrated on the radiative transfer models of the grid (Sect.~\ref{sec:modcores}), because without the $500${\um} waveband, and
+even more without the $350${\um} one, the fitted surface density of dense material depends strongly on the distribution of
+temperatures along the line of sight, which uniform bodies do not represent well. At $160$--$250${\um}, the cold interior of a
+dense uniform body contributes little to the intensities, so its $\Sigma_{\rm F}$ rises slowly with the true $\Sigma$ and its
+factor grows steeply. The models of the grid give higher $\Sigma_{\rm F}$ for the same true $\Sigma$, because part of their
+material lies in warmer, less shielded regions. They therefore require smaller factors: the relation of uniform bodies
+overestimates them by up to $30$\% above $10^{22}$\,cm$^{-2}$ for $160$--$250${\um}, whereas for $160$--$500${\um} it agrees with
+the models within a few percent up to $2.5{\times}10^{22}$\,cm$^{-2}$ (Fig.~\ref{fig:hiresfits}a). The factors of the finer fits
+therefore change smoothly from $5{\times}10^{21}$ up to $10^{22}$\,cm$^{-2}$ to the factors that the models of the grid require at
+$G_0 = 10$, obtained as for the field factor (Sect.~\ref{sec:g0corr}): the mean logarithms of the required factor and of
+$\Sigma_{\rm F}$ in bins of the true surface density, at the resolution of each fit. Above $2.5{\times}10^{22}$\,cm$^{-2}$, the
+factors are held at their maximum. The field factors $g$ of the finer fits were measured in the same way as that of the standard
+set (Appendix~\ref{app:fieldR}). They depend much more strongly on the field (Fig.~\ref{fig:hiresfits}b): at $G_0 = 47$, the factor
+of the fit at $160$--$250${\um} is up to $1.6$ times that at $G_0 = 10$, and that of the standard set up to $1.24$ times.}
 
 \begin{figure*}
 \centering
