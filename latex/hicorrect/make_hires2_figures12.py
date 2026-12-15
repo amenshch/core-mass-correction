@@ -638,8 +638,8 @@ def fig_geometry(out="fig_geometry.pdf"):
         b2.plot(u, law(sa_s), "--", color=col, lw=0.9)
     for b in (b1, b2):                       # the midplane, where the layer is symmetric
         b.axvline(0.5, ls="-", lw=0.5, color="0.65", zorder=0)
-    b1.plot([], [], ":", color="1.0", label="dashed: sphere")
-    b1.plot([], [], ":", color="1.0", label=r"dotted: shortest path, $\Sigma_{\rm A} = \Sigma_{\rm min}$")
+    b1.plot([], [], "--", color="black", lw=0.9, label="sphere")       # line styles in black, as samples for all three colors
+    b1.plot([], [], ":", color="black", label=r"shortest path, $\Sigma_{\rm A} = \Sigma_{\rm min}$")
     b1.set_yscale("log")
     b1.set_xlim(0.0, 1.0)
     b1.set_ylim(1.0e19, 2.0e23)
@@ -657,8 +657,8 @@ def fig_geometry(out="fig_geometry.pdf"):
 
     hs, ls = b1.get_legend_handles_labels()
     b2.legend(hs[:3], ls[:3], fontsize=7, loc="center", bbox_to_anchor=(0.5, 0.42), ncol=1, handlelength=1.6,
-              labelspacing=0.25, frameon=True, facecolor="white", edgecolor="none", framealpha=1.0)                 # the surface densities, in the empty middle of the temperature panel
-    b1.legend(hs[3:], ls[3:], frameon=True, fontsize=7, loc="lower center", bbox_to_anchor=(0.5, 0.1), ncol=1, handlelength=1.6, handletextpad=0.0,
+              labelspacing=0.25, frameon=True, facecolor="white", edgecolor="none", framealpha=1.0)  # the surface densities, in the empty middle of the temperature panel
+    b1.legend(hs[3:], ls[3:], frameon=True, fontsize=7, loc="lower center", bbox_to_anchor=(0.5, 0.1), ncol=1, handlelength=1.6, #handletextpad=0.5,
               labelspacing=0.25, facecolor="white", edgecolor="none", framealpha=1.0)  # the line styles, below the curves of the column panel
 
     b2.axhline(TFLOOR, ls=":", color="black")
@@ -776,7 +776,7 @@ def fig_angular(out="fig_angular.pdf"):
     ax[0].set_xlim(0.0, 1.0)
     ax[0].set_ylim(0.01, 1.0)
     ax[0].tick_params(labelsize=7.7)
-    ax[0].set_xlabel(r"Direction of incidence $\cos i$", fontsize=7.7, labelpad=3.5)
+    ax[0].set_xlabel(r"Cosine of angle to normal $\cos i$", fontsize=7.7, labelpad=3.5)
     ax[0].set_ylabel(r"Transmitted fraction $\exp\left(-\sigma\,\Sigma(\hat n)\right)$", fontsize=7.7, labelpad=1.5)
     ax[0].legend(loc="upper left", **LEG, bbox_to_anchor=(0.02, 0.98))
 
@@ -2368,11 +2368,11 @@ if __name__ == "__main__":
 #    fig_hiresfits()
 #    fig_grid_validation()
 #    fig_cylinders()
-    fig_simsky6()
+#    fig_simsky6()
 #    fig_aquila()
 #    fig_cube3d()
 #    fig_cube()           #   fig_cube_tall()
-#    fig_angular()
+    fig_angular()
 #    fig_superposition()
 #    fig_field_errors()  #   fig_field_errors_tall()
 #    fig_mixing()
