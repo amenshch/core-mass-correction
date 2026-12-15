@@ -190,7 +190,7 @@ energy arrives along the normal in the midplane of a layer, and no direction is 
 filament resembles a layer along its axis and a sphere across the axis. \emph{Lower left}: The effective attenuating column
 $\Sigma_{\rm A}$ of Eq.~(\ref{eq:seff}) against the fractional depth $u$ along the line of sight normal to a uniform layer (solid
 curves) and along the diameter of a uniform sphere (dashed curves), for $\Sigma = 10^{21}$, $10^{22}$, and $10^{23}$\,cm$^{-2}$. The
-dotted curves show the column $\Sigma_{\rm min} = \min(u, 1-u)\,\Sigma$ along the shortest path to the surface. The thin vertical
+dotted curves show the column $\Sigma_{\rm min} = \min\,(u, 1-u)\,\Sigma$ along the shortest path to the surface. The thin vertical
 line marks the midplane of the layer and the center of the sphere. \emph{Lower right}: The dust temperature that follows from
 $\Sigma_{\rm A}$ through Eq.~(\ref{eq:law}). The dotted line marks the floor temperature $T_{\rm min}$.}
 \label{fig:geometry}
@@ -234,27 +234,26 @@ Appendix~\ref{sec:notdo} discusses internal heating.
 
 The external radiation arrives from all directions, and it crosses different amounts of material in each direction. Let $I_{\lambda
 0}$ be the unattenuated radiation field at a wavelength $\lambda$. Denoting $\Sigma(\hat{n})$ the column of hydrogen molecules
-(cm$^{-2}$) that the radiation crosses on its way in along the direction $\hat{n}$, the mean intensity $J_{\lambda}$ that reaches
-the grain is
+(cm$^{-2}$) that the radiation crosses on its way to the grain along the direction $\hat{n}$, the mean intensity $J_{\lambda}$ that
+reaches the grain is
 \begin{equation}
-  J_{\lambda} = \frac{1}{4\pi} \int_{4\pi} I_{{\lambda}0}\,\exp\left(-\sigma_{\lambda}\,\Sigma(\hat{n})\right){\rm d}\Omega,
+  J_{\lambda} = \frac{1}{4\pi} \int_{4\pi} I_{{\lambda}0}\,\exp\left(-\sigma_{\!\lambda}\,\Sigma(\hat{n})\right){\rm d}\Omega,
 \label{eq:meanint}
 \end{equation}
-where $\sigma_{\lambda}$ is the extinction cross section per hydrogen molecule. The quantity $\Sigma(\hat{n})$ is the attenuating
+where $\sigma_{\!\lambda}$ is the extinction cross section per hydrogen molecule. The quantity $\Sigma(\hat{n})$ is the attenuating
 column in the direction $\hat{n}$.
 
-Figure~\ref{fig:geometry} illustrates this for the three shapes used to describe structures in clouds. Deep inside
-a layer, the radiation arrives almost entirely along the normal. A direction inclined by an angle $i$ crosses $(\cos i)^{-1}$ times
-more material, and grazing directions deliver nothing. At the center of a sphere, every direction crosses the same column, and no
-direction is preferred. A straight filament resembles a sphere across its axis and a layer along it.
+Figure~\ref{fig:geometry} illustrates this for the three shapes used to describe structures in clouds. Deep inside a layer, the
+radiation arrives almost entirely along the normal. A direction inclined by an angle $i$ to the normal crosses $(\cos i)^{-1}$
+times more material, and grazing directions deliver almost no radiation. At the center of a sphere, every direction crosses the
+same column, and no direction is preferred. A straight filament resembles a sphere across its axis and a layer along it.
 
 The mean intensity of Eq.~(\ref{eq:meanint}) is an integral over all directions, each with its own column $\Sigma(\hat{n})$. It is
 convenient to describe the shielding of a dust grain by a single number instead, as the column that would give the same mean
 intensity if it were the same in all directions. With a gray cross section $\sigma$ (see below), this effective attenuating column
 $\Sigma_{\rm A}$ is defined by
 \begin{equation}
-  \Sigma_{\rm A} = - \frac{1}{\sigma}
-    \ln \left\langle\,\exp\left({-\sigma\,\Sigma\!\left(\hat{n}\right)}\right)\,\right\rangle_{4\pi},
+  \Sigma_{\rm A} = - \ln \left\langle \exp\left({-\sigma\,\Sigma\!\left(\hat{n}\right)}\right) \right\rangle_{4\pi\,} \sigma^{-1},
 \label{eq:seff}
 \end{equation}
 where the angle brackets denote averaging over all directions. The exponential describes the fraction of the external radiation
@@ -265,21 +264,22 @@ directions is the ratio $J_{\lambda}/I_{\lambda 0}$ of Eq.~(\ref{eq:meanint}), s
 The average in Eq.~(\ref{eq:seff}) is dominated by the least shielded directions, because the exponential suppresses the
 contribution of heavily shielded ones. For an infinite layer, the arithmetic mean of $\Sigma(\hat{n})$ is infinite, whereas
 $\Sigma_{\rm A}$ remains finite. At the other extreme is the column along the shortest path to the surface, $\Sigma_{\rm min} =
-\min_{\hat{n}}\Sigma(\hat{n})$. No exponential in Eq.~(\ref{eq:seff}) exceeds $\exp(-\sigma\Sigma_{\rm min})$, so $\Sigma_{\rm A}
-\ge \Sigma_{\rm min}$, with equality only if all the radiation arrived from the least shielded direction. Deep inside a structure
-the two nearly agree, because only the directions close to the shortest path still deliver radiation. Near a surface they differ
-most. At the surface of an optically thick layer $\Sigma_{\rm min} = 0$, whereas half of the directions are blocked, so that
-$\sigma\Sigma_{\rm A} = \ln 2$ and $\Sigma_{\rm A} \approx 7{\times}10^{20}$\,cm$^{-2}$. Figure~\ref{fig:angular} shows how the
-average of Eq.~(\ref{eq:seff}) is formed at the midplane of a layer, and how $\Sigma_{\rm A}$ grows with the total surface density
-of the line of sight.
+\min_{\hat{n}\,}(\Sigma(\hat{n}))$. No exponential in Eq.~(\ref{eq:seff}) exceeds $\exp\,(-\sigma\Sigma_{\rm min})$, so
+$\Sigma_{\rm A} \ge \Sigma_{\rm min}$, with equality only if all the radiation arrived from the least shielded direction. Deep
+inside a structure the two nearly agree, because only the directions close to the shortest path still deliver radiation; near a
+surface they differ most. At the surface of an optically thick layer $\Sigma_{\rm min} = 0$, whereas half of the directions are
+blocked, therefore $\sigma\Sigma_{\rm A} = \ln 2$ and $\Sigma_{\rm A} \approx 7{\times}10^{20}$\,cm$^{-2}$.
+Figure~\ref{fig:angular} shows how the average of Eq.~(\ref{eq:seff}) is formed at the midplane of a layer, and how $\Sigma_{\rm
+A}$ grows with the total surface density of the line of sight.
 
-The above reasoning contains two simplifications. First, the radiation field outside the cloud was assumed to be isotropic, that
-is, the same in all directions $\hat{n}$, as in all the models (Sect.~\ref{sec:models}). Second, the extinction across the
-ultraviolet and optical wavelengths was assumed to be gray, with $A_{V} = \Sigma / (0.94{\times}10^{21}\,{\rm cm}^{-2})$
-\citep{Bohlin+1978} and the optical depth $\tau = A_{V} / 1.086 = \sigma\,\Sigma$, where $\sigma = 9.8{\times}10^{-22}$\,cm$^{2}$.
-In reality, the extinction decreases with wavelength, so the effective cross section decreases with depth, where the radiation is
-redder. A constant gray cross section is adequate, because the relation between $T$ and $\Sigma_{\rm A}$ was fitted to the
-radiative transfer models (Sect.~\ref{sec:relation}), computed with the full wavelength dependence of the opacity.
+The above reasoning contains two simplifications. First, the radiation field outside the cloud was assumed to be isotropic, as in
+all the models (Sect.~\ref{sec:models}). Second, the extinction across the ultraviolet and optical wavelengths was assumed to be
+gray, with $A_{V} = \Sigma / (0.94{\times}10^{21}\,{\rm cm}^{-2})$ \citep{Bohlin+1978} and the optical depth $\tau = A_{V} / 1.086
+= \sigma\,\Sigma$, where $\sigma = 9.8{\times}10^{-22}$\,cm$^{2}$. In reality, the extinction decreases with wavelength, so the
+effective cross section decreases with depth, where the radiation is redder. The gray $\sigma$ therefore serves only to define
+$\Sigma_{\rm A}$ as a measure of the shielding. The dust temperature $T$ is related to $\Sigma_{\rm A}$ by fitting the radiative
+transfer models (Sect.~\ref{sec:relation}), computed with the full wavelength dependence of the opacity, so that the relation
+includes the effects of the non-gray extinction.
 
 \begin{figure}
 \centering
@@ -288,7 +288,7 @@ radiative transfer models (Sect.~\ref{sec:relation}), computed with the full wav
 (logarithmic, four orders of magnitude) shows the mass-weighted distribution of the radial shells of the $2086$ spheres, with every
 sphere given the same total weight. The green line and the magenta band are the weighted median and the 16th to 84th percentiles of
 the temperature in bins of $0.2$\,dex in $\Sigma_{\rm A}$. The blue circles are the $45$ radii of each of the $7$ cylinders. The red
-dashed line is the relation of Eq.~(\ref{eq:law}). The dotted lines mark its parameters $T_{\rm min}$, $T_{\rm max}$, and
+dashed line is the relation of Eq.~(\ref{eq:law}); the dotted lines mark its parameters $T_{\rm min}$, $T_{\rm max}$, and
 $\Sigma_\star$ (white circle).}
 \label{fig:shielding}
 \end{figure}
@@ -304,10 +304,10 @@ $\Sigma_\star$ (white circle).}
 The relation between $\Sigma_{\rm A}$ and $T$ follows from radiative transfer, once the dust properties and the external radiation
 field are fixed. The density and the dust temperature of every model are tabulated in radial shells, the cells of its radial grid:
 spherical shells for the cores and cylindrical shells for the filaments. The attenuating column of a shell was computed by
-integrating the number density of hydrogen molecules along many rays, $240$ directions for the cores and $200{\times}180$
-directions of equal solid angle for the filaments, and Eq.~(\ref{eq:seff}) was then evaluated by summing over the directions. A few
-innermost shells of the densest cores, with poor Monte Carlo statistics, and the outermost shell of every sphere, whose single
-temperature is an average over a steep gradient, were rejected (Appendix~\ref{sec:grid}).
+integrating the volume number density of hydrogen molecules along many rays, $240$ directions for the cores and $200{\times}180$
+directions of equal solid angle for the filaments, and Eq.~(\ref{eq:seff}) was then evaluated by summing over the directions. Two
+kinds of shells were not used (Appendix~\ref{sec:grid}): a few innermost shells of the densest cores, which have poor Monte Carlo
+statistics, and the outermost shell of every sphere, whose single temperature is an average over a steep gradient.
 
 %%%%% -----------------------------------------------------------------------------------------------------------------------------
 %%%%% NUMBERS (2026-10-20): T_min, T_max, Sigma_star, gamma and the scatter from the header of attenuation_law.txt written by
@@ -316,7 +316,7 @@ temperature is an average over a steep gradient, were rejected (Appendix~\ref{se
 %%%%% attenuation_law.txt and attenuation_law-leave_one_cylinder_out.txt (the seven fits run with fit_attenuation_law.py,
 %%%%% one cylinder left out each).
 %%%%% -----------------------------------------------------------------------------------------------------------------------------
-More than $10^5$ shells of the $2086$ spheres and $45$ shells of each of the $7$ cylinders follow a single relation
+More than $10^5$ shells of the $2086$ spheres and $315$ shells of the $7$ cylinders follow a single relation
 (Fig.~\ref{fig:shielding}) that can be fitted with the function
 \begin{equation}
   T(\Sigma_{\rm A}) = T_{\rm min} + \left(T_{\rm max} - T_{\rm min}\right)\left(1 + \Sigma_{\rm A}/{\Sigma_\star}\right)^{-\gamma},
@@ -327,7 +327,7 @@ where the fit parameters are $T_{\rm min\!} = 7.0495$\,K, $T_{\rm max\!} = 22.86
 the fitted and the model temperatures. Each shell of a sphere or a cylinder was weighted by its fraction of the mass of its model.
 The spheres together and the cylinders together were given the same total weight. The mass-weighted scatter about the relation is
 $2.4$\%. The cores and the filaments follow the same relation: on average, the cores are $0.6$\% colder than the relation and the
-filaments $0.1$--$1.1$\% warmer. Leaving out any single filament changes the correction factor by at most $1.5$\%. Above
+filaments $0.1$--$1.1$\% warmer. Excluding any single filament changes the correction factor by at most $1.5$\%. Above
 $\Sigma_{\rm A\!}\approx 10^{23}$\,cm$^{-2}$, the models contain too little mass to constrain the relation.
 
 \begin{figure*}
@@ -344,17 +344,25 @@ radiation field of the cloud (Sect.~\ref{sec:g0corr}). The third group is what i
 The parameters of Eq.~(\ref{eq:law}) have simple meanings (Fig.~\ref{fig:shielding}). The temperature $T_{\rm max}$ is that of dust
 reached by unattenuated radiation. The temperature $T_{\rm min}$ is approached when the ultraviolet and optical radiation no longer
 reach the dust. The dust is then heated only by the infrared radiation that still penetrates, including the emission of the warmer
-dust around it, and by the cosmic microwave background. Between these two temperatures, $\Sigma_\star$ is the characteristic
-attenuating column of the decline: at $\Sigma_{\rm A\!} = \Sigma_\star$, the excess of the temperature over $T_{\rm min}$ is
-reduced by the factor $2^{\gamma\!}\approx 3$, and $\gamma$ sets how steeply the temperature falls at larger columns.
+dust around it, and by the cosmic microwave background. Between these two temperatures, $\Sigma_\star$ marks the knee of the
+relation (white circle in Fig.~\ref{fig:shielding}), where the temperature has fallen to $12.3$,K, one third of the way from
+$T_{\rm min}$ to $T_{\rm max}$. Well above $\Sigma_\star$, the excess of the temperature over $T_{\rm min}$ decreases as
+$\Sigma_{\rm A}^{-\gamma}$, so $\gamma$ sets how steeply the temperature approaches $T_{\rm min}$ in dense material.
 
-The size and the concentration of a core do not appear in Eq.~(\ref{eq:law}), because they affect $T$ only by changing the amount
-of material between the dust and the radiation. For the same reason, it does not matter whether the shielding material belongs to a
+%%%%% -----------------------------------------------------------------------------------------------------------------------------
+%%%%% NUMBERS (2026-12-15): check_embedded_cylinder.py (hicorrect/) in each embedded filament directory, relation of Eq. (eq:law)
+%%%%% not refitted, Sigma_A with the envelope (empty inside R_out), mass-weighted mean of T/T(Sigma_A) - 1, filament (envelope):
+%%%%% sd3e21 -4.85 (-0.86), sd1e22 -3.59 (-0.81), sd3e22 -3.40 (-0.94), sd5e22 -3.54 (-1.29), sd1e23 -4.56 (-1.39), p=2 -3.70
+%%%%% (-0.90), H=80 -3.65 (-0.43) %. Axis of sd1e23: Sigma_A = 5.3e22 cm^-2, T = 6.60 K, T(Sigma_A) = 7.15 K. The largest departures
+%%%%% (about -4%) lie near Sigma_A ~ 2-4e21 cm^-2, close to Sigma_star; the outermost envelope radius is ~6% warmer (edge effect).
+%%%%% -----------------------------------------------------------------------------------------------------------------------------
+The size and the concentration of a core do not appear in Eq.~(\ref{eq:law}), because they affect $T$ only by changing the
+effective attenuating column $\Sigma_{\rm A}$. For the same reason, it does not matter whether the shielding material belongs to a
 structure itself or to its surroundings. Indeed, the cores, embedded in envelopes that differ in $\Sigma$ by a factor of $256$,
-follow the same relation. The fit used isolated cylinders, because a cylindrical envelope shields the axis less than a cloud layer
-of the same $\Sigma$ (Appendix~\ref{app:embfil}). The scatter of $2.4$\% reflects the
-physics that a single gray $\Sigma_{\rm A}$ omits, mainly the wavelength dependence of the extinction, and it would not decrease
-with more models.
+follow the same relation. The scatter of $2.4$\% reflects the physics that a single gray $\Sigma_{\rm A}$ omits, mainly the
+wavelength dependence of the extinction, and it would not decrease with more models. Filaments embedded in cylindrical envelopes
+(Appendix~\ref{app:embfil}), which were not used in the fit, are colder than the relation by $3$–$5$\% on average, and the axis of
+the densest one, at $6.6$\,K, is colder than $T_{\rm min}$.
 
 % =====================================================================
 
