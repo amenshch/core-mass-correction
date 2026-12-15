@@ -713,7 +713,7 @@ def fig_method(out="fig_method.pdf"):
             r"Hold $f\,(\Sigma_{\rm F})$ at its maximum and multiply it by the field factor $g\,(\Sigma_{\rm F}, G_0)$ of the cloud, Eq. (9)"]),
         (mcolors.to_rgb(CCURVE[2]), [
             r"Interpolate $f_{G_0}(\Sigma_{\rm F})$ for every pixel of the original image $\mathcal{D}$ to create the image $\mathcal{F}$ of factors",
-            r"Multiply the original surface density $\mathcal{D}$ by the correction factors: $\mathcal{F}\cdot\mathcal{D}$, Eq. (10)"])]
+            r"Compute the corrected surface densities and dust temperatures $\mathcal{D}_{\rm C}$ and $\mathcal{T}_{\rm C}$, Eq. (10)"])]
 
     nbar = sum(len(t) for _, t in groups)
     ngap, ngrp = nbar - 1, len(groups) - 1
@@ -2362,7 +2362,7 @@ if __name__ == "__main__":
 
 #    fig_geometry()
 #    fig_shielding()
-#    fig_method()
+    fig_method()
 #    fig_relation()
 #    fig_fieldfactor()
 #    fig_hiresfits()
@@ -2372,7 +2372,7 @@ if __name__ == "__main__":
 #    fig_aquila()
 #    fig_cube3d()
 #    fig_cube()           #   fig_cube_tall()
-    fig_angular()
+#    fig_angular()
 #    fig_superposition()
 #    fig_field_errors()  #   fig_field_errors_tall()
 #    fig_mixing()
