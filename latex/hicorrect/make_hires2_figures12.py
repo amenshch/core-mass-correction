@@ -985,7 +985,7 @@ def fig_relation(out="fig_relation.pdf"):
     fig, ax = plt.subplots(1, 1, figsize=(3.5, 2.8))
 
     for geom, col, lab in (("layer", CCURVE[0], "plane-parallel layer"), ("cylinder", CCURVE[1], "cylinder"),
-                           ("sphere", CCURVE[2], "sphere"), ("mean", 'black', "average of sphere and layer")):
+                           ("sphere", CCURVE[2], "sphere"), ("mean", 'black', "avg. of sphere and layer")):
         fit, f = relation(geom)
         ax.plot(fit, f, "--" if geom == "mean" else "-", lw=1.0 if geom == "mean" else None, color=col, label=lab)
     fit, f = relation("short")
@@ -996,11 +996,11 @@ def fig_relation(out="fig_relation.pdf"):
 
     fit, f = h2.build_relation([160.0, 250.0, 350.0, 500.0])
     # the adopted factor never decreases with the surface density (held at its maximum), Eq. (9) with g = 1
-    ax.plot(fit, np.maximum.accumulate(f), "-", color=CCURVE[3], lw=1.5, label=r"adopted, $G_0 = 10$")
+##    ax.plot(fit, np.maximum.accumulate(f), "-", color=CCURVE[3], lw=1.5, label=r"adopted, $G_0 = 10$")
     # the adopted factor for two other fields, with the field factor g of Eq. (9)
-    for g0, ls in ((5.0, (0, (5, 2))), (33.0, (0, (2.5, 2)))):
+    for g0, ls, lw in ((33.0, (0, (2.5, 2)), 1.1), (10.0, "-", 1.5), (5.0, (0, (5, 2)), 1.1)):
         fg = np.maximum.accumulate(f) * h2.field_factor(np.log10(fit), g0)
-        ax.plot(fit, fg, linestyle=ls, color=CCURVE[3], lw=1.1, label=r"adopted, $G_0 = %g$" % g0)
+        ax.plot(fit, fg, linestyle=ls, color=CCURVE[3], lw=lw, label=r"adopted, $G_0 = %g$" % g0)
     ax.set_xscale("log")
     ax.set_xlim(1e21, 3.0e23)
     ax.set_ylim(0.9, 2.98)
@@ -2361,10 +2361,10 @@ def save_cropped(fig, out, dpi=300, pad=0.02):
 
 if __name__ == "__main__":
 
-    fig_geometry()
+#    fig_geometry()
 #    fig_shielding()
 #    fig_method()
-#    fig_relation()
+    fig_relation()
 #    fig_fieldfactor()
 #    fig_hiresfits()
 #    fig_grid_validation()
