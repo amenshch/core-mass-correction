@@ -2346,6 +2346,132 @@ def fig_cube3d(slice_file="/Users/amenshch/Astronomy/+SIMULATIONS_IMAGES/261008_
     print("written %s" % out)
 
 
+def fig_cube_slices(slice_file="/Users/amenshch/Astronomy/+SIMULATIONS_IMAGES/261008_RT_cirrus3d_12_enh_8e10/cirrus3d_slice_row224.npz",
+                    out="fig_cube_slices.pdf", figsize=(3.45, 2.45)):
+
+    """The three slices of fig_cube without the temperature profiles, for the right half of a full-width figure.
+
+    The slice contains one row of the field (horizontal) and the line of sight (vertical, the depth increasing upward). The three
+    panels show the H2 number density, the dust temperature of the radiative transfer model, and its difference from the analytic
+    layer with the same surface density, as in fig_cube. The size matches that of fig_cube3d_half, so that the two can be set side
+    by side at the same height.
+    """
+
+    import make_simsky5 as S5
+    import hicorrect as h2
+
+    S5.TFLOOR, S5.TSURF, S5.DSTAR, S5.GAMMA = h2.TFLOOR, h2.TSURF, h2.SSTAR, h2.GAMMA
+    d = np.load(slice_file)
+    n, T, sig, cell = d["n"].astype(float), d["T"].astype(float), d["sigma"].astype(float), float(d["cell_pc"])
+    nz, nx = n.shape
+    col = n * cell * 3.0856775814913673e18
+    zz = (np.cumsum(col, axis=0) - 0.5 * col) / sig[None, :] * 2.0 - 1.0          # column position of each cell, -1 to +1
+    Ta = S5.T_of_shielding(S5.slab_seff(zz, S5.KAPHEAT * sig[None, :] / 2.0) * sig[None, :] / 2.0)
+
+    fig = plt.figure(figsize=figsize)
+    gs = fig.add_gridspec(3, 2, width_ratios=[1.0, 0.035], hspace=0.10, wspace=0.03, left=0.115, right=0.80, bottom=0.135,
+                          top=0.985)
+    panels = ((np.log10(n), r"$\log_{10} n_{\rm H_2}$ (cm$^{-3}$)", None, None),
+              (T, r"$T_{\rm RT}$ (K)", None, None),
+              (T - Ta, r"$T_{\rm RT} - T_{\rm L}$ (K)", -3.0, 3.0))
+    ext = [0.0, nx * cell, 0.0, nz * cell]
+
+    for k, (img, lab, vmin, vmax) in enumerate(panels):
+        a = fig.add_subplot(gs[k, 0])
+        im = a.imshow(img, origin="lower", extent=ext, aspect="auto", cmap=SD_CMAP, vmin=vmin, vmax=vmax)
+        a.tick_params(labeltop=False, labelright=False, labelbottom=(k == 2), labelsize=7.0)
+        a.set_yticks([0.5, 1.5])
+        if k == 1:
+            a.set_ylabel(r"Depth $z$ (pc)", labelpad=1.5, fontsize=7.0)
+        if k == 2:
+            a.set_xlabel(r"Position $x$ (pc) along the row", labelpad=1.5, fontsize=7.0)
+        cax = fig.add_subplot(gs[k, 1])
+        cb = fig.colorbar(im, cax=cax, orientation="vertical")
+        cb.ax.tick_params(labelsize=6.5, pad=2)
+        cb.ax.tick_params(which='major', length=3.5)
+        cb.ax.tick_params(which='minor', length=2.3)
+        cb.set_label(lab, fontsize=6.5, labelpad=3)
+
+    fig.savefig(out)
+    plt.close(fig)
+    print("written %s" % out)
+
+
+def fig_cube3d_half(slice_file="/Users/amenshch/Astronomy/+SIMULATIONS_IMAGES/261008_RT_cirrus3d_12_enh_8e10/cirrus3d_slice_row224.npz",
+                    sigma_file="/Users/amenshch/Astronomy/+SIMULATIONS_IMAGES/261008_RT_cirrus3d_12_enh_8e10/cirrus3d.sigma.rt.fits",
+                    col_file="/Users/amenshch/Astronomy/+SIMULATIONS_IMAGES/261008_RT_cirrus3d_12_enh_8e10/cirrus3d_slice_col447.npz",
+                    out="fig_cube3d_half.pdf", figsize=(3.6, 2.6)):
+
+    """The cut-away view of fig_cube3d, redrawn for the left half of a full-width figure.
+
+    The view, the faces, and the color scales are those of fig_cube3d. The figure is smaller, with labels of the usual size, and
+    the color bars lie in one row below the brick.
+    """
+
+    from mpl_toolkits.mplot3d import Axes3D  # noqa: F401
+    from mpl_toolkits.mplot3d import proj3d
+    import matplotlib as mpl
+
+    d = np.load(slice_file)
+    T, cell, row = d["T"].astype(float), float(d["cell_pc"]), int(d["row"])
+    sig = g(sigma_file)
+    nz, nx = T.shape
+    tlim, slim = (7.5, 21.0), (21.0, 22.55)
+    norm = lambda v, lim: SD_CMAP(np.clip((v - lim[0]) / (lim[1] - lim[0]), 0, 1))
+    fs = 7.0
+
+    X1, D, Z1 = nx * cell, nz * cell, row * cell
+    fig = plt.figure(figsize=figsize)
+    ax = fig.add_axes([-0.10, 0.13, 1.20, 0.95], projection="3d")
+    kw = dict(rstride=1, cstride=1, shade=False, linewidth=0, antialiased=False, rasterized=True)
+    xx = np.arange(nx + 1) * cell
+    yy = np.arange(row + 1) * cell
+    dd = np.arange(nz + 1) * cell
+
+    XX, ZZ = np.meshgrid(xx, yy)
+    ax.plot_surface(XX, np.zeros_like(XX), ZZ, facecolors=norm(np.log10(sig[:row, :]), slim), **kw)
+    XX2, DD2 = np.meshgrid(xx, dd)
+    ax.plot_surface(XX2, DD2, np.full_like(XX2, Z1), facecolors=norm(T, tlim), **kw)
+    if os.path.exists(col_file):
+        Tc = np.load(col_file)["T"].astype(float)[:, :row]
+        DD3, ZZ3 = np.meshgrid(dd, yy)
+        ax.plot_surface(np.full_like(DD3, X1), DD3, ZZ3, facecolors=norm(Tc.T, tlim), **kw)
+
+    for (a0, b0, c0), (a1, b1, c1) in [((0, 0, 0), (X1, 0, 0)), ((0, 0, Z1), (X1, 0, Z1)), ((0, 0, 0), (0, 0, Z1)),
+                                       ((X1, 0, 0), (X1, 0, Z1)), ((0, 0, Z1), (0, D, Z1)), ((X1, 0, Z1), (X1, D, Z1)),
+                                       ((0, D, Z1), (X1, D, Z1)), ((X1, 0, 0), (X1, D, 0)), ((X1, D, 0), (X1, D, Z1))]:
+        ax.plot([a0, a1], [b0, b1], [c0, c1], color="0.2", lw=0.5)
+
+    ax.text(0.47 * X1, 0.0, -0.2, "%.1f pc" % X1, fontsize=fs, ha="center", va="top")
+    ax.text(-0.1, 0.0, 0.5 * Z1, "%.1f pc" % Z1, fontsize=fs, ha="right", va="center")
+    ax.text(X1 + 0.12, 0.46 * D, 0.1, "%.0f pc" % D, fontsize=fs, ha="left", va="top")
+    ax.set_box_aspect((X1, D, Z1), zoom=1.22)
+    ax.view_init(elev=32, azim=-64)
+    ax.set_axis_off()
+
+    # the line of sight points toward the reader: an arrow below the lower left corner of the front face
+
+    fig.canvas.draw()
+    px, py, _ = proj3d.proj_transform(0.0, 0.0, 0.0, ax.get_proj())
+    fx, fy = fig.transFigure.inverted().transform(ax.transData.transform((px, py)))
+    fig.add_artist(FancyArrowPatch((fx + 0.01, fy - 0.005), (fx - 0.035, fy - 0.055), transform=fig.transFigure,
+                                   arrowstyle="-|>", mutation_scale=6, color="black", lw=0.6))
+    fig.text(fx - 0.02, fy - 0.085, "to observer", fontsize=fs - 0.5, ha="center", va="center")
+
+    bars = [(r"Front: $\log_{10}\Sigma$ (cm$^{-2}$)", slim), (r"Upper and right: $T$ (K)", tlim)]
+    for k, (lab, lim) in enumerate(bars):
+        cax = fig.add_axes([0.10 + k * 0.45, 0.13, 0.36, 0.03])
+        cb = fig.colorbar(mpl.cm.ScalarMappable(norm=mpl.colors.Normalize(*lim), cmap=SD_CMAP), cax=cax, orientation="horizontal")
+        cax.tick_params(labelsize=6.5, pad=1.5, top=False, labeltop=False)
+        cax.tick_params(which='major', length=3.5)
+        cax.tick_params(which='minor', length=2.3)
+        cb.set_label(lab, fontsize=6.5, labelpad=1.5)
+
+    save_cropped(fig, out, dpi=300, pad=0.0)
+    plt.close(fig)
+    print("written %s" % out)
+
+
 def save_cropped(fig, out, dpi=300, pad=0.02):
     """Save the figure cropped to its non-white content, with a margin of pad inches."""
     from matplotlib.transforms import Bbox
@@ -2364,7 +2490,7 @@ if __name__ == "__main__":
 #    fig_geometry()
 #    fig_shielding()
 #    fig_method()
-    fig_relation()
+#    fig_relation()
 #    fig_fieldfactor()
 #    fig_hiresfits()
 #    fig_grid_validation()
@@ -2373,6 +2499,8 @@ if __name__ == "__main__":
 #    fig_aquila()
 #    fig_cube3d()
 #    fig_cube()           #   fig_cube_tall()
+    fig_cube3d_half()
+    fig_cube_slices()
 #    fig_angular()
 #    fig_superposition()
 #    fig_field_errors()  #   fig_field_errors_tall()
