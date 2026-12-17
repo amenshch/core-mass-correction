@@ -680,10 +680,11 @@ Appendix~\ref{sec:calerr}.
 \section{Validation of the method}
 \label{sec:valid}
 
-The correction was tested on radiative transfer models, in which the true surface densities are known. The tests used the grid of
-cores embedded in uniform envelopes, the isolated filaments, and the simulated star-forming region, in which a cloud, filaments,
-and cores overlap along the lines of sight (Sect.~\ref{sec:models}). All these models were computed for $G_0 = 10$, hence $g = 1$
-in Eq.~(\ref{eq:factorg0}). \add{Other fields were tested only on the models of cores (Appendix~\ref{app:fieldR}).}
+The correction was tested on radiative transfer models, in which the true surface densities and dust temperatures are known. The
+tests used the grid of cores embedded in uniform envelopes, the isolated filaments, and the simulated star-forming region, in which
+a cloud, filaments, and cores overlap along the lines of sight (Sect.~\ref{sec:models}). All these models were computed for $G_0 =
+10$, hence $g = 1$ in Eq.~(\ref{eq:factorg0}). \add{Other fields were tested only on the models of cores
+(Appendix~\ref{app:fieldR}).}
 
 \subsection{Tests on the models of cores}
 \label{sec:valgrid}
@@ -825,11 +826,16 @@ with the same $\Sigma$, and $\Sigma$ does not reveal this. \add{The images corre
 give the same median total $\Sigma$, a median mass higher by $5$\%, an underestimation of $11$\% at the core centers, and a ring of
 over-correction around them (at $0.5$--$1.5$ half radii) weaker by about $45$\%.}
 
+%%%%% -----------------------------------------------------------------------------------------------------------------------------
+%%%%% NUMBERS (2026-12-17): harvest_tcheck.py on the 1815 nodes of the subdivision grid (data/grid/tcheck_subdiv.txt, G_0 = 10):
+%%%%% <T> = (int n T dz)*B / (int n dz)*B from mc.denstemps.tab at 13.5 arcsec, check ratio 1.005 (1.000-1.006). Medians over nodes,
+%%%%% footprint (mass-weighted): fit +1.50, T_C (Eq. 10) +0.29, hires +0.30 K; by central Sigma <3e21, 3e21-1e22, 1e22-3e22,
+%%%%% 3e22-1e23: fit +0.34, +0.84, +1.57, +2.42; T_C -0.16, +0.03, +0.29, +0.46. Center: fit +2.45, T_C +0.66, hires +0.53 K.
+%%%%% -----------------------------------------------------------------------------------------------------------------------------
 The corrected temperatures were compared with the mass-weighted temperatures of the models at the same resolution. Over the
-footprints, the fitted temperatures are too high by $1.5$\,K (median), increasing from $0.3$ to $2.4$\,K with the surface density,
-whereas the corrected ones are too high by only $0.3$\,K. At the centers of the cores, the correction lowers the median excess from
-$2.5$ to $0.5$--$0.7$\,K. On the diffuse cloud, the excess drops from $0.8$--$2.2$\,K to $0.5$--$0.8$\,K, of which $0.1$--$0.2$\,K
-remains even with the true surface density.
+footprints, the excess of the fitted temperatures grows from $0.3$ to $2.4$\,K with the surface density ($1.5$\,K in the median),
+whereas that of the corrected temperatures is only $0.3$\,K. At the centers of the cores, the correction lowers the median excess
+from $2.5$ to $0.5$--$0.7$\,K.
 
 \add{The errors of individual models are larger: the corrected mass is underestimated by more than $31$\% for one-sixth of the cores
 and overestimated by more than $10$\% for another one-sixth. Cores with contrasts above $10$ (the ratio of the peak surface density
@@ -871,6 +877,17 @@ ${\sim}20{\arcsec}$ from the crest, the corrected profiles are within $8$\% of t
 \add{The images corrected within \emph{hires} (Sect.~\ref{sec:apply}) give almost the same results (Table~\ref{tab:cyl}), because
 these filaments are wider than even the largest beam of its coarse fits and are not broadened by them.}
 
+%%%%% -----------------------------------------------------------------------------------------------------------------------------
+%%%%% NUMBERS (2026-12-17): data/filaments/*_isolated, medians over 601 rows (+-0.76 pc) along the axis; <T> = (int n T dz)*B /
+%%%%% (int n dz)*B at 13.5 arcsec from +radmc3d.inp and cylinder_temperature_profile.txt (vs. mc.surfdens.fits 0.999-1.000).
+%%%%% Crest (fit / T_C of Eq. 10 / hires): sd3e21 +1.04/+0.41/+0.27, sd1e22 +2.21/+0.97/+0.84, cylinder +2.82/+0.91/+0.76, p2
+%%%%% +2.87/+0.95/+0.82, w80 +2.66/+0.72/+0.68, sd5e22 +2.83/+0.82/+0.72, sd1e23 +2.67/+0.83/+0.72 K; profile within R_out, weighted
+%%%%% by the convolved int n dz: +0.35/-0.03/-0.04, +1.02/+0.29/+0.31, +1.75/+0.47/+0.49, +1.91/+0.55/+0.58, +1.83/+0.44/+0.46,
+%%%%% +2.04/+0.52/+0.53, +2.31/+0.59/+0.59 K. Medians: crest +2.67/+0.83/+0.72, profile +1.83/+0.47/+0.49 K.
+%%%%% -----------------------------------------------------------------------------------------------------------------------------
+The corrected temperatures of the filaments exceed their mass-weighted temperatures by $0.5$\,K over the profiles and by
+$0.7$--$1.0$\,K on the crests, whereas the fitted temperatures exceed them by $1.8$ and $2.7$\,K (medians).
+
 \subsection{Tests on the simulated star-forming region}
 \label{sec:sim}
 
@@ -910,9 +927,16 @@ be corrected to $0.96$ and the flanks of the dense filaments would be over-corre
 filaments in \object{Aquila}, $6{\times}10^{21}$--$10^{22}$\,cm$^{-2}$ according to \emph{getsf}, is $2$--$3$ times less dense than
 this central cloud, so the errors of the filament flanks in such a region should be within ${\sim}10$\%.}
 
-The excess of the fitted temperatures $\mathcal{T}$ over the mass-weighted ones grows from $0.8$ to $2.2$\,K with $\Sigma$, whereas
-that of $\mathcal{T}_{\rm C}$ is $0.5$--$0.8$\,K. Of the latter, $0.1$--$0.2$\,K would remain with the true $\Sigma$, and
-$0.3$--$0.6$\,K comes from the remaining underestimate of $\Dimc$.
+%%%%% -----------------------------------------------------------------------------------------------------------------------------
+%%%%% NUMBERS (2026-12-17): data/simsky/261008_RT_cirrus3d_12_enh_8e10, each 12 arcsec cell fitted at 160-500 um with the weights of
+%%%%% hires, factor of G_0 = 10, <T> = cirrus3d.tmean.fits. Medians by Sigma (1e20-1e21, 1-2e21, 2-4e21, 4e21-1e22, 1-2e22, 2-4e22):
+%%%%% T - <T> +0.79 +0.95 +1.23 +1.59 +2.13 +2.20; T_C - <T> +0.57 +0.59 +0.63 +0.74 +0.77 +0.47, of which with the true Sigma
+%%%%% +0.08 +0.09 +0.12 +0.16 +0.20 +0.20 and from Sigma_C +0.49 +0.49 +0.51 +0.58 +0.56 +0.28 K; Sigma_C/Sigma 0.89 overall.
+%%%%% -----------------------------------------------------------------------------------------------------------------------------
+On the radiative transfer model of the cloud (Appendix~\ref{app:simcloud}), fitted at its $12{\arcsec}$ cells, the excess of the
+fitted temperatures $\mathcal{T}$ over the mass-weighted ones grows from $0.8$ to $2.2$\,K with $\Sigma$, whereas that of
+$\mathcal{T}_{\rm C}$ is $0.5$--$0.8$\,K. Of the latter, $0.1$--$0.2$\,K would remain with the true $\Sigma$, and $0.3$--$0.6$\,K
+comes from the remaining underestimate of $\Dimc$.
 
 \subsection{Remaining errors}
 \label{sec:base}
@@ -1012,7 +1036,9 @@ region, it raises the total surface density from \add{$0.66$ to $0.92$}. Masses 
 images, instead of fitting a single modified blackbody to their integrated fluxes, which suffers from the same bias
 \citep{Menshchikov2016}. This application will be presented in a forthcoming paper. Applied within \emph{hires} to its coarse fits,
 the correction also largely removes the broadening of unresolved and partially resolved structures: on the simulated region, the
-widths of barely resolved cores are recovered to $1.03$ of the truth instead of \add{$1.24$}.}
+widths of barely resolved cores are recovered to $1.03$ of the truth instead of \add{$1.24$}. The corrected temperatures exceed the
+mass-weighted temperatures of the models by only $0.3$\,K over the footprints of cores and $0.5$\,K over the profiles of filaments,
+instead of up to $2.4$\,K for the fitted ones.}
 
 \add{The centers of cores and the crests of filaments remain underestimated by $15$\% in the median and by $6$--$22$\%,
 respectively, because they are colder than uniform structures with the same surface density. Structures superposed on a cloud are
@@ -1754,3 +1780,4 @@ corrected as well, to keep the correction independent of source extraction, so t
 corrected images should be used with caution.
 
 \end{document}
+
