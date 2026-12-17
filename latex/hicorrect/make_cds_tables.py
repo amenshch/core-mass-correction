@@ -5,11 +5,11 @@ Three tables are written, in the fixed-width format of the CDS, together with a 
 
     table1.dat  the correction factor f for G_0 = 10 (the adopted relation of Fig. 4), against the fitted surface density
                 Sigma_F, with the true surface density, the fitted temperature, and f held at its maximum as in Eq. (9);
-    table2.dat  the field factor g(Sigma_F, G_0) for the nine fields of the grid (Fig. 5), the table GTAB of hicorrect2.py;
+    table2.dat  the field factor g(Sigma_F, G_0) for the nine fields of the grid (Fig. 5), the table GTAB of hicorrect.py;
     table3.dat  the constants of the temperature relation T(Sigma_A) of Eq. (5) for each of the nine fields (Fig. C.1), and,
                 in the first row, the adopted relation for G_0 = 10 fitted to the main grid and the filaments.
 
-Table 1 is computed with hicorrect2.py for the wavebands 160, 250, 350, and 500 um with the weights of hires (relative
+Table 1 is computed with hicorrect.py for the wavebands 160, 250, 350, and 500 um with the weights of hires (relative
 calibration errors of 20% at 160 um and 10% at longer wavelengths), on a finer grid than the code uses (NTABLE). Table 3 reads
 the refitted constants from laws_refit.txt (refit.py).
 
@@ -17,7 +17,7 @@ Usage:
 
     python3 make_cds_tables.py [<laws_refit.txt>] [<output directory>]
 
-Requires hicorrect2.py in the same directory.
+Requires hicorrect.py, found in the directory hicorrect of the repository or in the same directory as this script.
 """
 
 import os
@@ -25,8 +25,10 @@ import sys
 
 import numpy as np
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import hicorrect2 as H
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+sys.path.insert(0, os.path.join(HERE, "..", "..", "hicorrect"))      # hicorrect.py of the repository comes first
+import hicorrect as H
 
 BANDS = [160.0, 250.0, 350.0, 500.0]
 NFINE = 400                      # points of Table 1, from 10^20 to 10^24 cm^-2 in the true surface density
@@ -119,7 +121,9 @@ Description:
 
     The tables were computed with make_cds_tables.py from the relations of
     the correction utility hicorrect, which is available with the getsf
-    distribution.
+    distribution. The factors for other sets of wavebands or weights,
+    including the calibration on the diffuse cloud for seven sets and the
+    field factors for the coarse fits of hires, are computed by hicorrect.
 
 File Summary:
 --------------------------------------------------------------------------------

@@ -49,7 +49,9 @@ Description:
 
     The tables were computed with make_cds_tables.py from the relations of
     the correction utility hicorrect, which is available with the getsf
-    distribution.
+    distribution. The factors for other sets of wavebands or weights,
+    including the calibration on the diffuse cloud for seven sets and the
+    field factors for the coarse fits of hires, are computed by hicorrect.
 
 File Summary:
 --------------------------------------------------------------------------------
