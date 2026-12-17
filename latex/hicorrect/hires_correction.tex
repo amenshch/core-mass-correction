@@ -1135,6 +1135,19 @@ was not used, because it underestimated the temperatures. A test sphere computed
 $0.6$--$1.1$\,K than the same sphere computed in one dimension, as the cores were, whereas without the symmetry the two agreed
 within $0.15$\,K.
 
+\begin{figure*}[ht!]
+\centering
+\includegraphics[width=0.95\columnwidth]{fig_cube3d_half.pdf} \hspace{0.5cm}
+\includegraphics[width=0.95\columnwidth]{fig_cube_slices.pdf}
+\caption{Radiative transfer model of the cloud. \emph{Left}: Composite view, seen from the side of the observer. The front face is
+the surface density map $\Sigma(x,y)$ of the lower half of the mapped area, oriented as in Fig.~\ref{fig:simsky6}. The upper and
+right faces are slices along the line of sight through the middle row and the rightmost column of the map, showing the dust
+temperatures $T(x,z)$ and $T(y,z)$. \emph{Right}: The slice through the middle row, showing the number density $n_{\rm H_2}(x,z)$,
+the dust temperature $T_{\rm RT}(x,z)$ of the model, and the difference $T_{\rm RT} - T_{\rm L}$ from the temperature of the
+uniform layer with the same surface density $\Sigma$ in each column.}
+\label{fig:cube3d}
+\end{figure*}
+
 \subsection{Embedded cylindrical filaments}
 \label{app:embfil}
 
@@ -1191,41 +1204,6 @@ $0.1$\%.}
 the same surface density (Sect.~\ref{sec:diffuse}), whereas columns of low surface density between dense regions are up to $2$\,K
 colder, being shielded from the side by their dense neighbors.}
 
-\begin{figure*}[ht!]
-\centering
-\includegraphics[width=0.95\columnwidth]{fig_cube3d_half.pdf}\hfill
-\includegraphics[width=0.95\columnwidth]{fig_cube_slices.pdf}
-\caption{Radiative transfer model of the cloud. \emph{Left}: Composite view, seen from the side of the observer. The front face is
-the surface density map $\Sigma(x,y)$ of the lower half of the mapped area, oriented as in Fig.~\ref{fig:simsky6}. The upper and
-right faces are slices along the line of sight through the middle row and the rightmost column of the map, showing the dust
-temperatures $T(x,z)$ and $T(y,z)$. \emph{Right}: The slice through the middle row, showing the number density $n_{\rm H_2}(x,z)$,
-the dust temperature $T_{\rm RT}(x,z)$ of the model, and the difference $T_{\rm RT} - T_{\rm L}$ from the temperature of the
-uniform layer with the same surface density $\Sigma$ in each column.}
-\label{fig:cube3d}
-\end{figure*}
-
-%%\begin{figure}[ht!]
-%%\centering
-%%\includegraphics[width=0.98\columnwidth]{fig_cube3d.pdf}
-%%\caption{Composite view of the radiative transfer model of the cloud, seen from the side of the observer. The front face is the
-%%surface density map $\Sigma(x,y)$ of the lower half of the mapped area, oriented as in Fig.~\ref{fig:simsky6}. The upper and right
-%%faces are slices along the line of sight through the middle row and the rightmost column of the map, showing the dust temperatures
-%%$T(x,z)$ and $T(y,z)$.}
-%%\label{fig:cube3d}
-%%\end{figure}
-%%
-%%
-%%\begin{figure*}[ht!]
-%%\centering
-%%\includegraphics[width=0.98\textwidth]{fig_cube.pdf}
-%%\caption{Slice through the radiative transfer model of the cloud, along the middle row of the map (horizontal axis, $x$) and the
-%%line of sight (vertical axis, $z$). \emph{Left}: The volume density $\rho(x,z)$, the dust temperature $T_{\rm RT}(x,z)$ of the
-%%model, and the difference $T_{\rm RT} - T_{\rm L}$ from the temperature of the uniform layer with the same surface density
-%%$\Sigma$ in each column. \emph{Right}: The dust temperatures $T_{\rm RT}$ (solid) and $T_{\rm L}$ (dashed) against the depth
-%%$z$ for three columns of different $\Sigma$.}
-%%\label{fig:cube}
-%%\end{figure*}
-
 \add{The emission of the model at $160${\um} is up to $1.5$ times that of the uniform layer with the same $\Sigma$. Because the
 image of the simulated region has $3{\arcsec}$ pixels, the emission of each pixel was computed for a uniform layer with its $\Sigma$
 and multiplied in each band by the ratio of the emissions of the model and the layer, interpolated from the cells to the pixels.}
@@ -1243,11 +1221,11 @@ correction method (Sect.~\ref{sec:factor}) replaces this distribution by that of
 \centering
 \includegraphics[width=0.92\textwidth]{fig_angular.pdf}
 \caption{Attenuation of the external radiation in uniform layers and spheres. \emph{Left}: The transmitted fraction
-$\exp\left(-\sigma\Sigma(\hat n)\right)$ of the external radiation for a dust grain at the middle depth of a plane-parallel layer,
-against the cosine of the angle $i$ to the normal, for three total surface densities. The dashed lines mark the angular means of the
-curves and are labeled with the effective attenuating column $\Sigma_{\rm A}$ of Eq.~(\ref{eq:seff}) that gives the same mean
-intensity. \emph{Right}: The effective attenuating column $\Sigma_{\rm A}$ against the total surface density $\Sigma$ of the line of
-sight, for the two limiting shapes and their adopted average, with the shortest-path column $\Sigma_{\rm min}$ for comparison.}
+$\exp\left(-\sigma\Sigma(\hat n)\right)$ for a dust grain at the middle depth of a plane-parallel layer, against the cosine of the
+angle $i$ to the normal, for three total surface densities. The dashed lines mark the angular means, labeled with the effective
+attenuating column $\Sigma_{\rm A}$ of Eq.~(\ref{eq:seff}) that gives the same mean intensity. \emph{Right}: $\Sigma_{\rm A}$
+against the total surface density $\Sigma$ of the line of sight, for the layer, the sphere, and their adopted average, with the
+shortest-path column $\Sigma_{\rm min}$ for comparison.}
 \label{fig:angular}
 \end{figure*}
 
@@ -1312,6 +1290,20 @@ surface density more. For a center-to-edge volume density ratio of $10$, the req
 ratio of $10^3$ by $9$--$20$\%. A correction built on uniform structures therefore under-corrects the central line of sight of a
 concentrated structure and never over-corrects it.
 
+\begin{figure*}[ht!]
+\centering
+\includegraphics[width=0.92\textwidth]{fig_superposition.pdf}
+\caption{Superposition of a uniform cloud and a uniform sphere. \emph{Upper left}: The dust temperature $T$ along a line of sight
+with $\Sigma = 2{\times}10^{22}$\,cm$^{-2}$ through the uniform structure that the method assumes (blue) and through a cloud and a
+sphere sharing that $\Sigma$ equally, with the sphere at the near side of the cloud (red, $q = 0$). \emph{Upper right}: Their
+intensities $I_{\!\lambda}$, with $\Sigma_{\rm F}$ from a modified blackbody fit. \emph{Lower left}: The factor $f$ that the method
+applies and the range of factors that composite lines of sight require, against $\Sigma_{\rm F}$, for cloud surface densities
+$\Sigma_{\rm L} = 10^{21}$, $3{\times}10^{21}$, and $10^{22}$\,cm$^{-2}$ and all positions of the sphere. \emph{Lower right}: The
+relative errors of the corrected $\Sigma$ against the fraction $q$ of the cloud in front of the sphere, for the same $\Sigma_{\rm
+L}$ and total $\Sigma = 2{\times}10^{22}$ and $5{\times}10^{22}$\,cm$^{-2}$.}
+\label{fig:superposition}
+\end{figure*}
+
 \subsection{Two superposed components}
 \label{app:twocomp}
 
@@ -1331,21 +1323,6 @@ Eq.~(\ref{eq:seff}), with the weight $\sin\psi$, gives $\Sigma_{\rm A}$ and, wit
 A modified blackbody fitted to the summed emission of the cloud and the sphere (Eq.~(\ref{eq:emission})), as in
 Sect.~\ref{sec:factor}, gives $\Sigma_{\rm F}$ of the composite line of sight, whose true value is $\Sigma = \Sigma_{\rm L} +
 \Sigma_{\rm S}$, and the corrected value $f(\Sigma_{\rm F})\,\Sigma_{\rm F}$.}
-
-\begin{figure*}[ht!]
-\centering
-\includegraphics[width=0.92\textwidth]{fig_superposition.pdf}
-\caption{Superposition of a uniform cloud and a uniform sphere. \emph{Upper left}: The dust temperature $T$ along a line of sight
-through the uniform structure with $\Sigma = 2{\times}10^{22}$\,cm$^{-2}$ that the method assumes (blue) and along a composite line
-of sight with the same $\Sigma$, divided equally between the cloud and the sphere, which touches the near side of the cloud (red,
-$q = 0$). \emph{Upper right}: The intensities $I_{\!\lambda}$ of the two cases, with the surface densities $\Sigma_{\rm F}$ from a
-modified blackbody fit. \emph{Lower left}: The correction factor $f$ that the method applies and the range of factors that
-the composite lines of sight require, against $\Sigma_{\rm F}$. The range covers cloud surface densities $\Sigma_{\rm L}$ of
-$10^{21}$, $3{\times}10^{21}$, and $10^{22}$\,cm$^{-2}$ and all positions of the sphere. \emph{Lower right}: The relative errors of
-the corrected $\Sigma$ against the fraction $q$ of the cloud, for the same three $\Sigma_{\rm L}$ and total $\Sigma$ of
-$2{\times}10^{22}$ and $5{\times}10^{22}$\,cm$^{-2}$.}
-\label{fig:superposition}
-\end{figure*}
 
 %%%%% -----------------------------------------------------------------------------------------------------------------------------
 %%%%% NUMBERS (2026-10-20): from python/paper_numbers/superposition_numbers.py (range of the error over q; the worked example:
@@ -1384,14 +1361,12 @@ overestimated at the highest surface densities in the strongest fields.
 \centering
 \includegraphics[width=0.92\textwidth]{fig_field_errors.pdf}
 \caption{Temperature relations and errors of the correction for the grid of radiation fields. \emph{Left}: The relation
-$T(\Sigma_{\rm A})$ of Eq.~(\ref{eq:law}) refitted on the models of each field strength $G_0$ is compared with the adopted relation
-for $G_0 = 10$ (dashed line). \emph{Right}: The relative errors of the corrected surface density against $G_0$, in four ranges of
-the fitted surface density $\Sigma_{\rm F}$. Each point is the median over the pixels in its range. The correction without the field
-factor $g$ (dotted lines) is compared with that with $g$ of all $9$ fields (Sect.~\ref{sec:g0corr}, solid lines). Each circle on
-the dashed lines is a separate test of a field $G_0$ with $g$ interpolated in $\log G_0$ between its two neighboring values, the
-field itself being left out. Such a test is not possible for the weakest and strongest fields and for the field $G_0 = 10$ of the
-calibration (vertical dotted line). In all cases, the correction factor $f_{G_0}$ is that of Eq.~(\ref{eq:factorg0}), with $g = 1$
-for the dotted lines.}
+$T(\Sigma_{\rm A})$ of Eq.~(\ref{eq:law}) refitted for each field strength $G_0$, compared with the adopted relation for $G_0 = 10$
+(dashed line). \emph{Right}: Relative errors of the corrected surface density against $G_0$ in four ranges of the fitted surface
+density $\Sigma_{\rm F}$ (medians over the pixels of each range), for $f_{G_0}$ of Eq.~(\ref{eq:factorg0}) without the field factor
+($g = 1$, dotted lines) and with $g$ of all $9$ fields (solid lines). Each circle on the dashed lines is a test leaving out its
+field, with $g$ interpolated in $\log G_0$ between the two neighboring fields; such tests are impossible for the weakest and
+strongest fields and for the field $G_0 = 10$ of the calibration (vertical dotted line).}
 \label{fig:fielderr}
 \end{figure*}
 
@@ -1501,6 +1476,17 @@ $13.5{\arcsec}$, and the estimate is $2.8$ instead of $3.2$, a difference within
 \section{\add{Correction within \emph{hires}}}
 \label{app:hires}
 
+\begin{figure*}
+\centering
+\includegraphics[width=0.92\textwidth]{fig_hiresfits.pdf}
+\caption{\add{Correction factors of the three fits of \emph{hires}, at $160$--$250${\um} ($O = 18.2{\arcsec}$), $160$--$350${\um}
+($24.9{\arcsec}$), and $160$--$500${\um} ($36.3{\arcsec}$), against the fitted surface density $\Sigma_{\rm F}$. Left: the adopted
+factors for $G_0 = 10$ (solid), the factors of uniform bodies and the diffuse cloud for the two finer fits (dashed), and the
+factors required by the radiative transfer models of the grid (dots; pixels binned in the true surface density, bins of at least
+$200$ pixels). Right: the field factors $g$ of the three fits for $G_0 = 47.1$ (solid), $482.5$ (dashed), and $0.98$ (dotted).}}
+\label{fig:hiresfits}
+\end{figure*}
+
 \add{This appendix describes the calibration of the two finer fits of \emph{hires} (Sect.~\ref{sec:apply}) and the
 suppression of the noise that their correction factors would add to the images.}
 
@@ -1522,17 +1508,6 @@ $\Sigma_{\rm F}$ in bins of the true surface density, at the resolution of each 
 factors are held at their maximum. The field factors $g$ of the finer fits were measured in the same way as that of the standard
 set (Appendix~\ref{app:fieldR}). They depend much more strongly on the field (Fig.~\ref{fig:hiresfits}b): at $G_0 = 47$, the factor
 of the fit at $160$--$250${\um} is up to $1.6$ times that at $G_0 = 10$, and that of the standard set up to $1.24$ times.}
-
-\begin{figure*}
-\centering
-\includegraphics[width=0.92\textwidth]{fig_hiresfits.pdf}
-\caption{\add{Correction factors of the three fits of \emph{hires}, at $160$--$250${\um} ($O = 18.2{\arcsec}$), $160$--$350${\um}
-($24.9{\arcsec}$), and $160$--$500${\um} ($36.3{\arcsec}$), against the fitted surface density $\Sigma_{\rm F}$. Left: the adopted
-factors for $G_0 = 10$ (solid), the factors of uniform bodies and the diffuse cloud for the two finer fits (dashed), and the factors
-required by the radiative transfer models of the grid (dots; pixels binned in the true surface density, bins of at least $200$
-pixels). Right: the field factors $g$ of the three fits for $G_0 = 47.1$ (solid), $482.5$ (dashed), and $0.98$ (dotted).}}
-\label{fig:hiresfits}
-\end{figure*}
 
 \add{These field factors were derived from the images of the grid of each field at the resolutions of those fits ($18.2$ and
 $24.9{\arcsec}$), with the true surface density convolved to the same resolution and the temperatures that \emph{hires} fits there.
@@ -1711,13 +1686,11 @@ crater-like background of an embedded core underestimates the masses of resolved
 \begin{figure}
 \centering
 \includegraphics[width=0.92\columnwidth]{fig_footprint.pdf}
-\caption{Accuracy ratio of the core mass against the error of its estimated footprint. The ratio is shown for the $1750$ models of
-the subdivision grid in which it could be measured, when the estimated radius $R$ of the core, and hence of its footprint, is
-underestimated ($\Delta R < 0$) or overestimated ($\Delta R > 0$). The background is always taken in a ring just outside the
-footprint. The lines are medians over the models for the uncorrected images of \emph{hires} ($\Dim_{13.5}$), the same images
-corrected with $\mathcal{F}_{13.5}$ or $\mathcal{F}_{36.3}$, and the images corrected within \emph{hires} ($\Dim_{13.5{\rm C}}$,
-Sect.~\ref{sec:apply}), and the band marks the 16th to 84th percentiles for $\mathcal{F}_{13.5\,}\mathcal{D}_{13.5}$. At $\Delta
-R/R = 0.5$ and $1$, the mass could be measured for $1532$ and $1154$ of the models.}
+\caption{Accuracy ratio of the core mass against the relative error $\Delta R/R$ of the estimated footprint radius, for the $1750$
+models of the subdivision grid (only $1532$ and $1154$ of them at $\Delta R/R = 0.5$ and $1$). The background is taken in a ring
+just outside the footprint. The lines are medians for the uncorrected images $\Dim_{13.5}$ of \emph{hires}, the same images
+corrected with $\mathcal{F}_{13.5}$ or $\mathcal{F}_{36.3}$, and the images $\Dim_{13.5{\rm C}}$ corrected within \emph{hires}
+(Sect.~\ref{sec:apply}); the band marks the 16th to 84th percentiles for $\mathcal{F}_{13.5\,}\Dim_{13.5}$.}
 \label{fig:footprint}
 \end{figure}
 
