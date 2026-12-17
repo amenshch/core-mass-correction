@@ -652,30 +652,28 @@ images must not be corrected again (Sect.~\ref{sec:needs}).
 \label{sec:needs}
 
 The correction must be applied before a surface density image is separated into its structural components, such as sources,
-filaments, and their backgrounds \citep[e.g., with \emph{getsf},][]{Menshchikov2021method}. A dust grain is shielded by the whole
-column along its line of sight, so the correction factor must be evaluated on the total image, not on a component of it. If a
-background is subtracted first, the factor is evaluated at a surface density that the material does not have, and the structure is
-strongly under-corrected. For the same reason, the correction must never be applied to an image that is already corrected, or to a
-true surface density.
+filaments, and their backgrounds \citep[e.g., with \emph{getsf},][]{Menshchikov2021method}, because a dust grain is shielded by the
+whole column along its line of sight. If a background is subtracted first, the factor is evaluated at too low a surface density,
+and the structure is strongly under-corrected. For the same reason, the correction must never be applied to an image that is
+already corrected, or to a true surface density.
 
 One condition applies when the correction is used outside \emph{hires}. The correction factor $f$ of Eq.~(\ref{eq:factor}) depends
 on the wavebands and the weights of the fit (Sect.~\ref{sec:factor}), because $\Sigma_{\rm F}$ depends on both, and the standard
-factor was built for those of \emph{hires}. With the standard factor, an image fitted with equal weights would be under-corrected
-by $6$--$15$\% above $10^{22}$\,cm$^{-2}$, one fitted without $160${\um} would be over-corrected by $12$--$24$\%, and one whose fit
-includes $70$ or $100${\um} would be under-corrected by up to $40$\%. The factor $f$ cannot be replaced by a correction derived
-from the photometry itself, because the mixing of temperatures along a line of sight changes the spectral shape by only a few
-percent (Appendix~\ref{app:colors}).
+factor was built for those that \emph{hires} uses by default ($160$--$500${\um}, weighted by their calibration uncertainties). With
+the standard factor, an image fitted with equal weights would be under-corrected by $6$--$15$\% above $10^{22}$\,cm$^{-2}$, one
+fitted without $160${\um} would be over-corrected by $12$--$24$\%, and one whose fit includes $70$ or $100${\um} would be
+under-corrected by up to $40$\%. The factor $f$ cannot be replaced by a correction derived from the photometry itself, which barely 
+reveals the mixing of temperatures (Appendix~\ref{app:colors}).
 
-The correction method can also be applied to images derived with other wavebands or weights. In this case, the code computes $f$
-for the uniform sphere and layer (Sect.~\ref{sec:factor}) with the specified wavebands and weights. At low $\Sigma_{\rm F}$, it
-combines $f$ with the calibration on the model cloud (Sect.~\ref{sec:diffuse}), which is available for \add{seven} sets:
-$160$--$500${\um} with the standard or equal weights, $250$--$500${\um}, $100$--$500${\um}, and $70$--$500${\um}\add{, as well
-as $160$--$350$ and $160$--$250${\um} with the standard weights, used in the coarse fits of \emph{hires}
-(Sect.~\ref{sec:apply})}. The field factor was measured with
-the standard set \add{and the two finer fits of \emph{hires} (Appendix~\ref{app:hirescal})}. For $160$--$500$ and $250$--$500${\um}
-it is accurate to within $5$\% in fields $G_0 \lesssim 50$ and to
-within $16$\% in the strongest fields. For sets that include $70$ or $100${\um}, the error reaches $17$\%. The effects of noise and
-of calibration errors are discussed in Appendix~\ref{sec:calerr}.
+Nevertheless, the correction method can be applied to images derived with other wavebands or weights. In this case, the code
+computes the analytic factor $f$ (Sect.~\ref{sec:factor}) for the specified wavebands and weights. At low $\Sigma_{\rm F}$, it
+combines $f$ with the calibration on the model cloud (Sect.~\ref{sec:diffuse}), which is available for $7$ sets: $160$--$500${\um}
+with the standard or equal weights, $250$--$500${\um}, $100$--$500${\um}, and $70$--$500${\um}, as well as $160$--$350$ and
+$160$--$250${\um} with the standard weights, used in the coarse fits of \emph{hires} (Sect.~\ref{sec:apply}). The field factor was
+measured with the standard set and the two finer fits of \emph{hires} (Appendix~\ref{app:hirescal}). For $160$--$500$ and
+$250$--$500${\um} it is accurate to within $5$\% in fields $G_0 \lesssim 50$ and to within $16$\% in the strongest fields. For sets
+that include $70$ or $100${\um}, the error reaches $17$\%. The effects of noise and of calibration errors are discussed in
+Appendix~\ref{sec:calerr}.
 
 % =====================================================================
 
@@ -807,7 +805,7 @@ Sect.~\ref{sec:apply}).}
 }
 \end{table*}
 
- \begin{figure*}
+\begin{figure*}
 \centering
 \includegraphics[width=\textwidth]{fig_cylinders.pdf}
 \caption{Test of the correction method on the isolated cylindrical filaments. The images were reconstructed by \emph{hires} at $O =
@@ -826,6 +824,12 @@ depends on the surface density alone can remove it, because the center of a core
 with the same $\Sigma$, and $\Sigma$ does not reveal this. \add{The images corrected within \emph{hires} (Sect.~\ref{sec:apply})
 give the same median total $\Sigma$, a median mass higher by $5$\%, an underestimation of $11$\% at the core centers, and a ring of
 over-correction around them (at $0.5$--$1.5$ half radii) weaker by about $45$\%.}
+
+The corrected temperatures were compared with the mass-weighted temperatures of the models at the same resolution. Over the
+footprints, the fitted temperatures are too high by $1.5$\,K (median), increasing from $0.3$ to $2.4$\,K with the surface density,
+whereas the corrected ones are too high by only $0.3$\,K. At the centers of the cores, the correction lowers the median excess from
+$2.5$ to $0.5$--$0.7$\,K. On the diffuse cloud, the excess drops from $0.8$--$2.2$\,K to $0.5$--$0.8$\,K, of which $0.1$--$0.2$\,K
+remains even with the true surface density.
 
 \add{The errors of individual models are larger: the corrected mass is underestimated by more than $31$\% for one-sixth of the cores
 and overestimated by more than $10$\% for another one-sixth. Cores with contrasts above $10$ (the ratio of the peak surface density
@@ -905,6 +909,10 @@ Appendix~\ref{app:arrange}). Without this displacement, with the cloud also fill
 be corrected to $0.96$ and the flanks of the dense filaments would be over-corrected by up to $16$\%. The background of the
 filaments in \object{Aquila}, $6{\times}10^{21}$--$10^{22}$\,cm$^{-2}$ according to \emph{getsf}, is $2$--$3$ times less dense than
 this central cloud, so the errors of the filament flanks in such a region should be within ${\sim}10$\%.}
+
+The excess of the fitted temperatures $\mathcal{T}$ over the mass-weighted ones grows from $0.8$ to $2.2$\,K with $\Sigma$, whereas
+that of $\mathcal{T}_{\rm C}$ is $0.5$--$0.8$\,K. Of the latter, $0.1$--$0.2$\,K would remain with the true $\Sigma$, and
+$0.3$--$0.6$\,K comes from the remaining underestimate of $\Dimc$.
 
 \subsection{Remaining errors}
 \label{sec:base}
@@ -1140,11 +1148,11 @@ within $0.15$\,K.
 \includegraphics[width=0.95\columnwidth]{fig_cube3d_half.pdf} \hspace{0.5cm}
 \includegraphics[width=0.95\columnwidth]{fig_cube_slices.pdf}
 \caption{Radiative transfer model of the cloud. \emph{Left}: Composite view, seen from the side of the observer. The front face is
-the surface density map $\Sigma(x,y)$ of the lower half of the mapped area, oriented as in Fig.~\ref{fig:simsky6}. The upper and
-right faces are slices along the line of sight through the middle row and the rightmost column of the map, showing the dust
-temperatures $T(x,z)$ and $T(y,z)$. \emph{Right}: The slice through the middle row, showing the number density $n_{\rm H_2}(x,z)$,
-the dust temperature $T_{\rm RT}(x,z)$ of the model, and the difference $T_{\rm RT} - T_{\rm L}$ from the temperature of the
-uniform layer with the same surface density $\Sigma$ in each column.}
+the surface density map $\Sigma(x,y)$ of the lower half of the mapped area, without the margins, oriented as in
+Fig.~\ref{fig:simsky6}. The upper and right faces are slices along the line of sight through the middle row and the rightmost
+column of the map, showing the dust temperatures $T(x,z)$ and $T(y,z)$. \emph{Right}: The slice through the middle row, showing the
+number density $n_{\rm H_2}(x,z)$, the dust temperature $T_{\rm RT}(x,z)$ of the model, and the difference $T_{\rm RT} - T_{\rm L}$
+from the temperature of the uniform layer with the same surface density $\Sigma$ in each column.}
 \label{fig:cube3d}
 \end{figure*}
 
