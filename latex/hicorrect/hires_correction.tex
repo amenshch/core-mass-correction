@@ -683,34 +683,31 @@ Appendix~\ref{sec:calerr}.
 The correction was tested on radiative transfer models, in which the true surface densities and dust temperatures are known. The
 tests used the grid of cores embedded in uniform envelopes, the isolated filaments, and the simulated star-forming region, in which
 a cloud, filaments, and cores overlap along the lines of sight (Sect.~\ref{sec:models}). All these models were computed for $G_0 =
-10$, hence $g = 1$ in Eq.~(\ref{eq:factorg0}). \add{Other fields were tested only on the models of cores
-(Appendix~\ref{app:fieldR}).}
+10$, hence $g = 1$ in Eq.~(\ref{eq:factorg0}). Tests of other field strengths are described in Appendix~\ref{app:fieldR}.
 
 \subsection{Tests on the models of cores}
 \label{sec:valgrid}
 
 The correction was validated on the subdivision grid (Sect.~\ref{sec:modcores}) of $1815$ radiative transfer models of embedded
-spherical cores, which were not used to fit the relation of Eq.~(\ref{eq:law}). The image $\Dim_{13.5}$ of each embedded core was
-corrected with the factors $\mathcal{F}_{13.5}$ evaluated on that image and, for comparison, with the factors $\mathcal{F}_{36.3}$
-evaluated on $\Dim_{36.3}$. The corrected images were compared with the true surface density at the same resolution.
+spherical cores, which were not used to fit the relation of Eq.~(\ref{eq:law}). The images $\Dim_{13.5}$ of the embedded cores were
+corrected (Sect.~\ref{sec:apply}) and compared with the true surface density at the same resolution.
 
-\add{The total surface density was integrated over the true footprint of each core, within the contour at $1$\% of its peak in the
-true image at $O = 13.5{\arcsec}$, and the core mass $M$ after subtraction of the background, the median surface density in a ring
-$15{\arcsec}$ wide just outside the footprint; the mass could be measured for $1750$ of the models (Appendix~\ref{sec:grid}).
-Table~\ref{tab:valgrid} gives both as accuracy ratios, together with the errors at the core centers and at $21{\arcsec}$, and
-Fig.~\ref{fig:valgrid} shows the radial profile of the error.}
+The total surface density was integrated over the true footprint of each core, the contour at $1$\% of its peak in the true image
+at $O = 13.5{\arcsec}$. The core mass $M$ was measured after subtracting the background, taken as the median surface density in a
+ring $15{\arcsec}$ wide just outside the footprint. Table~\ref{tab:valgrid} gives both as accuracy ratios, together with the errors
+at the core centers and at $21{\arcsec}$, and Fig.~\ref{fig:valgrid} shows the radial profile of the error.
 
 \begin{table}
 %%%%% -----------------------------------------------------------------------------------------------------------------------------
-%%%%% NUMBERS (2026-12-12): Table tab:valgrid and the numbers of Sects. 5.1 and 5.4 and Appendix F.2 from validate3_finRTlaw_new.txt
+%%%%% NUMBERS (2026-12-12): Table tab:valgrid and the numbers of Sects. 5.1, 5.4 and Appendix F.2 from validate3_finRTlaw_new.txt
 %%%%% and its .footprint.txt and .nodes.txt (validate_calib3.py with the current hicorrect.py on the subdivision grid, all 1815
 %%%%% nodes, final improved hires of 12 December 2026, complete -g0=10): rows 'uncorrected' (its uncorrected images, filtered
 %%%%% temperatures), 'hicorrect, fine' (factor at 13.5 arcsec), 'hicorrect, coarse' (36.3) and 'hires, corrected' (Improved).
 %%%%% Totals 0.7807 (0.5531-0.9217), 0.9843 (0.9013-1.0229), 0.9778 (0.8945-1.0196), 0.9878 (0.9052-1.0258); masses 0.6016
 %%%%% (0.4366-0.8441), 0.9476 (0.6861-1.1017), 0.9025 (0.6511-1.0776), 0.9940 (0.7061-1.1424); residual at 3 arcsec -0.4563,
-%%%%% -0.1503, -0.1790, -0.1114, at 21 arcsec -0.2163, +0.0156, +0.0043, +0.0184; ring minus center +0.1008 (fine, fraction above 0.1
-%%%%% 0.502) and +0.0564 (Improved, 0.359). From .footprint.txt (h2f): peak ratio above 10, 288 nodes, mass 0.768; below 1.5, 560
-%%%%% nodes, 1.039. The earlier rows of the original hires (validate3_finRTlaw.txt, hicorrect2) are no longer used.
+%%%%% -0.1503, -0.1790, -0.1114, at 21 arcsec -0.2163, +0.0156, +0.0043, +0.0184; ring minus center +0.1008 (fine, fraction above
+%%%%% 0.1 0.502) and +0.0564 (Improved, 0.359). From .footprint.txt (h2f): peak ratio above 10, 288 nodes, mass 0.768; below 1.5,
+%%%%% 560 nodes, 1.039. The earlier rows of the original hires (validate3_finRTlaw.txt, hicorrect2) are no longer used.
 %%%%% -----------------------------------------------------------------------------------------------------------------------------
 \caption{Validation of the correction method on the radiative transfer models of embedded spherical cores.}
 \label{tab:valgrid}
@@ -718,21 +715,21 @@ Fig.~\ref{fig:valgrid} shows the radial profile of the error.}
 \begin{tabular}{@{}l@{\hspace{6pt}}c@{\hspace{6pt}}c@{\hspace{6pt}}c@{\hspace{6pt}}c@{}}
 \hline\hline
 \noalign{\smallskip}
-\,Image\tablefootmark{a} & Total\tablefootmark{b} & Core mass $M$\tablefootmark{c} &\!\! Center\tablefootmark{d}
-&\!\!\! $21{\arcsec}$\tablefootmark{e}\\
+\,Image\tablefootmark{\,a} & Total\tablefootmark{\,b} & Core mass $M$\tablefootmark{\,c} &\!\!\! Center\tablefootmark{\,d}
+&\!\!\! $21{\arcsec}$\tablefootmark{\,e}\\
 \noalign{\smallskip}
 \hline
 \noalign{\smallskip}
-\,$\Dim_{13.5}$                     & 0.78 (0.55--0.92) & 0.60 (0.44--0.84) &\!\!\! $-0.46$ &\!\!\! $-0.22$\,\\
-\,$\mathcal{F}_{13.5\,}\Dim_{13.5}$ & 0.98 (0.90--1.02) & 0.95 (0.69--1.10) &\!\!\! $-0.15$ &\!\!\! $0.02$\,\\
-\,$\mathcal{F}_{36.3\,}\Dim_{13.5}$ & 0.98 (0.89--1.02) & 0.90 (0.65--1.08) &\!\!\! $-0.18$ &\!\!\! $0.00$\,\\
-\,\add{\emph{hires}}                  & \add{0.99 (0.91--1.03)} & \add{0.99 (0.71--1.14)} &\!\!\! \add{$-0.11$} &\!\!\! \add{$0.02$}\,\\
+\,$\Dim_{13.5}$                     & 0.78 (0.55--0.92) & 0.60 (0.44--0.84) &\!\!\!\! $-0.46$ &\!\!\!\! $-0.22$\,\\
+\,$\mathcal{F}_{13.5\,}\Dim_{13.5}$ & 0.98 (0.90--1.02) & 0.95 (0.69--1.10) &\!\!\!\! $-0.15$ &\!\!\!\! \phantom{0}$0.02$\,\\
+\,$\mathcal{F}_{36.3\,}\Dim_{13.5}$ & 0.98 (0.89--1.02) & 0.90 (0.65--1.08) &\!\!\!\! $-0.18$ &\!\!\!\! \phantom{0}$0.00$\,\\
+\,\emph{hires}                      & 0.99 (0.91--1.03) & 0.99 (0.71--1.14) &\!\!\!\! $-0.11$ &\!\!\!\! \phantom{0}$0.02$\,\\
 \noalign{\smallskip}
 \hline
 \end{tabular}
 \tablefoot{These $1815$ models were not used to fit the relation of Eq.~(\ref{eq:law}).
 \tablefoottext{a}{The uncorrected images of \emph{hires} before the correction and after it, with $\mathcal{F}_{13.5}$ or
-$\mathcal{F}_{36.3}$\add{, and the images corrected within \emph{hires} (Sect.~\ref{sec:apply})}.}
+$\mathcal{F}_{36.3}$, and the images corrected within \emph{hires} (Sect.~\ref{sec:apply}).}
 \tablefoottext{b}{The accuracy ratio of the total surface density over the true model footprint: the median over the models, with
 the 16th and 84th percentiles in parentheses.}
 \tablefoottext{c}{The accuracy ratio of the core mass, for the $1750$ models in which it can be measured: the median and
@@ -789,7 +786,7 @@ the images corrected within \emph{hires} ($\Dim_{13.5{\rm C}}$, Sect.~\ref{sec:a
 \,\,$3{\times}10^{22}$                  & 0.50 & 0.81 & \add{0.84} & 0.75 & 0.94 & \add{0.94} & 48 & 79          & 60 & \add{56} & 0.89 & 0.70 & 0.85 & \add{0.84}\,\,\\
 \,\,$5{\times}10^{22}$                  & 0.46 & 0.81 & \add{0.84} & 0.68 & 0.94 & \add{0.94} & 48 & 75          & 60 & \add{57} & 0.89 & 0.67 & 0.87 & \add{0.86}\,\,\\
 \,\,$1{\times}10^{23}$                  & 0.42 & 0.78 & \add{0.81} & 0.60 & 0.93 & \add{0.93} & 48 & 68          & 63 & \add{59} & 0.89 & 0.70 & 0.89 & \add{0.88}\,\,\\
-\,\,$3{\times}10^{22}$, $\beta=2$           & 0.50 & 0.80 & \add{0.83} & 0.73 & 0.93 & \add{0.93} & 47 & 72          & 57 & \add{53} & 1.07 & 0.86 & 1.02 & \add{1.01}\,\,\\
+\,\,$3{\times}10^{22}$, $\beta=2$       & 0.50 & 0.80 & \add{0.83} & 0.73 & 0.93 & \add{0.93} & 47 & 72          & 57 & \add{53} & 1.07 & 0.86 & 1.02 & \add{1.01}\,\,\\
 \,\,$3{\times}10^{22}$, $H=80{\arcsec}$ & 0.53 & 0.88 & \add{0.89} & 0.71 & 0.95 & \add{0.95} & 85 &\!\!\!\! 122 & 92 & \add{89} & 0.80 & 0.59 & 0.76 & \add{0.76}\,\,\\
 \noalign{\smallskip}
 \hline
@@ -817,14 +814,14 @@ cylinder.}
 \label{fig:cylinders}
 \end{figure*}
 
-In the median, the uncorrected $\Dim_{13.5}$ contains $78$\% of the true total $\Sigma$ and $60$\% of the true $M$, and the
-correction restores them to $98$\% and $95$\% (Table~\ref{tab:valgrid}). \add{Beyond $15{\arcsec}$ from the center, where the
-uniform envelope dominates, the corrected $\Sigma$ is overestimated by about $2$\% (Fig.~\ref{fig:valgrid}), because the calibration
-of Sect.~\ref{sec:diffuse} slightly over-corrects it.} An underestimation of $15$\% remains at the core centers. No correction that
-depends on the surface density alone can remove it, because the center of a core is colder than the center of a uniform structure
-with the same $\Sigma$, and $\Sigma$ does not reveal this. \add{The images corrected within \emph{hires} (Sect.~\ref{sec:apply})
-give the same median total $\Sigma$, a median mass higher by $5$\%, an underestimation of $11$\% at the core centers, and a ring of
-over-correction around them (at $0.5$--$1.5$ half radii) weaker by about $45$\%.}
+The uncorrected $\Dim_{13.5}$ contains a median $78$\% of the true total $\Sigma$ and $60$\% of the true $M$, and the correction
+restores them to $98$\% and $95$\% (Table~\ref{tab:valgrid}). Beyond $15{\arcsec}$ from the center, where the uniform envelope
+dominates, the corrected $\Sigma$ is overestimated by about $2$\% (Fig.~\ref{fig:valgrid}), because the calibration of
+Sect.~\ref{sec:diffuse} slightly over-corrects it. An underestimation of $15$\% remains at the core centers. No correction that
+depends on $\Sigma_{\rm F}$ alone can remove it, because the center of a core is colder than the center of a uniform structure with
+the same $\Sigma$, and the fitted surface density does not reveal this. The images corrected within \emph{hires}
+(Sect.~\ref{sec:apply}) give the same median total $\Sigma$, a median mass higher by $5$\%, an underestimation of $11$\% at the
+core centers, and a ring of over-correction around them (at $0.5$--$1.5$ half radii) lower by ${\sim}45$\%.
 
 %%%%% -----------------------------------------------------------------------------------------------------------------------------
 %%%%% NUMBERS (2026-12-17): harvest_tcheck.py on the 1815 nodes of the subdivision grid (data/grid/tcheck_subdiv.txt, G_0 = 10):
@@ -876,7 +873,6 @@ ${\sim}20{\arcsec}$ from the crest, the corrected profiles are within $8$\% of t
 
 \add{The images corrected within \emph{hires} (Sect.~\ref{sec:apply}) give almost the same results (Table~\ref{tab:cyl}), because
 these filaments are wider than even the largest beam of its coarse fits and are not broadened by them.}
-
 %%%%% -----------------------------------------------------------------------------------------------------------------------------
 %%%%% NUMBERS (2026-12-17): data/filaments/*_isolated, medians over 601 rows (+-0.76 pc) along the axis; <T> = (int n T dz)*B /
 %%%%% (int n dz)*B at 13.5 arcsec from +radmc3d.inp and cylinder_temperature_profile.txt (vs. mc.surfdens.fits 0.999-1.000).

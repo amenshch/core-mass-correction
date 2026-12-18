@@ -2367,11 +2367,11 @@ def fig_cube_slices(slice_file="/Users/amenshch/Astronomy/+SIMULATIONS_IMAGES/26
     col = n * cell * 3.0856775814913673e18
     zz = (np.cumsum(col, axis=0) - 0.5 * col) / sig[None, :] * 2.0 - 1.0          # column position of each cell, -1 to +1
     Ta = S5.T_of_shielding(S5.slab_seff(zz, S5.KAPHEAT * sig[None, :] / 2.0) * sig[None, :] / 2.0)
+    fs=6.75
 
     fig = plt.figure(figsize=figsize)
-    gs = fig.add_gridspec(3, 2, width_ratios=[1.0, 0.035], hspace=0.10, wspace=0.03, left=0.115, right=0.80, bottom=0.135,
-                          top=0.985)
-    panels = ((np.log10(n), r"$\log_{10} n_{\rm H_2}$ (cm$^{-3}$)", None, None),
+    gs = fig.add_gridspec(3, 2, width_ratios=[1.0, 0.035], hspace=0.10, wspace=0.03, left=0.115, right=0.80, bottom=0.135, top=0.985)
+    panels = ((np.log10(n), r"$\log_{10} n_{\,\rm H_2}$ (cm$^{-3}$)", None, None),
               (T, r"$T_{\rm RT}$ (K)", None, None),
               (T - Ta, r"$T_{\rm RT} - T_{\rm L}$ (K)", -3.0, 3.0))
     ext = [0.0, nx * cell, 0.0, nz * cell]
@@ -2379,18 +2379,20 @@ def fig_cube_slices(slice_file="/Users/amenshch/Astronomy/+SIMULATIONS_IMAGES/26
     for k, (img, lab, vmin, vmax) in enumerate(panels):
         a = fig.add_subplot(gs[k, 0])
         im = a.imshow(img, origin="lower", extent=ext, aspect="auto", cmap=SD_CMAP, vmin=vmin, vmax=vmax)
-        a.tick_params(labeltop=False, labelright=False, labelbottom=(k == 2), labelsize=7.0)
+        a.tick_params(labeltop=(k == 0), labelright=False, labelbottom=(k == 2), labelsize=fs)
         a.set_yticks([0.5, 1.5])
+
         if k == 1:
-            a.set_ylabel(r"Depth $z$ (pc)", labelpad=1.5, fontsize=7.0)
+            a.set_ylabel(r"Depth $z$ (pc)", labelpad=1.5, fontsize=fs)
         if k == 2:
-            a.set_xlabel(r"Position $x$ (pc) along the row", labelpad=1.5, fontsize=7.0)
+            a.set_xlabel(r"Position $x$ (pc) along the row", labelpad=1.5, fontsize=fs)
         cax = fig.add_subplot(gs[k, 1])
         cb = fig.colorbar(im, cax=cax, orientation="vertical")
-        cb.ax.tick_params(labelsize=6.5, pad=2)
+        cb.ax.tick_params(labelsize=fs, pad=2)
         cb.ax.tick_params(which='major', length=3.5)
         cb.ax.tick_params(which='minor', length=2.3)
-        cb.set_label(lab, fontsize=6.5, labelpad=3)
+        cb.set_label(lab, fontsize=fs, labelpad=3)
+        shift_top_labels(a)
 
     fig.savefig(out)
     plt.close(fig)
@@ -2418,7 +2420,7 @@ def fig_cube3d_half(slice_file="/Users/amenshch/Astronomy/+SIMULATIONS_IMAGES/26
     nz, nx = T.shape
     tlim, slim = (7.5, 21.0), (21.0, 22.55)
     norm = lambda v, lim: SD_CMAP(np.clip((v - lim[0]) / (lim[1] - lim[0]), 0, 1))
-    fs = 7.0
+    fs = 6.0
 
     X1, D, Z1 = nx * cell, nz * cell, row * cell
     fig = plt.figure(figsize=figsize)
@@ -2445,7 +2447,7 @@ def fig_cube3d_half(slice_file="/Users/amenshch/Astronomy/+SIMULATIONS_IMAGES/26
     ax.text(0.47 * X1, 0.0, -0.2, "%.1f pc" % X1, fontsize=fs, ha="center", va="top")
     ax.text(-0.1, 0.0, 0.5 * Z1, "%.1f pc" % Z1, fontsize=fs, ha="right", va="center")
     ax.text(X1 + 0.12, 0.46 * D, 0.1, "%.0f pc" % D, fontsize=fs, ha="left", va="top")
-    ax.set_box_aspect((X1, D, Z1), zoom=1.22)
+    ax.set_box_aspect((X1, D, Z1), zoom=1.16)
     ax.view_init(elev=32, azim=-64)
     ax.set_axis_off()
 
@@ -2454,18 +2456,18 @@ def fig_cube3d_half(slice_file="/Users/amenshch/Astronomy/+SIMULATIONS_IMAGES/26
     fig.canvas.draw()
     px, py, _ = proj3d.proj_transform(0.0, 0.0, 0.0, ax.get_proj())
     fx, fy = fig.transFigure.inverted().transform(ax.transData.transform((px, py)))
-    fig.add_artist(FancyArrowPatch((fx + 0.01, fy - 0.005), (fx - 0.035, fy - 0.055), transform=fig.transFigure,
+    fig.add_artist(FancyArrowPatch((fx + 0.004, fy + 0.004), (fx - 0.07, fy - 0.1), transform=fig.transFigure,
                                    arrowstyle="-|>", mutation_scale=6, color="black", lw=0.6))
-    fig.text(fx - 0.02, fy - 0.085, "to observer", fontsize=fs - 0.5, ha="center", va="center")
+    fig.text(fx + 0.01, fy - 0.11, "to observer", fontsize=fs, ha="center", va="center")
 
-    bars = [(r"Front: $\log_{10}\Sigma$ (cm$^{-2}$)", slim), (r"Upper and right: $T$ (K)", tlim)]
+    bars = [(r"Front face: $\log_{10}\Sigma$ (cm$^{-2}$)", slim), (r"Upper and right faces: $T$ (K)", tlim)]
     for k, (lab, lim) in enumerate(bars):
-        cax = fig.add_axes([0.10 + k * 0.45, 0.13, 0.36, 0.03])
+        cax = fig.add_axes([0.17 + k * 0.36, 0.17, 0.33, 0.03])
         cb = fig.colorbar(mpl.cm.ScalarMappable(norm=mpl.colors.Normalize(*lim), cmap=SD_CMAP), cax=cax, orientation="horizontal")
-        cax.tick_params(labelsize=6.5, pad=1.5, top=False, labeltop=False)
+        cax.tick_params(labelsize=fs, pad=1.5, top=False, labeltop=False)
         cax.tick_params(which='major', length=3.5)
         cax.tick_params(which='minor', length=2.3)
-        cb.set_label(lab, fontsize=6.5, labelpad=1.5)
+        cb.set_label(lab, fontsize=fs, labelpad=1.5)
 
     save_cropped(fig, out, dpi=300, pad=0.0)
     plt.close(fig)
