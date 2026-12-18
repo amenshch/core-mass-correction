@@ -23,6 +23,8 @@
 \newcommand{\Teff}{T_{\rm F}}
 \newcommand{\Dimc}{\mathcal{D}_{\rm C}}
 \newcommand{\Dim}{\mathcal{D}}
+\newcommand{\Timc}{\mathcal{T}_{\rm C}}
+\newcommand{\Tim}{\mathcal{T}}
 %%\newcommand{\Sig}{\Sigma}
 
 \begin{document}
@@ -565,16 +567,16 @@ A surface density image derived by single-temperature fitting is corrected by mu
 f_{G_0\!}(\Dim)$ of the correction factors computed from the image itself,
 \begin{equation}
   \Dimc = \mathcal{F} \Dim, \quad
-  \mathcal{T}_{\rm C} = T_0 \left(\ln\left(1 + \mathcal{F}\left(\exp\left(T_0/\mathcal{T}\right) - 1\right)\right)\right)^{-1},
+  \Timc = T_0 \left(\ln\left(1 + \mathcal{F}\left(\exp\left(T_0/\Tim\right) - 1\right)\right)\right)^{-1},
 \label{eq:correction}
 \end{equation}
 where $f_{G_0\!}$ of Eq.~(\ref{eq:factorg0}) is evaluated pixel by pixel and $T_0 = h_{\rm P} c/(\lambda_{\rm R} k_{\rm B}) =
-28.78$\,K, with $\lambda_{\rm R} = 500${\um}. The temperatures $\mathcal{T}_{\rm C}$ are the (lower) dust temperatures at which
-$\Dimc$ gives the same emission at $500${\um} as the fitted $\Dim$ and $\mathcal{T}$. For an optically thin medium, this requires
-$B_{\lambda_{\rm R}\!}(\mathcal{T}_{\rm C}) = B_{\lambda_{\rm R}\!}(\mathcal{T})/\mathcal{F}$
+28.78$\,K, with $\lambda_{\rm R} = 500${\um}. The temperatures $\Timc$ are the (lower) dust temperatures at which
+$\Dimc$ gives the same emission at $500${\um} as the fitted $\Dim$ and $\Tim$. For an optically thin medium, this requires
+$B_{\lambda_{\rm R}\!}(\Timc) = B_{\lambda_{\rm R}\!}(\Tim)/\mathcal{F}$
 (Eqs.~(\ref{eq:emission})--(\ref{eq:factor})), and $B_{\lambda}(T) \propto \left(\exp\left(T_0/T\right) - 1\right)^{-1}$ gives
-$\mathcal{T}_{\rm C}$ of Eq.~(\ref{eq:correction}). Only the Planck function at this wavelength is inverted, not the image, hence
-$\mathcal{T}_{\rm C}$ preserves the resolution of $\Dim$.
+$\Timc$ of Eq.~(\ref{eq:correction}). Only the Planck function at this wavelength is inverted, not the image, hence
+$\Timc$ preserves the resolution of $\Dim$.
 
 By design, the correction factor $f_{G_0}(\Sigma_{\rm F})$ is a function of only two quantities ($\Sigma_{\rm F}$ and $G_0$). The
 factor $f$ is computed for single lines of sight, of the analytic bodies and of the columns of the model cloud, and does not depend
@@ -606,7 +608,7 @@ applied to $\Dim_{13.5}$, give core masses lower by about $5$\% (Table~\ref{tab:
 %%%%% -----------------------------------------------------------------------------------------------------------------------------
 Correcting the image $\Dim_{13.5}$ reconstructed by the original \emph{hires} method \citep{Menshchikov2021method} cannot undo one
 effect of the single-temperature fits inside it. Its base image and differential terms are built with the temperatures
-$\mathcal{T}_{\!n}$ fitted at the resolutions $O_{n}$ ($n = 1, 2, 3$) of the $250$, $350$, and $500${\um} wavebands ($18.2$, $24.9$,
+$\Tim_{\!n}$ fitted at the resolutions $O_{n}$ ($n = 1, 2, 3$) of the $250$, $350$, and $500${\um} wavebands ($18.2$, $24.9$,
 and $36.3{\arcsec}$). A cold structure that these beams do not resolve is diluted in them, its temperature is overestimated, and
 the differential terms contribute too little at its center. The structure becomes wider and fainter in $\Dim_{13.5}$, and
 $\mathcal{F}_{13.5}$ raises its peak but does not restore its shape.
@@ -615,10 +617,10 @@ The improved \emph{hires}, called simply \emph{hires} below, therefore largely r
 densities at each of these resolutions. The fit at $O_{n}$ gives the surface density $\Dim_{n}$, derived from its longest waveband
 $\lambda_{n}$, and the factors $\mathcal{F}_{\!n} = f_{G_0}(\Dim_{n})$ for the set of wavebands of that fit ($160$--$250$,
 $160$--$350$, or $160$--$500${\um}, respectively). Each surface density derived from an image $\mathcal{I}_{\!\lambda}$ with
-$\mathcal{T}_{\!n}$, in the base image and in the differential terms of all wavebands, is multiplied by $\mathcal{F}_{\!n}$,
+$\Tim_{\!n}$, in the base image and in the differential terms of all wavebands, is multiplied by $\mathcal{F}_{\!n}$,
 \begin{equation}
   \Dim_{n{\rm C}\lambda} = \mathcal{F}_{n}\,\mathcal{I}_{\!\lambda}
-    \left(\kappa_{\lambda} \eta \muH \mH\, B_{\lambda}(\mathcal{T}_{\!n})\right)^{-1}.
+    \left(\kappa_{\lambda} \eta \muH \mH\, B_{\lambda}(\Tim_{\!n})\right)^{-1}.
 \label{eq:hirescorr}
 \end{equation}
 The temperatures are not lowered to match the corrected surface densities, because the surface densities derived from the images at
@@ -770,31 +772,30 @@ the images corrected within \emph{hires} ($\Dim_{13.5{\rm C}}$, Sect.~\ref{sec:a
 \begin{tabular}{@{}l@{\hspace{5pt}}ccc@{\hspace{16pt}}ccc@{\hspace{16pt}}cccc@{\hspace{16pt}}cccc@{}}
 \hline\hline
 \noalign{\smallskip}
-\,\,$\Sigma_0$ (cm$^{-2}$)\tablefootmark{a} & \multicolumn{3}{c}{\!\!\!\!\!\!\!\!\!Crest\tablefootmark{b}}
- & \multicolumn{3}{c}{\!\!\!\!\!\!\!\!$\Lambda$\tablefootmark{c}}
- & \multicolumn{4}{c}{\!\!\!\!\!\!\!\!$H_{13.5}$ (${\arcsec}$)\tablefootmark{d}}
- & \multicolumn{4}{c}{$\alpha_{13.5}$\tablefootmark{e}}\,\,\\
+\,\,$\Sigma_0$ (cm$^{-2}$)\tablefootmark{\,a} & \multicolumn{3}{c}{\!\!\!\!\!\!\!\!\!Crest\tablefootmark{\,b}}
+ & \multicolumn{3}{c}{\!\!\!\!\!\!\!\!$\Lambda$\tablefootmark{\,c}}
+ & \multicolumn{4}{c}{\!\!\!\!\!\!\!\!$H_{13.5}$ (${\arcsec}$)\tablefootmark{\,d}}
+ & \multicolumn{4}{c}{$\alpha_{13.5}$\tablefootmark{\,e}}\,\,\\
 \noalign{\smallskip}
 \cline{2-4}\cline{5-7}\cline{8-11}\cline{12-15}
 \noalign{\smallskip}
-\,\, & unc. & corr. & \add{\emph{hires}} & unc. & corr. & \add{\emph{hires}} & true & unc. & corr. & \add{\emph{hires}} & true & unc. & corr. & \add{\emph{hires}}\,\,\\
+\,\, & unc. & corr. &\!\!\! \emph{hires} & unc. &\!\!\! corr. &\!\!\! \emph{hires} & true &\!\!\!\!\! unc. &\!\!\!\!\! corr. & \!\!\!\!\emph{hires} & true &\!\!\! unc. &\!\!\! corr. &\!\!\!\! \emph{hires}\,\,\\
 \noalign{\smallskip}
 \hline
 \noalign{\smallskip}
-\,\,$3{\times}10^{21}$                  & 0.86 & 0.94 & \add{0.95} & 0.96 & 1.01 & \add{1.01} & 48 & 58          & 55 & \add{54} & 0.89 & 0.88 & 0.90 & \add{0.89}\,\,\\
-\,\,$1{\times}10^{22}$                  & 0.66 & 0.83 & \add{0.85} & 0.87 & 0.97 & \add{0.97} & 48 & 71          & 61 & \add{59} & 0.89 & 0.81 & 0.87 & \add{0.86}\,\,\\
-\,\,$3{\times}10^{22}$                  & 0.50 & 0.81 & \add{0.84} & 0.75 & 0.94 & \add{0.94} & 48 & 79          & 60 & \add{56} & 0.89 & 0.70 & 0.85 & \add{0.84}\,\,\\
-\,\,$5{\times}10^{22}$                  & 0.46 & 0.81 & \add{0.84} & 0.68 & 0.94 & \add{0.94} & 48 & 75          & 60 & \add{57} & 0.89 & 0.67 & 0.87 & \add{0.86}\,\,\\
-\,\,$1{\times}10^{23}$                  & 0.42 & 0.78 & \add{0.81} & 0.60 & 0.93 & \add{0.93} & 48 & 68          & 63 & \add{59} & 0.89 & 0.70 & 0.89 & \add{0.88}\,\,\\
-\,\,$3{\times}10^{22}$, $\beta=2$       & 0.50 & 0.80 & \add{0.83} & 0.73 & 0.93 & \add{0.93} & 47 & 72          & 57 & \add{53} & 1.07 & 0.86 & 1.02 & \add{1.01}\,\,\\
-\,\,$3{\times}10^{22}$, $H=80{\arcsec}$ & 0.53 & 0.88 & \add{0.89} & 0.71 & 0.95 & \add{0.95} & 85 &\!\!\!\! 122 & 92 & \add{89} & 0.80 & 0.59 & 0.76 & \add{0.76}\,\,\\
+\,\,$3{\times}10^{21}$                  & 0.86 &\!\!\! 0.94 &\!\!\! 0.95 & 0.96 &\!\!\! 1.01 &\!\!\! 1.01 & 48 &\!\!\!\!\! \phantom{0}58 &\!\!\!\!\! 55 &\!\!\!\!\! 54 & 0.89 &\!\!\! 0.88 &\!\!\! 0.90 &\!\!\! 0.89\,\,\\
+\,\,$1{\times}10^{22}$                  & 0.66 &\!\!\! 0.83 &\!\!\! 0.85 & 0.87 &\!\!\! 0.97 &\!\!\! 0.97 & 48 &\!\!\!\!\! \phantom{0}71 &\!\!\!\!\! 61 &\!\!\!\!\! 59 & 0.89 &\!\!\! 0.81 &\!\!\! 0.87 &\!\!\! 0.86\,\,\\
+\,\,$3{\times}10^{22}$                  & 0.50 &\!\!\! 0.81 &\!\!\! 0.84 & 0.75 &\!\!\! 0.94 &\!\!\! 0.94 & 48 &\!\!\!\!\! \phantom{0}79 &\!\!\!\!\! 60 &\!\!\!\!\! 56 & 0.89 &\!\!\! 0.70 &\!\!\! 0.85 &\!\!\! 0.84\,\,\\
+\,\,$5{\times}10^{22}$                  & 0.46 &\!\!\! 0.81 &\!\!\! 0.84 & 0.68 &\!\!\! 0.94 &\!\!\! 0.94 & 48 &\!\!\!\!\! \phantom{0}75 &\!\!\!\!\! 60 &\!\!\!\!\! 57 & 0.89 &\!\!\! 0.67 &\!\!\! 0.87 &\!\!\! 0.86\,\,\\
+\,\,$1{\times}10^{23}$                  & 0.42 &\!\!\! 0.78 &\!\!\! 0.81 & 0.60 &\!\!\! 0.93 &\!\!\! 0.93 & 48 &\!\!\!\!\! \phantom{0}68 &\!\!\!\!\! 63 &\!\!\!\!\! 59 & 0.89 &\!\!\! 0.70 &\!\!\! 0.89 &\!\!\! 0.88\,\,\\
+\,\,$3{\times}10^{22}$, $\beta=2$       & 0.50 &\!\!\! 0.80 &\!\!\! 0.83 & 0.73 &\!\!\! 0.93 &\!\!\! 0.93 & 47 &\!\!\!\!\! \phantom{0}72 &\!\!\!\!\! 57 &\!\!\!\!\! 53 & 1.07 &\!\!\! 0.86 &\!\!\! 1.02 &\!\!\! 1.01\,\,\\
+\,\,$3{\times}10^{22}$, $H=80{\arcsec}$ & 0.53 &\!\!\! 0.88 &\!\!\! 0.89 & 0.71 &\!\!\! 0.95 &\!\!\! 0.95 & 85 &\!\!\!\!\! 122           &\!\!\!\!\! 92 &\!\!\!\!\! 89 & 0.80 &\!\!\! 0.59 &\!\!\! 0.76 &\!\!\! 0.76\,\,\\
 \noalign{\smallskip}
 \hline
 \end{tabular}
 \tablefoot{The $7$ filaments have $\beta = 1.75$ and intrinsic $H = 40{\arcsec}$, except where noted (cf. Table~\ref{tab:cylpar}),
-and were convolved to $O = 13.5{\arcsec}$. \add{The columns give the uncorrected images of \emph{hires} (unc.), the
-same images corrected with $\mathcal{F}_{13.5}$ (corr.), and the images corrected within \emph{hires} (\emph{hires},
-Sect.~\ref{sec:apply}).}
+and were convolved to $O = 13.5{\arcsec}$. The columns give the uncorrected images of \emph{hires} (unc.), the same images 
+corrected with $\mathcal{F}_{13.5}$ (corr.), and the images corrected within \emph{hires} (\emph{hires}, Sect.~\ref{sec:apply}).
 \tablefoottext{a}{The true surface density on the axis.}
 \tablefoottext{b}{The accuracy ratio of the surface density on the axis.}
 \tablefoottext{c}{The accuracy ratio of the linear density within $\pm300{\arcsec}$.}
@@ -807,10 +808,10 @@ Sect.~\ref{sec:apply}).}
 \centering
 \includegraphics[width=\textwidth]{fig_cylinders.pdf}
 \caption{Test of the correction method on the isolated cylindrical filaments. The images were reconstructed by \emph{hires} at $O =
-13.5{\arcsec}$ and then corrected. \emph{Left}: The profile across the cylinder with $3{\times}10^{22}$\,cm$^{-2}$ on its axis, true
-(convolved to the beam), uncorrected, and corrected. \emph{Right}: The relative error of the corrected surface density across all
-$7$ cylinders, labeled by their surface density $\Sigma_{0}$ on the axis. Each profile is the median over the middle part of the
-cylinder.}
+13.5{\arcsec}$ and then corrected. \emph{Left}: The profile across the cylinder with $3{\times}10^{22}$\,cm$^{-2}$ on its axis,
+true (convolved to the beam), uncorrected, and corrected. \emph{Right}: The relative error of the corrected surface density across
+all $7$ cylinders, labeled by their surface density $\Sigma_{0}$ on the axis. Each profile is the median over the middle part of
+the cylinder.}
 \label{fig:cylinders}
 \end{figure*}
 
@@ -819,38 +820,28 @@ restores them to $98$\% and $95$\% (Table~\ref{tab:valgrid}). Beyond $15{\arcsec
 dominates, the corrected $\Sigma$ is overestimated by about $2$\% (Fig.~\ref{fig:valgrid}), because the calibration of
 Sect.~\ref{sec:diffuse} slightly over-corrects it. An underestimation of $15$\% remains at the core centers. No correction that
 depends on $\Sigma_{\rm F}$ alone can remove it, because the center of a core is colder than the center of a uniform structure with
-the same $\Sigma$, and the fitted surface density does not reveal this. The images corrected within \emph{hires}
-(Sect.~\ref{sec:apply}) give the same median total $\Sigma$, a median mass higher by $5$\%, an underestimation of $11$\% at the
-core centers, and a ring of over-correction around them (at $0.5$--$1.5$ half radii) lower by ${\sim}45$\%.
+the same $\Sigma$, on which the correction is based, and the fitted surface density does not reveal this. The images corrected
+within \emph{hires} (Sect.~\ref{sec:apply}) give the same median total $\Sigma$, a median mass higher by $5$\%, an underestimation
+of $11$\% at the core centers, and an over-correction ring around them (at $0.25$--$0.75$ of the true $H_{13.5}$) weaker by
+${\sim}45$\%.
 
-%%%%% -----------------------------------------------------------------------------------------------------------------------------
-%%%%% NUMBERS (2026-12-17): harvest_tcheck.py on the 1815 nodes of the subdivision grid (data/grid/tcheck_subdiv.txt, G_0 = 10):
-%%%%% <T> = (int n T dz)*B / (int n dz)*B from mc.denstemps.tab at 13.5 arcsec, check ratio 1.005 (1.000-1.006). Medians over nodes,
-%%%%% footprint (mass-weighted): fit +1.50, T_C (Eq. 10) +0.29, hires +0.30 K; by central Sigma <3e21, 3e21-1e22, 1e22-3e22,
-%%%%% 3e22-1e23: fit +0.34, +0.84, +1.57, +2.42; T_C -0.16, +0.03, +0.29, +0.46. Center: fit +2.45, T_C +0.66, hires +0.53 K.
-%%%%% -----------------------------------------------------------------------------------------------------------------------------
-The corrected temperatures were compared with the mass-weighted temperatures of the models at the same resolution. Over the
-footprints, the excess of the fitted temperatures grows from $0.3$ to $2.4$\,K with the surface density ($1.5$\,K in the median),
-whereas that of the corrected temperatures is only $0.3$\,K. At the centers of the cores, the correction lowers the median excess
-from $2.5$ to $0.5$--$0.7$\,K.
-
-\add{The errors of individual models are larger: the corrected mass is underestimated by more than $31$\% for one-sixth of the cores
-and overestimated by more than $10$\% for another one-sixth. Cores with contrasts above $10$ (the ratio of the peak surface density
-to that of the background) have cold interiors that leave their masses underestimated by $23$\%, whereas nearly uniform cores with
-contrasts below $1.5$ are overestimated by $4$\%. This spread cannot be removed either, because cores with the same surface density
-differ in how their temperature varies along the line of sight. The median error of $5$\% is much smaller than the effect of a
-footprint with its radius under- or overestimated by a quarter, which changes the median mass by $-17$\% and $11$\%
-(Appendix~\ref{app:footprint}).}
+The errors of individual models are larger: the corrected mass is underestimated by more than $31$\% for one-sixth of the cores and
+overestimated by more than $10$\% for another one-sixth. Cores with contrasts above $10$ (the ratio of the peak $\Sigma$ to the
+background value) have cold interiors that leave their masses underestimated by $23$\%, whereas nearly uniform cores with contrasts
+below $1.5$ are overestimated by $4$\%. This spread cannot be removed by a factor of $\Sigma_{\rm F}$ alone, because cores with the
+same $\Sigma_{\rm F}$ differ in how their temperature varies along the line of sight. The median error of $5$\% is much smaller
+than the effect of a footprint with its radius under- or overestimated by a quarter, which changes the median mass by $-17$\% and
+$11$\% (Appendix~\ref{app:footprint}).
 
 \begin{figure*}
 \centering
 \includegraphics[width=\textwidth]{fig_simsky6.pdf}
 \caption{Simulated star-forming region, built from radiative transfer models of a cloud, $7$ filaments, and $96$ cores.
-\emph{Upper}: The true surface density at $O = 13.5{\arcsec}$, the relative error of the corrected surface density, and the same for
-a region that contains the cloud alone. \emph{Lower}: The relative error across each filament, as the median over the outer rows of
-the region, where the cloud is tenuous, and over its central rows, where the cloud is dense. The profiles, with the cores masked,
-are labeled by the surface density $\Sigma_{0}$ on the axis of each filament, and the dashed curves show the cloud alone at the same
-positions.}
+\emph{Upper}: The true surface density at $O = 13.5{\arcsec}$, the relative error of the corrected surface density, and the same
+for a region that contains the cloud alone. \emph{Lower}: The relative error across each filament, as the median over the outer
+rows of the region, where the cloud is tenuous, and over its central rows, where the cloud is dense. The profiles, with the cores
+masked, are labeled by the surface density $\Sigma_{0}$ on the axis of each filament, and the dashed curves show the cloud alone at
+the same positions.}
 \label{fig:simsky6}
 \end{figure*}
 
@@ -861,36 +852,24 @@ The correction method was also validated on the radiative transfer models of the
 Sect.~\ref{sec:modfil}. Their surface density images $\Dim_{13.5}$, derived with \emph{hires} from the simulated emission, were
 corrected with the factors $\mathcal{F}_{13.5}$ evaluated on them and compared with the true surface density at the same
 resolution. They are isolated, so their profiles are not affected by any background. Table~\ref{tab:cyl} and
-Fig.~\ref{fig:cylinders} give the results, measured on the median profile over the middle part of each cylinder.
+Fig.~\ref{fig:cylinders} give the results, measured on the median profile over the middle $1.5$\,pc of each cylinder.
 
 Without the correction, the crests of the filaments are underestimated by $14$\% for the least dense filament and by $58$\% for the
 densest (Table~\ref{tab:cyl}), and the profiles are too wide and too shallow, because the crest is suppressed much more than the
 wings (Fig.~\ref{fig:cylinders}). After the correction, the linear densities $\Lambda$ are within $7$\% of the truth and the slopes
 $\alpha_{13.5}$ of the profiles within $0.05$. The crests remain underestimated by $6$--$22$\%, and the widths of the six filaments
 with $H_{13.5} = 47$--$48{\arcsec}$ (intrinsic $H = 40{\arcsec}$) are overestimated by $15$--$31$\%, because the axis of a
-filament, like the center of a core, is colder than the middle of a uniform structure with the same surface density. Beyond
-${\sim}20{\arcsec}$ from the crest, the corrected profiles are within $8$\% of the truth (Fig.~\ref{fig:cylinders}).
-
-\add{The images corrected within \emph{hires} (Sect.~\ref{sec:apply}) give almost the same results (Table~\ref{tab:cyl}), because
-these filaments are wider than even the largest beam of its coarse fits and are not broadened by them.}
-%%%%% -----------------------------------------------------------------------------------------------------------------------------
-%%%%% NUMBERS (2026-12-17): data/filaments/*_isolated, medians over 601 rows (+-0.76 pc) along the axis; <T> = (int n T dz)*B /
-%%%%% (int n dz)*B at 13.5 arcsec from +radmc3d.inp and cylinder_temperature_profile.txt (vs. mc.surfdens.fits 0.999-1.000).
-%%%%% Crest (fit / T_C of Eq. 10 / hires): sd3e21 +1.04/+0.41/+0.27, sd1e22 +2.21/+0.97/+0.84, cylinder +2.82/+0.91/+0.76, p2
-%%%%% +2.87/+0.95/+0.82, w80 +2.66/+0.72/+0.68, sd5e22 +2.83/+0.82/+0.72, sd1e23 +2.67/+0.83/+0.72 K; profile within R_out, weighted
-%%%%% by the convolved int n dz: +0.35/-0.03/-0.04, +1.02/+0.29/+0.31, +1.75/+0.47/+0.49, +1.91/+0.55/+0.58, +1.83/+0.44/+0.46,
-%%%%% +2.04/+0.52/+0.53, +2.31/+0.59/+0.59 K. Medians: crest +2.67/+0.83/+0.72, profile +1.83/+0.47/+0.49 K.
-%%%%% -----------------------------------------------------------------------------------------------------------------------------
-The corrected temperatures of the filaments exceed their mass-weighted temperatures by $0.5$\,K over the profiles and by
-$0.7$--$1.0$\,K on the crests, whereas the fitted temperatures exceed them by $1.8$ and $2.7$\,K (medians).
+filament, like the center of a core, is colder than the middle of a uniform structure with the same $\Sigma$. Beyond
+${\sim}20{\arcsec}$ from the crest, the corrected profiles are within $8$\% of the truth (Fig.~\ref{fig:cylinders}). The images
+corrected within \emph{hires} (Sect.~\ref{sec:apply}) give almost the same results (Table~\ref{tab:cyl}), because these filaments
+are wider than even the largest beam of its coarse fits and are not broadened by them.
 
 \subsection{Tests on the simulated star-forming region}
 \label{sec:sim}
 
 The simulated star-forming region (Sect.~\ref{sec:modcloud}) imitates a region observed with \emph{Herschel}, with a cloud, $7$
-filaments, and $96$ cores that overlap along the lines of sight. Its image $\Dim_{13.5}$ was corrected with the factors
-$\mathcal{F}_{13.5}$ and compared with the true surface density at the same resolution. The image of the same region with the cloud
-alone was treated in the same way.
+filaments, and $96$ cores that overlap along the lines of sight. Its image $\Dim_{13.5}$ and that of the same region with the cloud
+alone were corrected with the factors $\mathcal{F}_{13.5}$ and compared with the true surface densities at the same resolution.
 
 %%%%% -----------------------------------------------------------------------------------------------------------------------------
 %%%%% NUMBERS (2026-12-11): Sect. 5.3 from inject/simsky_numbers.py (current hicorrect.py, G_0 = 10) on the sky with the cloud
@@ -909,45 +888,77 @@ alone was treated in the same way.
 %%%%% the whole image without masking (recomputed on 2026-11-09 with hicorrect2.py; with the cores masked, 0.968 and 0.663).
 %%%%% -----------------------------------------------------------------------------------------------------------------------------
 Figure~\ref{fig:simsky6} shows the relative error of the corrected surface density over the region, for the cloud alone, and across
-the filaments. The total surface density of the region is corrected from \add{$0.66$ to $0.92$} of the truth. \add{The cloud alone
-remains underestimated by $6$\% at $10^{21}$\,cm$^{-2}$ and by $14$\% at $10^{22}$\,cm$^{-2}$, a consequence of the average of
-Sect.~\ref{sec:diffuse}, which gives half the weight to the sphere.}
+the filaments. The total $\Sigma$ of the region is corrected from \add{$0.66$ to $0.92$} of the truth. The cloud alone remains
+underestimated by $6$\% at $10^{21}$\,cm$^{-2}$ and by $14$\% at $10^{22}$\,cm$^{-2}$, a consequence of the average of
+Sect.~\ref{sec:diffuse}, which gives half the weight to the sphere.
 
-\add{In the outer parts of the region, where the cloud has $\Sigma \approx (2$--$5){\times}10^{21}$\,cm$^{-2}$, the crests of the
+In the outer parts of the region, where the cloud has $\Sigma \approx (2$--$5){\times}10^{21}$\,cm$^{-2}$, the crests of the
 filaments are underestimated by $13$--$19$\%, their flanks by $4$--$13$\%, and their outer wings as much as the cloud. In the
 center, where the cloud reaches $(2$--$3){\times}10^{22}$\,cm$^{-2}$, the flanks of the dense filaments are accurate to within
-${-}11$ and ${+}5$\%. Along the lines of sight through a filament, the filament displaces the coldest central material of the
-cloud, so the rest of the cloud is warmer than a uniform structure of the same surface density and is under-corrected (cf.
-Appendix~\ref{app:arrange}). Without this displacement, with the cloud also filling the volumes of the filaments, the total would
-be corrected to $0.96$ and the flanks of the dense filaments would be over-corrected by up to $16$\%. The background of the
-filaments in \object{Aquila}, $6{\times}10^{21}$--$10^{22}$\,cm$^{-2}$ according to \emph{getsf}, is $2$--$3$ times less dense than
-this central cloud, so the errors of the filament flanks in such a region should be within ${\sim}10$\%.}
+${-}11$ and ${+}5$\%. Along the lines of sight through a filament, the filament material replaces the coldest central material of
+the cloud, so the remaining cloud material is warmer than a uniform structure with the same $\Sigma$ and is under-corrected (cf.
+Appendix~\ref{app:arrange}). The background of the filaments in \object{Aquila}, $6{\times}10^{21}$--$10^{22}$\,cm$^{-2}$ as
+estimated by \emph{getsf}, is $2$--$3$ times less dense than this central cloud, so the errors of the filament flanks in such a
+region should be within ${\sim}10$\%.
 
-%%%%% -----------------------------------------------------------------------------------------------------------------------------
-%%%%% NUMBERS (2026-12-17): data/simsky/261008_RT_cirrus3d_12_enh_8e10, each 12 arcsec cell fitted at 160-500 um with the weights of
-%%%%% hires, factor of G_0 = 10, <T> = cirrus3d.tmean.fits. Medians by Sigma (1e20-1e21, 1-2e21, 2-4e21, 4e21-1e22, 1-2e22, 2-4e22):
-%%%%% T - <T> +0.79 +0.95 +1.23 +1.59 +2.13 +2.20; T_C - <T> +0.57 +0.59 +0.63 +0.74 +0.77 +0.47, of which with the true Sigma
-%%%%% +0.08 +0.09 +0.12 +0.16 +0.20 +0.20 and from Sigma_C +0.49 +0.49 +0.51 +0.58 +0.56 +0.28 K; Sigma_C/Sigma 0.89 overall.
-%%%%% -----------------------------------------------------------------------------------------------------------------------------
-On the radiative transfer model of the cloud (Appendix~\ref{app:simcloud}), fitted at its $12{\arcsec}$ cells, the excess of the
-fitted temperatures $\mathcal{T}$ over the mass-weighted ones grows from $0.8$ to $2.2$\,K with $\Sigma$, whereas that of
-$\mathcal{T}_{\rm C}$ is $0.5$--$0.8$\,K. Of the latter, $0.1$--$0.2$\,K would remain with the true $\Sigma$, and $0.3$--$0.6$\,K
-comes from the remaining underestimate of $\Dimc$.
-
-\subsection{Remaining errors}
+\subsection{Remaining errors in $\Dimc$ and $\Timc$}
 \label{sec:base}
 
 %%%%% -----------------------------------------------------------------------------------------------------------------------------
 %%%%% NUMBERS (2026-12-12): from validate3_finRTlaw_new.txt.nodes.txt (validate_calib3.py, per node), the 926 nodes with a half
-%%%%% radius r_h below 13.5 arcsec, row 'hicorrect, fine': central residual median -0.317 and 16th percentile -0.622, largest residual
-%%%%% of the radial profile within 3 r_h median +0.044 (84th percentile +0.159).
+%%%%% radius r_h below 13.5 arcsec, row 'hicorrect, fine': central residual median -0.317 and 16th percentile -0.622, largest
+%%%%% residual of the radial profile within 3 r_h median +0.044 (84th percentile +0.159).
 %%%%% -----------------------------------------------------------------------------------------------------------------------------
-\add{Two kinds of structure cannot be corrected well by a factor that depends on the surface density alone. The first is the
-centers of concentrated structures (Sects.~\ref{sec:valgrid} and \ref{sec:cyl}). For the poorly resolved cores with $H_{13.5} <
-27{\arcsec}$ \citep{Menshchikov+Zhang2026}, half of the grid, the centers remain underestimated by $32$\% in the median and by more
-than $62$\% for one-sixth of them, and they are surrounded by a ring over-corrected by $4$\%, because the beam spreads their cold
-centers over an area of lower surface density. The second is superposed structures of very different temperatures
-(Sect.~\ref{sec:sim} and Appendix~\ref{app:tcorr}).}
+Two kinds of structure cannot be corrected well by a factor that depends on the surface density alone. The first is the centers of
+concentrated structures (Sects.~\ref{sec:valgrid} and \ref{sec:cyl}). For the poorly resolved cores with $H_{13.5} < 27{\arcsec}$
+\citep{Menshchikov+Zhang2026}, half of the grid, the centers remain underestimated by $32$\% in the median and by more than $62$\%
+for one-sixth of them, and they are surrounded by a ring over-corrected by $4$\%, because the beam spreads their cold centers over
+an area of lower $\Sigma$. The second is superposed structures of very different temperatures (Sect.~\ref{sec:sim} and
+Appendix~\ref{app:tcorr}).
+
+%%%%% -----------------------------------------------------------------------------------------------------------------------------
+%%%%% NUMBERS (2026-12-17), moved here from Sects. 5.1-5.3 on 2026-12-18. <T> = (int n T dz)*B / (int n dz)*B at 13.5 arcsec.
+%%%%% Cores: harvest_tcheck.py on the 1815 nodes of the subdivision grid (data/grid/tcheck_subdiv.txt, G_0 = 10), <T> from
+%%%%% mc.denstemps.tab, check ratio 1.005 (1.000-1.006). Medians over nodes, footprint (mass-weighted): fit +1.50, T_C (Eq. 10)
+%%%%% +0.29, hires +0.30 K; by central Sigma <3e21, 3e21-1e22, 1e22-3e22, 3e22-1e23: fit +0.34, +0.84, +1.57, +2.42; T_C -0.16,
+%%%%% +0.03, +0.29, +0.46. Center: fit +2.45, T_C +0.66, hires +0.53 K.
+%%%%% Filaments: data/filaments/*_isolated, medians over 601 rows (+-0.76 pc) along the axis; <T> from +radmc3d.inp and
+%%%%% cylinder_temperature_profile.txt (vs. mc.surfdens.fits 0.999-1.000). Crest (fit / T_C of Eq. 10 / hires): sd3e21
+%%%%% +1.04/+0.41/+0.27, sd1e22 +2.21/+0.97/+0.84, cylinder +2.82/+0.91/+0.76, p2 +2.87/+0.95/+0.82, w80 +2.66/+0.72/+0.68, sd5e22
+%%%%% +2.83/+0.82/+0.72, sd1e23 +2.67/+0.83/+0.72 K; profile within R_out, weighted by the convolved int n dz: +0.35/-0.03/-0.04,
+%%%%% +1.02/+0.29/+0.31, +1.75/+0.47/+0.49, +1.91/+0.55/+0.58, +1.83/+0.44/+0.46, +2.04/+0.52/+0.53, +2.31/+0.59/+0.59 K. Medians:
+%%%%% crest +2.67/+0.83/+0.72, profile +1.83/+0.47/+0.49 K.
+%%%%% Cloud: data/simsky/261008_RT_cirrus3d_12_enh_8e10, each 12 arcsec cell fitted at 160-500 um with the weights of hires, factor
+%%%%% of G_0 = 10, <T> = cirrus3d.tmean.fits. Medians by Sigma (1e20-1e21, 1-2e21, 2-4e21, 4e21-1e22, 1-2e22, 2-4e22): T - <T> +0.79
+%%%%% +0.95 +1.23 +1.59 +2.13 +2.20; T_C - <T> +0.57 +0.59 +0.63 +0.74 +0.77 +0.47, of which with the true Sigma +0.08 +0.09 +0.12
+%%%%% +0.16 +0.20 +0.20 and from Sigma_C +0.49 +0.49 +0.51 +0.58 +0.56 +0.28 K; Sigma_C/Sigma 0.89 overall.
+%%%%% -----------------------------------------------------------------------------------------------------------------------------
+The corrected temperature images $\Timc$ were compared with the model mass-weighted temperatures $\langle T\rangle$ at the same
+resolution. Over the footprints of the cores and the profiles of the filaments, the fitted temperatures $\Tim$ overestimate
+$\langle T\rangle$ by $1.5$ and $1.8$\,K, whereas $\Timc$ overestimate it by only $0.3$ and $0.5$\,K, the same as the temperatures
+corrected within \emph{hires} (medians). At the centers of the cores and on the crests of the filaments, the overestimates are
+$2.5$ and $2.7$\,K for $\Tim$, $0.7$ and $0.8$\,K for $\Timc$, and $0.5$ and $0.7$\,K within \emph{hires}. On the radiative
+transfer model of the cloud (Appendix~\ref{app:simcloud}), fitted at its $12{\arcsec}$ cells, the correction lowers the
+overestimate from $0.8$--$2.2$ to $0.5$--$0.8$\,K.
+
+%%%%% -----------------------------------------------------------------------------------------------------------------------------
+%%%%% NUMBERS (2026-12-18): T_C - <T> = intrinsic + propagated + residual; intrinsic = T_B - <T> with B(T_B) = <B_500(T)> (mass-
+%%%%% weighted at 13.5 arcsec), propagated = T_P - T_B with B(T_P) = <B>/(1 + eps), eps = Sigma_C/Sigma - 1, residual = T_C - T_P.
+%%%%% Cores: harvest_tcheck.py, data/grid/tcheck_subdiv2.txt (1815 nodes), medians center / footprint: eps -0.157/-0.016, measured
+%%%%% +0.66/+0.29, intrinsic +0.23/+0.15, propagated +0.58/+0.06, residual -0.20/-0.00 K (|residual| median 0.20/0.06 K); hires:
+%%%%% eps -0.116/-0.012, +0.53/+0.30 = +0.23/+0.15, +0.41/+0.05, -0.10/+0.04 K. Filaments: the same decomposition (chat 25 cell,
+%%%%% data/filaments/*_isolated, as tcheck_filaments.py), medians crest / profile: eps -0.19/-0.06, measured +0.83/+0.47, intrinsic
+%%%%% +0.22/+0.17, propagated +0.59/+0.22 (linearized +0.50/+0.20), residual -0.01/+0.10 K. Cloud: intrinsic 0.08-0.20 K.
+%%%%% Linear coefficient T (1 - e^-x)/x: 3.3, 4.5, 6.7 K at T = 10, 12, 15 K.
+%%%%% -----------------------------------------------------------------------------------------------------------------------------
+The corrected temperatures inherit the remaining errors of the corrected surface densities. Even with the true $\Sigma$, $\Timc$
+would overestimate the mass-weighted temperature by $0.1$--$0.25$\,K, because the convex Planck function, averaged over the
+temperatures mixed along a line of sight and within the beam, corresponds to a higher temperature. A remaining underestimation of
+$\Dimc$ by a fraction $\epsilon$ raises $\Timc$ further by $\delta\Timc \approx \epsilon\,\Timc\,(1 - \exp\left(-x\right))/x$, with
+$x = T_0/\Timc$ (Eq.~(\ref{eq:correction})), that is, by $0.33$--$0.67$\,K for $\epsilon = 0.1$ at $10$--$15$\,K. This linear form
+underestimates the effect by ${\sim}15$\% at $\epsilon \approx 0.2$. The two contributions account for the overestimates of $\Timc$
+to within $0.1$\,K over the footprints of the cores and on the filaments, and to within $0.2$\,K at the centers of the cores
+(medians). The accuracy of the corrected temperatures is therefore set by that of the corrected surface densities.
 
 % =====================================================================
 
@@ -955,28 +966,27 @@ centers over an area of lower surface density. The second is superposed structur
 \centering
 \includegraphics[width=0.98\textwidth]{fig_aquila.pdf}
 \caption{\object{Aquila} sub-region at $O = 13.5{\arcsec}$, corrected for the radiation field $G_0 = 33$. The images show the
-surface density before and after the correction (on a common scale), the correction factors, and the corrected dust temperature
-(Sect.~\ref{sec:aquila}). }
+surface density before and after the correction (on a common scale), the effective correction factors, and the corrected dust
+temperature (Sect.~\ref{sec:aquila}). }
 \label{fig:aquila}
 \end{figure*}
 
 \section{Application to the Aquila cloud}
 \label{sec:aquila}
 
-The correction method was applied to a dense sub-region of the \object{Aquila} star-forming region ($31\arcmin{\times}31\arcmin$,
+The correction method was applied to a dense area of the \object{Aquila} star-forming region ($31\arcmin{\times}31\arcmin$,
 centered at $\alpha_{2000} = 18^{\rm h}29^{\rm m}54.4^{\rm s}$, $\delta_{2000} = -1\degr59\arcmin47\arcsec$) observed for the
 \emph{Herschel} Gould Belt survey \citep{Andre+2010, Konyves+2015}. The high-resolution surface density image $\Dim_{13.5}$ with
 $625{\times}625$ pixels of $3{\arcsec}$ was derived with \emph{hires} using the observed images at wavelengths of $160$, $250$,
-$350$, and $500${\um}. \add{The image was corrected within \emph{hires} (Sect.~\ref{sec:apply}), and
-$\mathcal{F}_{13.5}$ is the ratio of the corrected to the uncorrected image; the correction applies to every pixel, including those
-toward protostars} (Appendix~\ref{sec:notdo}).
+$350$, and $500${\um}. The image was corrected within \emph{hires} (Sect.~\ref{sec:apply}) at every pixel, including those toward
+protostars (Appendix~\ref{sec:notdo}). The effective factor $\mathcal{F}_{13.5}$ is the ratio $\Dim_{13.5{\rm C}}/\Dim_{13.5}$ of
+the corrected to the uncorrected image.
 
 The strength $G_0$ of the radiation field of the cloud was estimated by \emph{hicorrect} with the procedure of
-Appendix~\ref{app:fieldest}, from the diffuse material of the entire \object{Aquila} region, which contains $2.9{\times}10^{7}$
-pixels. The
-observations require a field strength $G_0 \approx 33$, with $G_0 = 26$ and $40$ from the 16th and 84th percentiles of the fitted
-temperature. The correction method therefore used $G_0 = 33$ in Eq.~(\ref{eq:factorg0}), about $3$ times the field adopted in the
-calibration of the method.
+Appendix~\ref{app:fieldest}, from the diffuse material of the entire \object{Aquila} region, containing $2.9{\times}10^{7}$ pixels.
+The observations require a field strength $G_0 \approx 33$, with $G_0 = 26$ and $40$ from the 16th and 84th percentiles of the
+fitted temperature. The correction method therefore used $G_0 = 33$ in Eq.~(\ref{eq:factorg0}), about $3$ times the field adopted
+in the calibration of the method.
 
 %%%%% -----------------------------------------------------------------------------------------------------------------------------
 %%%%% NUMBERS (2026-12-11): Sect. 6 on the images of the final improved hires (complete -g0=33, patches 0040-0065) in
@@ -988,24 +998,21 @@ calibration of the method.
 %%%%% B_500(T_C) = B_500(T_U)/F (median difference 7e-5 K): median 12.18 K, 1st and 99th percentiles 9.36 and 18.61 K, minimum
 %%%%% 8.04 K; uncorrected hi.temperature.r13p5.fits median 15.02 K.
 %%%%% -----------------------------------------------------------------------------------------------------------------------------
-The median correction factor over the sub-region is \add{$1.70$}. The factor is \add{$1.20$--$2.31$} for $98$\% of the pixels, so
-the correction is significant everywhere in the image, and the total surface density increases by a factor of \add{$1.89$}
-(\add{$1.63$ with the calibration field $G_0 = 10$}).
+The median correction factor over the sub-region is $1.70$. The factor is $1.20$--$2.31$ for $98$\% of the pixels, so the
+correction is significant everywhere in the image, and the total $\Sigma$ increases by a factor of $1.89$ ($1.63$ if $G_0 = 10$
+were assumed). The distribution of surface densities in $\Dim_{13.5}$ changes more than the median factor suggests, because the
+correction factor rises with $\Sigma$. The numbers of pixels with values above $10^{22}$, $3{\times}10^{22}$, and
+$10^{23}$\,cm$^{-2}$ increase by factors of $1.8$, $5.2$, and $8.9$, respectively. This affects quantities defined by a surface
+density threshold, such as the mass of dense gas above the threshold for the formation of prestellar cores \citep{Andre+2010,
+Konyves+2015}.
 
-The distribution of surface densities in $\Dim_{13.5}$ changes more than the median factor suggests, because the correction factor
-rises with $\Sigma$. \add{The numbers of pixels with values above $10^{22}$, $3{\times}10^{22}$, and $10^{23}$\,cm$^{-2}$ increase
-by factors of $1.8$, $5.2$, and $8.9$, respectively.} This affects quantities defined by a surface density threshold, such as the
-mass of dense gas above the threshold for the formation of prestellar cores \citep{Andre+2010, Konyves+2015}.
-
-Figure~\ref{fig:aquila} shows the images before and after the correction, together with $\mathcal{F}_{13.5}$ and
-$\mathcal{T}_{13.5\rm C}$. \add{The corrected temperature $\mathcal{T}_{13.5\rm C}$, with which the corrected surface density
-gives the same emission at $500${\um} as the fitted $\Dim_{13.5}$ and $\mathcal{T}_{13.5}$, has a median of $12.2$\,K and 1st and
-99th percentiles of $9.4$ and $18.6$\,K, against a median of $15.0$\,K for the uncorrected $\mathcal{T}_{13.5}$.} The correction
-factor is smallest in the diffuse material between the structures and largest along the crests of the filaments and at the cores,
-so the correction raises the contrast of the image as well as its overall level. \add{The warm corner in the upper left of
-$\mathcal{T}_{13.5\rm C}$ is the edge of the \ion{H}{ii} region of the massive \object{W40} cluster \citep{Konyves+2015}, where
-the single field $G_{0} = 33$ adopted for the cloud underestimates the local field (Appendices~\ref{app:fieldest} and
-\ref{sec:field}).}
+Figure~\ref{fig:aquila} shows the images before and after the correction, together with $\mathcal{F}_{13.5}$ and $\Tim_{13.5\rm
+C}$. The corrected temperature $\Tim_{13.5\rm C}$ (Eq.~(\ref{eq:correction})) has a median of $12.2$\,K and 1st and 99th
+percentiles of $9.4$ and $18.6$\,K, against a median of $15.0$\,K for the uncorrected $\Tim_{13.5}$. The correction factor is
+smallest in the diffuse material between the structures and largest along the crests of the filaments and at the cores, so the
+correction raises the contrast of the image as well as its overall level. The warm corner in the upper left of $\Tim_{13.5\rm C}$
+is the edge of the \ion{H}{ii} region of the massive \object{W40} cluster \citep{Konyves+2015}, where $G_{0} = 33$, adopted for the
+whole cloud, underestimates the local field (Appendices~\ref{app:fieldest} and \ref{sec:field}).
 
 \section{Conclusions}
 \label{sec:conclusions}
@@ -1013,42 +1020,41 @@ the single field $G_{0} = 33$ adopted for the cloud underestimates the local fie
 %%%%% NUMBERS: the values of the conclusions are copied from Sects. 3.2, 5, 6 and 7; see the comments there.
 %%%%% -----------------------------------------------------------------------------------------------------------------------------
 
-\add{Surface densities derived from \emph{Herschel} images by single-temperature fits of each pixel are underestimated wherever the
-dust temperature varies along the line of sight, by more than a factor of $2$ in the densest material. The observed colors cannot
-correct this (Appendix~\ref{app:colors}), so the correction method is based on radiative transfer models.}
+Surface densities commonly derived from \emph{Herschel} images by single-temperature fitting of each pixel are underestimated
+wherever the dust temperature varies along the line of sight, by more than a factor of $2$ in the densest material. The observed
+colors cannot correct this (Appendix~\ref{app:colors}), so the correction method is based on radiative transfer models.
 
-\add{A single relation $T(\Sigma_{\rm A})$, Eq.~(\ref{eq:law}), between the dust temperature and the effective shielding column
+A single relation $T(\Sigma_{\rm A})$ of Eq.~(\ref{eq:law}) between the dust temperature and the effective shielding column
 reproduces the temperatures of $2086$ models of embedded cores and $7$ models of filaments with a scatter of $2.4$\%. It gives the
 correction factor $f(\Sigma_{\rm F})$ of Eq.~(\ref{eq:factor}) as an explicit function of the fitted surface density, nearly
 independent of the shapes of structures and calibrated at low surface densities on a model of a diffuse cloud. The field factor $g$
-of Eq.~(\ref{eq:factorg0}) extends it to radiation fields with $G_0 = 0.98$--$483$, keeping the errors within $4$\% of those at $G_0
-= 10$ ($8$\% for fields left out of its construction), instead of up to $36$\% without it. The relation and the factors, available
-at the CDS, may also be useful wherever the dust temperatures of externally heated clouds are needed.}
+of Eq.~(\ref{eq:factorg0}) extends it to radiation fields with $G_0 = 0.98$--$483$, keeping the errors within $4$\% of those at
+$G_0 = 10$ ($8$\% for fields not used to derive $g$), instead of up to $36$\% without $g$. The relation and the factors, available
+at the CDS, may also be useful wherever the dust temperatures of externally heated clouds are needed.
 
-\add{The correction applies to images at any angular resolution (tested at $O = 8.4$--$36.3{\arcsec}$). On $1815$ models of cores
-not used in the calibration, it raises the median core mass from $0.60$ to $0.95$ of the truth (to $0.99$ in the images corrected
+The correction applies to images at any angular resolution (tested at $O = 8.4$--$36.3{\arcsec}$). On $1815$ models of cores not
+used in the calibration, it raises the median core mass from $0.60$ to $0.95$ of the truth (to $0.99$ in the images corrected
 within \emph{hires}); on $7$ isolated filaments, it restores the linear densities to $0.93$--$1.01$; on a simulated star-forming
-region, it raises the total surface density from \add{$0.66$ to $0.92$}. Masses of cores can therefore be measured on corrected
-images, instead of fitting a single modified blackbody to their integrated fluxes, which suffers from the same bias
-\citep{Menshchikov2016}. This application will be presented in a forthcoming paper. Applied within \emph{hires} to its coarse fits,
-the correction also largely removes the broadening of unresolved and partially resolved structures: on the simulated region, the
-widths of barely resolved cores are recovered to $1.03$ of the truth instead of \add{$1.24$}. The corrected temperatures exceed the
-mass-weighted temperatures of the models by only $0.3$\,K over the footprints of cores and $0.5$\,K over the profiles of filaments,
-instead of up to $2.4$\,K for the fitted ones.}
+region, it raises the total surface density from $0.66$ to $0.92$. Masses of cores can therefore be measured on corrected images,
+instead of fitting a single modified blackbody to their integrated fluxes, which suffers from the same bias
+\citep{Menshchikov2016}. Applied within \emph{hires} to its coarse fits, the correction also largely removes the broadening of
+unresolved and partially resolved structures: on the simulated region, the widths of barely resolved cores are recovered to $1.03$
+of the truth instead of $1.24$. The corrected temperatures overestimate the mass-weighted temperatures of the models by only
+$0.3$\,K over the footprints of cores and $0.5$\,K over the profiles of filaments, instead of up to $2.4$\,K for the fitted ones.
 
-\add{The centers of cores and the crests of filaments remain underestimated by $15$\% in the median and by $6$--$22$\%,
-respectively, because they are colder than uniform structures with the same surface density. Structures superposed on a cloud are
-under-corrected where the cloud is tenuous and over-corrected where it is dense, by at most about $10$\% for the flanks of filaments
-in a cloud like \object{Aquila}. After the correction, the median core mass is underestimated by only $5$\%, less than the error
-from a core footprint whose radius is misjudged by a quarter ($-17$\% and $+11$\%).}
+The centers of cores and the crests of filaments remain underestimated by $15$\% in the median and by $6$--$22$\%, respectively,
+because they are colder than the uniform structures with the same $\Sigma$ on which the correction is based. Structures embedded in
+a cloud are under-corrected where the cloud is tenuous and over-corrected where it is dense, by at most $10$\% for the flanks of
+filaments in a cloud like \object{Aquila}. After the correction, the median core mass is underestimated by only $5$\%, less than
+the error from a core footprint whose radius is misjudged by a quarter ($-17$\% and $+11$\%).
 
-\add{In a dense part of \object{Aquila} ($G_0 \approx 33$), the correction raises the total surface density by a factor of $1.89$,
-and the corrected temperatures, consistent with the corrected surface densities at the same resolution, have a median of $12.2$\,K
-instead of $15.0$\,K. The errors of the method itself are about $20$\% in diffuse material and $25$\% in dense structures. With the
+In a dense part of \object{Aquila} ($G_0 \approx 33$), the correction raises the total surface density by a factor of $1.89$, and
+the corrected temperatures, consistent with the corrected $\Sigma$ at the same resolution, have a median of $12.2$\,K instead of
+$15.0$\,K. The errors of the method itself are ${\sim}20$\% in diffuse material and ${\sim}25$\% in dense structures. With the
 uncertainties of the radiation field, of the floor temperature $T_{\rm min}$, and of the calibration, which was made only for $G_0
-= 10$ on the diffuse cloud, the uncertainties of corrected surface densities are about $30$\% and $50$\%, and those of corrected
-temperatures about $2$\,K (Appendix~\ref{sec:accuracy}). The uncertainty of the dust opacity adds another factor of about
-$1.5$--$2$.}
+= 10$ on the diffuse cloud, the uncertainties of corrected surface densities are ${\sim}30$\% and ${\sim}50$\%, and those of
+corrected temperatures ${\sim}2$\,K (Appendix~\ref{sec:accuracy}). The uncertainty of the dust opacity adds another factor of
+${\sim}1.5$--$2$.
 
 \begin{acknowledgements}
 The images of the molecular clouds used in this work were downloaded from the \textit{Herschel} Science
@@ -1559,7 +1565,7 @@ $52$\% and $128$\%.}
 
 \add{The factors of the two finer fits are up to about $2.5$ times those of the coarsest fit (Fig.~\ref{fig:hiresfits}a), and they
 vary from pixel to pixel with the noise of the fitted temperatures, which they would amplify in the differences of
-Eq.~(\ref{eq:hirescorr}). Three steps prevent this. First, the temperatures $\mathcal{T}_{n}$ are filtered over one beam, with a
+Eq.~(\ref{eq:hirescorr}). Three steps prevent this. First, the temperatures $\Tim_{n}$ are filtered over one beam, with a
 median and then a mean filter, and their differences from the fitted ones, averaged within $0.75$ beam, are restored where they are
 significant, with the weights of Eq.~(\ref{eq:blend}); noise of single pixels is removed, whereas real temperature structures, such
 as cold centers of barely resolved cores, are kept. Second, the differential term $\Delta_{n}$ of each finer fit is blended with the
