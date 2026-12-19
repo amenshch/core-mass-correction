@@ -1116,8 +1116,12 @@ def fig_field_errors(table="field_factor_errors.txt", laws="laws_refit.txt", out
     p = np.loadtxt(laws)
     sx = np.geomspace(1.0e19, 1.0e24, 400)
 
-    for k, (g0, tmin, tmax, sstar, gam) in enumerate(p[:, :5]):
+    for k in reversed(range(len(p))):
+        g0, tmin, tmax, sstar, gam = p[k, :5]
         a1.plot(sx, tmin + (tmax - tmin) * (1.0 + sx / sstar) ** (-gam), "-", color=colors[k], lw=1.0, label=r"$%g$" % g0)
+    
+##    for k, (g0, tmin, tmax, sstar, gam) in enumerate(p[:, :5]):
+##        a1.plot(sx, tmin + (tmax - tmin) * (1.0 + sx / sstar) ** (-gam), "-", color=colors[k], lw=1.0, label=r"$%g$" % g0)
 
     a1.plot(sx, law(sx), "--", color="black", lw=1.0, label=r"Eq. (5)")
     a1.set_xscale("log")
@@ -1277,11 +1281,14 @@ def fig_hiresfits(gdir=os.path.join(REPO, "data", "gfield"), out="fig_hiresfits.
     b.set_ylabel(r"Field factor $g\,(\Sigma_{\rm F},\! G_0)$", fontsize=7.7, labelpad=1.5)
     b.legend(handles=hand, loc="upper left", **LEG)
 
-    for ax, t in ((a, "a"), (b, "b")):
-        ax.tick_params(labelsize=7.7)
-        ax.set_box_aspect(1.0 / 1.25)
-        ax.text(0.96, 0.05, t, transform=ax.transAxes, ha="right", va="bottom", fontsize=FS_TITLE)
-        shift_top_labels(ax)
+    shift_top_labels(a, 0.2)
+    shift_top_labels(b, 0.2)
+
+#    for ax, t in ((a, "a"), (b, "b")):
+#        ax.tick_params(labelsize=7.7)
+#        ax.set_box_aspect(1.0 / 1.25)
+#        ax.text(0.96, 0.05, t, transform=ax.transAxes, ha="right", va="bottom", fontsize=FS_TITLE)
+#        shift_top_labels(ax)
 
     fig.tight_layout(pad=0, w_pad=1.5)
     fig.savefig(out)
@@ -2501,10 +2508,10 @@ if __name__ == "__main__":
 #    fig_aquila()
 #    fig_cube3d()
 #    fig_cube()           #   fig_cube_tall()
-    fig_cube3d_half()
-    fig_cube_slices()
+#    fig_cube3d_half()
+#    fig_cube_slices()
 #    fig_angular()
 #    fig_superposition()
-#    fig_field_errors()  #   fig_field_errors_tall()
+    fig_field_errors()  #   fig_field_errors_tall()
 #    fig_mixing()
 #    fig_footprint()
