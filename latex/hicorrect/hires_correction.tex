@@ -373,9 +373,11 @@ derivation has no free parameters.
 
 Calculating $f$ requires a model of the distribution of the material along the line of sight. Two bodies of uniform density with
 the same surface density $\Sigma$ were adopted: a sphere, seen through its center, and a plane-parallel layer, seen along its
-normal. Each line of sight was divided into short segments. The position of a segment is given by $u$, which is the fraction of
-$\Sigma$ that lies in front of it, from $u = 0$ at the near surface to $u = 1$ at the far surface. The factor was computed in five
-steps (Fig.~\ref{fig:method}), separately for each line of sight.
+normal. The uniform density ignores the unknown density distributions of the observed structures, so the correction needs no
+additional parameters and applies to any structure; its dependence on the density distribution is weak (Sect.~\ref{sec:orient}).
+Each line of sight was divided into short segments. The position of a segment is given by $u$, which is the fraction of $\Sigma$
+that lies in front of it, from $u = 0$ at the near surface to $u = 1$ at the far surface. The factor was computed in five steps
+(Fig.~\ref{fig:method}), separately for each line of sight.
 
 (1) The effective attenuating column $\Sigma_{\rm A}$ of every segment was computed from Eq.~(\ref{eq:seff}), separately for the
 sphere and the layer. The two values were averaged for each segment (for the reason given in Sect.~\ref{sec:orient}), which yields
@@ -670,10 +672,10 @@ computes the analytic factor $f$ (Sect.~\ref{sec:factor}) for the specified wave
 combines $f$ with the calibration on the model cloud (Sect.~\ref{sec:diffuse}), which is available for $7$ sets: $160$--$500${\um}
 with the standard or equal weights, $250$--$500${\um}, $100$--$500${\um}, and $70$--$500${\um}, as well as $160$--$350$ and
 $160$--$250${\um} with the standard weights, used in the coarse fits of \emph{hires} (Sect.~\ref{sec:apply}). The field factor was
-measured with the standard set and the two finer-resolution fits of \emph{hires} (Appendix~\ref{app:hirescal}). For $160$--$500$ and
-$250$--$500${\um} it is accurate to within $5$\% in fields $G_0 \lesssim 50$ and to within $16$\% in the strongest fields. For sets
-that include $70$ or $100${\um}, the error reaches $17$\%. The effects of noise and of calibration errors are discussed in
-Appendix~\ref{sec:calerr}.
+measured with the standard set ($160$--$500${\um} with the standard weights) and the two finer-resolution fits of \emph{hires}
+(Appendix~\ref{app:hirescal}). For $160$--$500$ and $250$--$500${\um} it is accurate to within $5$\% in fields $G_0 \lesssim 50$
+and to within $16$\% in the strongest fields. For sets that include $70$ or $100${\um}, the error reaches $17$\%. The effects of
+noise and of calibration errors are discussed in Appendix~\ref{sec:calerr}.
 
 % =====================================================================
 
@@ -1387,15 +1389,17 @@ overestimated at the highest surface densities in the strongest fields.
 %%%%% 4.7 (Sect. 7) are the differences of the 'without g' values of the fields one or two steps from G_0 = 10 from those at
 %%%%% G_0 = 10. The decomposition of g is from analytic_g.py and scale_test.py with hicorrect2.py.
 %%%%% -----------------------------------------------------------------------------------------------------------------------------
-\centering \includegraphics[width=0.92\textwidth]{fig_field_errors.pdf} \caption{Temperature relations and errors of the correction
-for the grid of radiation fields. \emph{Left}: The relation $T(\Sigma_{\rm A})$ of Eq.~(\ref{eq:law}) refitted for each field
-strength $G_0$, compared with the adopted relation for $G_0 = 10$ (dashed line). \emph{Right}: Relative errors of the corrected
-surface density against $G_0$ in four ranges of the fitted surface density $\Sigma_{\rm F}$ (medians over the pixels of each
-range), for $f_{G_0}$ of Eq.~(\ref{eq:factorg0}) without the field factor ($g = 1$, dotted lines) and with $g$ of all $9$ fields
-(solid lines). Each circle on the dashed lines is a test leaving out the models of that $G_0$, with $g$ interpolated in $\log G_0$
-between the two neighboring $G_0$; such tests are impossible for the lowest and highest $G_0$ and for $G_0 = 10$, used for the
-calibration (vertical dotted line).}
-\label{fig:fielderr} \end{figure*}
+\centering
+\includegraphics[width=0.92\textwidth]{fig_field_errors.pdf}
+\caption{Temperature relations and errors of the correction for the grid of radiation fields. \emph{Left}: The relation
+$T(\Sigma_{\rm A})$ of Eq.~(\ref{eq:law}) refitted for each field strength $G_0$, compared with the adopted relation for $G_0 = 10$
+(dashed line). \emph{Right}: Relative errors of the corrected surface density against $G_0$ in four ranges of the fitted surface
+density $\Sigma_{\rm F}$ (medians over the pixels of each range), for $f_{G_0}$ of Eq.~(\ref{eq:factorg0}) without the field factor
+($g = 1$, dotted lines) and with $g$ of all $9$ fields (solid lines). Each circle on the dashed lines is a test leaving out the
+models of that $G_0$, with $g$ interpolated in $\log G_0$ between the two neighboring $G_0$; such tests are impossible for the
+lowest and highest $G_0$ and for $G_0 = 10$, used for the calibration (vertical dotted line).}
+\label{fig:fielderr}
+\end{figure*}
 
 \subsection{Calculation and tests of the field factor $g$}
 \label{app:fieldR}
@@ -1502,86 +1506,88 @@ at $13.5{\arcsec}$, and the estimate is $2.8$ instead of $3.2$, a difference wit
 \section{Correction within \emph{hires}}
 \label{app:hires}
 
-\begin{figure*}
-\centering
-\includegraphics[width=0.92\textwidth]{fig_hiresfits.pdf}
-\caption{\add{Correction factors of the three fits of \emph{hires}, at $160$--$250${\um} ($O = 18.2{\arcsec}$), $160$--$350${\um}
-($24.9{\arcsec}$), and $160$--$500${\um} ($36.3{\arcsec}$), against the fitted surface density $\Sigma_{\rm F}$. {\emph{Left}}: the
-adopted factors for $G_0 = 10$ (solid), the factors of uniform bodies and the diffuse cloud for the two finer-resolution fits (dashed), and
-the factors required by the radiative transfer models of the grid (dots; pixels binned in the true surface density, bins of at
-least $200$ pixels). (\emph{Right}): the field factors $g$ of the three fits for $G_0 = 47.1$ (solid), $482.5$ (dashed), and $0.98$
-(dotted).}}
-\label{fig:hiresfits}
-\end{figure*}
-
 \subsection{Calibration of the finer-resolution fits}
 \label{app:hirescal}
 
-Above about $5{\times}10^{21}$\,cm$^{-2}$, the factors of the two finer-resolution fits of \emph{hires} (Sect.~\ref{sec:apply}) were
-calibrated on the radiative transfer models of the grid (Sect.~\ref{sec:modcores}), because without the $500${\um} waveband, and
-even more without the $350${\um} one, the fitted surface density of dense material depends strongly on the distribution of
-temperatures along the line of sight, which uniform bodies do not represent well. At $160$--$250${\um}, the cold interior of a
-dense uniform body contributes little to the intensities, so its $\Sigma_{\rm F}$ rises slowly with the true $\Sigma$ and its
-factor grows steeply. The models of the grid give higher $\Sigma_{\rm F}$ for the same true $\Sigma$, because part of their
+\begin{figure*}[ht!]
+\centering
+\includegraphics[width=0.92\textwidth]{fig_hiresfits.pdf}
+\caption{Correction factors of the three fits of \emph{hires}, at $160$--$250${\um} ($O = 18.2{\arcsec}$), $160$--$350${\um}
+($24.9{\arcsec}$), and $160$--$500${\um} ($36.3{\arcsec}$), against the fitted surface density $\Sigma_{\rm F}$. {\emph{Left}}: The
+adopted factors for $G_0 = 10$ (solid), the factors of uniform bodies and the diffuse cloud for the two finer-resolution fits
+(dashed), and the factors required by the radiative transfer models of the grid (dots; pixels binned in the true surface density,
+bins of at least $2000$ pixels). \emph{Right}: The field factors $g$ of the three fits for $G_0 = 47.1$ (solid), $482.5$ (dashed),
+and $0.98$ (dotted).}
+\label{fig:hiresfits}
+\end{figure*}
+
+Above about $5{\times}10^{21}$\,cm$^{-2}$, the factors of the two finer-resolution fits of \emph{hires} (Sect.~\ref{sec:apply})
+were calibrated on the radiative transfer models of the grid (Sect.~\ref{sec:modcores}). This is because the surface density of
+dense material fitted without the $500${\um} waveband, and even more without the $350${\um} one, depends strongly on the
+distribution of temperatures along the line of sight, which uniform bodies do not represent well. At $160$--$250${\um}, the cold
+interior of a dense uniform body contributes little to the intensities, so its $\Sigma_{\rm F}$ rises slowly with the true $\Sigma$
+and its factor grows steeply. The models of the grid give higher $\Sigma_{\rm F}$ for the same true $\Sigma$, because part of their
 material lies in warmer, less shielded regions. They therefore require smaller factors: the relation of uniform bodies
 overestimates them by up to $30$\% above $10^{22}$\,cm$^{-2}$ for $160$--$250${\um}, whereas for $160$--$500${\um} it agrees with
-the models within a few percent up to $2.5{\times}10^{22}$\,cm$^{-2}$ (Fig.~\ref{fig:hiresfits}). The factors of the finer-resolution fits
-therefore change smoothly from $5{\times}10^{21}$ up to $10^{22}$\,cm$^{-2}$ to the factors that the models of the grid require at
-$G_0 = 10$, obtained as for the field factor (Sect.~\ref{sec:g0corr}): the mean logarithms of the required factor and of
-$\Sigma_{\rm F}$ in bins of the true surface density, at the resolution of each fit. Above $2.5{\times}10^{22}$\,cm$^{-2}$, the
-factors are held at their maximum. The field factors $g$ of the finer-resolution fits were measured in the same way as that of the standard
-set (Appendix~\ref{app:fieldR}). They depend much more strongly on the field (Fig.~\ref{fig:hiresfits}): at $G_0 = 47$, the factor
-of the fit at $160$--$250${\um} is up to $1.6$ times that at $G_0 = 10$, and that of the standard set up to $1.24$ times.
+the models within a few percent up to $2.5{\times}10^{22}$\,cm$^{-2}$ (Fig.~\ref{fig:hiresfits}). The factors of the
+finer-resolution fits therefore change smoothly, between $5{\times}10^{21}$ and $10^{22}$\,cm$^{-2}$, from those of the uniform
+bodies to those that the models of the grid require at $G_0 = 10$. The required factors were obtained as for the field factor
+(Appendix~\ref{app:fieldR}), at the resolution of each fit. The factors are held at their maximum, reached at
+$2.5{\times}10^{22}$\,cm$^{-2}$ for $160$--$250${\um} and at $5.7{\times}10^{22}$\,cm$^{-2}$ for $160$--$350${\um}. The field
+factors $g$ of the finer-resolution fits were measured in the same way as that of the standard set (Appendix~\ref{app:fieldR}).
+They depend much more strongly on the field: at $G_0 = 47$, the factor of the fit at $160$--$250${\um} is up to $1.6$ times that at
+$G_0 = 10$ (Fig.~\ref{fig:hiresfits}), and that of the standard set of wavebands up to $1.24$ times (Fig.~\ref{fig:fieldfactor}).
 
-\add{These field factors were derived from the images of the grid of each field at the resolutions of those fits ($18.2$ and
+These field factors were derived from the images of the grid of each field at the resolutions of those fits ($18.2$ and
 $24.9{\arcsec}$), with the true surface density convolved to the same resolution and the temperatures that \emph{hires} fits there.
 Applied to the fit at $160$--$500${\um} at $36.3{\arcsec}$, the same derivation reproduces the field factor of the standard set
 within $1$\% over most of its range and within $3$\% everywhere. With their own field factors and the factors calibrated on the
 models, the median errors of the corrected surface densities of the grid pixels in all fields are within ${-}3$ to $7$\% for
 $160$--$350${\um} and ${-}11$ to $17$\% for $160$--$250${\um}, where the largest error comes from holding the factor at its maximum
-above $2.5{\times}10^{22}$\,cm$^{-2}$. With the field factor of the standard set and the factors of uniform bodies, they were up to
-$52$\% and $128$\%.}
+above $2.5{\times}10^{22}$\,cm$^{-2}$. Without this calibration, with the factors of the uniform bodies and the diffuse cloud and
+the field factor of the standard set, they were up to $52$\% and $128$\%.
 
-\subsection{\add{Noise of the correction factors}}
+\subsection{Noise suppression in the finer-resolution fits}
 \label{app:hiresnoise}
 %%%%% -----------------------------------------------------------------------------------------------------------------------------
 %%%%% NUMBERS (2026-12-11): Aquila images of the final improved hires (Sect. 6 comment): pixel-scale noise = 1.4826 MAD of the
 %%%%% image minus its 7x7 median filter, over the faintest 40% of the uncorrected image within the valid area eroded by 5 pixels
-%%%%% (145444 pixels), relative to the median there: corrected 0.88%, uncorrected 0.76% (faintest 20%: 0.90% and 0.78%). Without blending and ratio filter: the
+%%%%% (145444 pixels), relative to the median there: corrected 0.88%, uncorrected 0.76% (faintest 20%: 0.90% and 0.78%). Without 
+%%%%% blending and ratio filter: the
 %%%%% Python reconstruction of 7 December (/tmp/hx/noisy_sim.py), 2.72% against 0.96% uncorrected in its own measure (ratio 2.8).
 %%%%% -----------------------------------------------------------------------------------------------------------------------------
 
-\add{The factors of the two finer-resolution fits are up to about $2.5$ times those of the coarsest fit (Fig.~\ref{fig:hiresfits}), and they
-vary from pixel to pixel with the noise of the fitted temperatures, which they would amplify in the differences of
-Eq.~(\ref{eq:hirescorr}). Three steps prevent this. First, the temperatures $\Tim_{n}$ are filtered over one beam, with a
-median and then a mean filter, and their differences from the fitted ones, averaged within $0.75$ beam, are restored where they are
-significant, with the weights of Eq.~(\ref{eq:blend}); noise of single pixels is removed, whereas real temperature structures, such
-as cold centers of barely resolved cores, are kept. Second, the differential term $\Delta_{n}$ of each finer-resolution image is blended with the
-same term $\Delta_{36.3}$ corrected with the factors of the coarsest fit,
-\begin{equation}
-  \Delta = \Delta_{36.3} + w\,(\Delta_{n} - \Delta_{36.3}),
-\label{eq:blend}
-\end{equation}
-where the weight $w$ grows linearly from $0$ to $1$ as the absolute value of the uncorrected term $\Delta_{\rm U}$, averaged within
-$0.75$ beam to suppress the noise of single pixels, grows from $3\sigma_{\rm U}$ to $6\sigma_{\rm U}$. The noise $\sigma_{\rm U}$ is
-the standard deviation of the pixel-scale residual of $\Delta_{\rm U}$ (its difference from the average), estimated from the median
-of the absolute deviations over the fainter half of the observed area, which for Gaussian noise is $0.6745\,\sigma_{\rm U}$. The
-residual, unlike $\Delta_{\rm U}$ itself, contains little of the faint structures of the cloud, so that the results hardly depend
-on the extent of the image. Significant structures thus keep the factors of their own fits, whereas the noise gets the smoother
-factors of the coarsest fit. Third, the ratio of the corrected to the uncorrected image is limited to at least $1$ (all factors
-exceed $1$), which prevents the correction from deepening artificial depressions of the fitted surface densities near bright peaks,
-and it is filtered with a median over $3{\times}3$ pixels, which removes the remaining spikes of one or two pixels. In the images of
-\object{Aquila} (Sect.~\ref{sec:aquila}), the pixel noise in the faintest $40$\% of the image is then $\add{0.9}$\% of the
-corrected surface density, compared with $\add{0.8}$\% without the correction, whereas without the last two steps a
-reconstruction of \emph{hires} in Python gives nearly $3$ times the noise of the uncorrected image. In Aquila fields from
-$625{\times}625$ pixels to the entire map, the correction factors differ by less than about $6$\%. On the simulated
-star-forming region with noise added at levels up to four times that of \object{Aquila}, lower thresholds left more noise, and
-higher ones broadened the barely resolved cores again. Next to very bright peaks, the fits of noisy images may give negative
-terms that would make the surface densities negative, also without the correction. Each term is therefore limited from below to
-${-}0.75$ times the surface density accumulated from the coarser resolutions, which leaves other pixels practically unchanged.}
+The correction factors of the two finer-resolution fits are up to about $2.5$ times those of the coarsest fit
+(Fig.~\ref{fig:hiresfits}), and they vary from pixel to pixel with the noise of the fitted temperatures, which they would amplify
+in the differential terms built from the images of Eq.~(\ref{eq:hirescorr}). Three steps prevent this.
+
+(1) The temperatures $\Tim_{\!n}$ of Eq.~(\ref{eq:hirescorr}) are filtered over $O_{n}$, with a median and then a mean filter, and
+their differences from the fitted ones, averaged within a radius of $0.75\,O_{n}$, are restored where they are significant, with
+the weights of step (2) below. This removes the noise of single pixels but keeps real temperature structures, such as cold centers
+of barely resolved cores.
+
+(2) Each differential term $\Delta$ derived with the temperatures $\Tim_{\!n}$ of a finer-resolution fit ($n = 1, 2$) is replaced
+by $\Delta_{3} + w\,(\Delta - \Delta_{3})$, where $\Delta_{3}$ is the same term built from the images corrected with the factors
+$\mathcal{F}_{3}$ of the coarsest fit ($O_{3} = 36.3{\arcsec}$), before \emph{hires} sums the terms. The weight $w$ grows linearly
+from $0$ to $1$ as $\langle\Delta_{\rm U}\rangle$ grows from $3\sigma_{\rm U}$ to $6\sigma_{\rm U}$, where $\langle\Delta_{\rm
+U}\rangle$ is the same term built from the uncorrected images, averaged within a radius of $0.75\,O_\lambda$, the resolution of the
+waveband of the term, to suppress the noise of single pixels. The noise $\sigma_{\rm U}$ is the standard deviation of the
+pixel-scale residual $\Delta_{\rm U} - \langle\Delta_{\rm U}\rangle$, estimated as $1.4826$ (exact for Gaussian noise) times its
+median absolute deviation over the fainter half of the observed area. Unlike $\Delta_{\rm U}$, the residual contains little of the
+faint structures of the cloud, so the results hardly depend on the extent of the image. Significant structures thus keep the
+factors of their own fits, whereas pixels dominated by noise get the smoother factors of the coarsest fit.
+
+(3) The ratio of the corrected to the uncorrected image is limited to at least $1$, as all factors exceed $1$, so that the
+correction cannot deepen artificial depressions near bright peaks, and it is filtered with a median over $3{\times}3$ pixels to
+remove the remaining spikes of one or two pixels. Next to very bright peaks, noisy images may give negative terms, with or without
+the correction, so each term is limited from below to ${-}0.75$ times the surface density accumulated from the coarser resolutions,
+which leaves other pixels practically unchanged.
 
 \section{Inadequacy of the observed colors and fitted temperatures for the correction}
 \label{app:onlysigma}
+
+\subsection{Insufficient accuracy of the observed colors}
+\label{app:colors}
 
 \begin{figure*}[ht!]
 \centering
@@ -1594,32 +1600,30 @@ at $160${\um} and $10${\%} at the longer wavebands.}
 \label{fig:mixing}
 \end{figure*}
 
-\subsection{Insufficient accuracy of the observed colors}
-\label{app:colors}
-
+%%%%% NUMBERS (2026-12-21): hicorrect/harvest_grid.py, data/grid/harvest_grid.txt, 2086 nodes of the main grid, central pixel:
+%%%%% rec1 0.66 (0.49-0.87), rec2 0.98 (0.94-1.00), rms 4.72 (1.27-8.50) %, max 12.2 %, (1-rec1)/rms 7.0 (5.8-10.0); residual
+%%%%% signs + - - + at 160/250/350/500 um in 98% of the nodes (medians +3.5, -6.4, -1.7, +5.6 %).
 The temperature structure along a line of sight could, in principle, be measured by fitting more than one component to the observed
-spectrum. Without noise, a free two-temperature fit $160$--$500${\um} recovers $0.96$--$1.00$ of the true surface density $\Sigma$
-at the centers of four models of cores, against $0.62$--$0.91$ for the single-temperature fit. The residuals of the
-single-temperature fit at the centers of these cores, however, are only $1.0$--$5.8$\% (root-mean-square), positive at $160$ and
-$500${\um} and negative at $250$ and $350${\um}, as for the uniform layers in Fig.~\ref{fig:mixing}. For each core, the
-underestimation of $\Sigma$ is larger by factors $6.6$--$8.9$ than the root-mean-square residual, so any method that infers it from
-the colors amplifies the photometric errors by that factor. The residual pattern is below the calibration uncertainties
-(Fig.~\ref{fig:mixing}). The correction must therefore be
-calibrated on models in which the answer is known.
+spectrum. Without noise, a two-temperature fit (with two surface densities) at $160$--$500${\um} recovers $0.98$ of the true
+surface density at the centers of the cores of the grid, against $0.66$ for the single-temperature fit (medians). However, the
+residuals of the latter are only ${\sim}5$\% (rms), with the same pattern as for the uniform layers in Fig.~\ref{fig:mixing},
+mostly below the calibration uncertainties. The underestimation of $\Sigma$ is ${\sim}7$ times the rms residual, so any method that
+infers it from the colors amplifies the photometric errors by that factor. The correction must therefore be calibrated on models in
+which the answer is known.
 
 \subsection{Ambiguity of the fitted temperatures}
 \label{app:tcorr}
 
-Corrections that also depend on the fitted temperature $T_{\rm F}$ were tested on the radiative transfer models and on the simulated
-star-forming region, but each of them failed in some cases. The reason is that the correction is required not by a pixel, but by the
-material along its line of sight, which may include fluctuations of the diffuse cloud and several overlapping structures, and
-$T_{\rm F}$ does not reveal how that material is distributed. The underestimation of $\Sigma$ depends on how much of the material is
-shielded from the external radiation, hence on the surface densities, shapes, and concentrations of the density enhancements and on
-the radiation field. A deviation of $T_{\rm F}$ of either sign can be caused by a different field, by a superposition of a structure
-and a cloud, or by the central concentration of a structure, which require different, even opposite, changes of the correction
-factor (Fig.~\ref{fig:fieldfactor}, Appendices~\ref{app:concentr} and \ref{app:twocomp}). The grid of radiation fields varies the
-field and the concentrations of the cores, the simulated star-forming region adds a fluctuating cloud and overlapping structures,
-and the fitted temperature of a single pixel cannot distinguish these causes.
+Corrections that, besides $\Sigma_{\rm F}$, depend on the fitted temperature $T_{\rm F}$ were tested on the radiative transfer
+models and on the simulated star-forming region, but each of them failed in some cases. The reason is that the correction is
+required by the material along the line of sight of each pixel, which may include fluctuations of the diffuse cloud and several
+overlapping structures, and $T_{\rm F}$ does not reveal how that material is distributed. The underestimation of $\Sigma$ depends
+on how much of the material is shielded from the external radiation, hence on the surface densities, shapes, and concentrations of
+the density enhancements and on the radiation field. A deviation of $T_{\rm F}$ of either sign can be caused by a different field,
+by a superposition of a structure and a cloud, or by the central concentration of a structure, which require different, even
+opposite, changes of the correction factor (Fig.~\ref{fig:fieldfactor}, Appendices~\ref{app:concentr} and \ref{app:twocomp}). The
+models computed for different field strengths vary $G_0$ and the concentrations of the cores, the simulated star-forming region
+adds a fluctuating cloud and overlapping structures, and the fitted temperature of a single pixel cannot distinguish these causes.
 
 \section{Uncertainties and limitations}
 \label{sec:limits}
@@ -1635,7 +1639,7 @@ and the fitted temperature of a single pixel cannot distinguish these causes.
 \begin{tabular}{lll}
 \hline\hline
 \noalign{\smallskip}
-Quantity\tablefootmark{a,d} & Unc.\tablefootmark{b} & Corr.\tablefootmark{c} \\
+Quantity\tablefootmark{\,a,d} & Unc.\tablefootmark{b} & Corr.\tablefootmark{c} \\
 \noalign{\smallskip}
 \hline
 \noalign{\smallskip}
@@ -1647,18 +1651,22 @@ filament $\Lambda$           & 0.60--0.96        & 0.93--1.01        \\
 filament width $H_{13.5}$    & 1.21--1.65        & 1.15--1.31        \\
 diffuse cloud $\Sigma$       & 0.76              & 0.89 (0.86--0.94) \\
 \noalign{\smallskip}
+\hline
+\noalign{\smallskip}
 \multicolumn{3}{l}{\emph{Method, relative errors}} \\
 core center $\Sigma$         & $-0.46$           & $-0.15$           \\
 filament slope $\alpha_{13.5}$\tablefootmark{e} & ${\ge}{-0.22}$ & ${\pm}0.05$ \\
-filament flanks in a cloud   & --                & \add{$-0.11$ to $0.05$} \\
-superposed structures        & --                & $-0.13$ to $0.21$ \\
-field $G_0 = 0.98$--$483$    & --                & $-0.16$ to $0.02$ \\
-inclined layers (mean)       & --                & $0$--$0.23$       \\
-inclined filaments (mean)    & --                & $0$--$0.08$       \\
+filament flanks in a cloud   & \quad\,\,\,--                & $-0.11$ to $0.05$ \\
+superposed structures        & \quad\,\,\,--                & $-0.13$ to $0.21$ \\
+field $G_0 = 0.98$--$483$    & \quad\,\,\,--                & $-0.16$ to $0.02$ \\
+inclined layers (mean)       & \quad\,\,\,--                & $0$--$0.23$       \\
+inclined filaments (mean)    & \quad\,\,\,--                & $0$--$0.08$       \\
+\noalign{\smallskip}
+\hline
 \noalign{\smallskip}
 \multicolumn{3}{l}{\emph{Parameters and data, relative errors}} \\
-$G_0$ wrong by a factor of $2.2$ & --            & $-0.12$ to $0.12$ \\
-$T_{\rm min}$ wrong by $\pm 1$\,K & --           & $-0.22$ to $0.51$ \\
+$G_0$ wrong by a factor of $2.2$  & \quad\,\,\,--           & $-0.12$ to $0.12$ \\
+$T_{\rm min}$ wrong by $\pm 1$\,K & \quad\,\,\,--           & $-0.22$ to $0.51$ \\
 calibration $10$\% at $500${\um} & 0.16--0.18    & 0.16--0.23        \\
 \noalign{\smallskip}
 \hline
@@ -1666,13 +1674,14 @@ calibration $10$\% at $500${\um} & 0.16--0.18    & 0.16--0.23        \\
 \tablefoot{
 \tablefoottext{a}{Accuracy ratios are derived values divided by true ones. Values are medians over the models, with the 16th and
 84th percentiles in parentheses where available; ranges span the models. The cores are the $1815$ models of the subdivision grid
-($1750$ for $M$), with $\Sigma$ of the center within $3{\arcsec}$; the filaments are the $7$ isolated cylinders ($6$ for $H_{13.5}$,
-whose true value is $48{\arcsec}$). For the diffuse cloud, the range is that between $10^{21}$ and $10^{22}$\,cm$^{-2}$.}
+($1750$ for $M$), with the central values taken as medians within $3{\arcsec}$ of the center; the filaments are the $7$ isolated
+cylinders ($6$ for $H_{13.5}$, whose true value is $48{\arcsec}$). For the diffuse cloud, the range is that between $10^{21}$ and
+$10^{22}$\,cm$^{-2}$.}
 \tablefoottext{b}{Uncorrected: the derived $\Dim_{13.5}$ from \emph{hires}, or a single modified blackbody fit.}
 \tablefoottext{c}{Corrected: the same as (\emph{b}) after the correction of Eq.~(\ref{eq:correction}).}
 \tablefoottext{d}{Measured in Sects.~\ref{sec:valgrid} (cores), \ref{sec:cyl} (filaments), and \ref{sec:sim} (diffuse cloud,
 filament flanks), and in Appendices~\ref{app:twocomp} (superposed structures) and \ref{sec:limits} (other rows).}
-\tablefoottext{e}{Error of the slope, not a relative error: up to $-0.22$ before and within $\pm 0.05$ after the correction.}
+\tablefoottext{e}{Absolute error of the slope.}
 }
 \end{table}
 
@@ -1685,18 +1694,18 @@ Table~\ref{tab:accuracy} collects the accuracies measured on noiseless models, b
 %%%%% dense sqrt(0.15^2+0.21^2) = 0.26 (cloud 0.89, core center -0.15, superposition -0.13 to 0.21). Total adds G0 (0.12),
 %%%%% calibration (0.17, 0.23), and T_min (small below 1e22, up to 0.51 above): ~0.30 and ~0.5.
 %%%%% -----------------------------------------------------------------------------------------------------------------------------
-The errors of the method, with the dust properties and the radiation field known exactly, combine in quadrature the underestimation
-remaining after the correction and the errors caused by superposed structures, and they are ${\sim}20$\% in diffuse material and
-${\sim}25$\% in dense structures. A local $G_0$ that differs from that of the cloud by a factor of ${\sim}2$, the calibration
-uncertainty of \emph{Herschel}, and an error of $1$\,K in $T_{\rm min}$ raise them to realistic errors of ${\sim}30$\% and
-${\sim}50$\%, with the floor as the largest term in dense structures; these correspond to ${\sim}2$\,K in the corrected temperature
-(Eq.~(\ref{eq:sensitivity})). Uncorrected images underestimate $\Sigma$ by $10$--$25$\% in diffuse material and by factors of
-$1.2$--$2.4$ in dense structures, with temperatures overestimated by $1$--$4$\,K. These estimates hold for $G_0 = 0.98$--$483$ and
-for lines of sight without internal heating. In addition, the absolute dust opacity is uncertain by a factor of $1.5$--$2$
-\citep{Roy+2014} and may increase in dense cores \citep{Ossenkopf+Henning1994, Juvela+2015}, and a spectral index of $1.67$ or $2.4$
-instead of $2$ changes the derived core masses by a factor of ${\sim}2$ \citep{Menshchikov2016}.
+With the dust properties and the radiation field known exactly, the errors of the method, ${\sim}20$\% in diffuse material and
+${\sim}25$\% in dense structures, are the quadrature sums of the underestimation remaining after the correction and the errors
+caused by superposed structures. A local $G_0$ that differs by a factor of ${\sim}2$ from the value adopted for the entire cloud,
+the calibration uncertainties of \emph{Herschel}, and an error of $1$\,K in $T_{\rm min}$ raise them to realistic errors of
+${\sim}30$\% and ${\sim}50$\%, with the floor as the largest term in dense structures; these correspond to ${\sim}2$\,K in the
+corrected temperature (Eq.~(\ref{eq:sensitivity})). Uncorrected images underestimate $\Sigma$ by $10$--$25$\% in diffuse material
+and by factors of $1.2$--$2.4$ in dense structures, with temperatures overestimated by $1$--$4$\,K. These estimates are for $G_0 =
+0.98$--$483$ and for lines of sight without internal heating. In addition, the absolute dust opacity is uncertain by a factor of
+$1.5$--$2$ \citep{Roy+2014} and may increase in dense cores \citep{Ossenkopf+Henning1994, Juvela+2015}, and a spectral index of
+$1.67$ or $2.4$ instead of $2$ changes the derived core masses by a factor of ${\sim}2$ \citep{Menshchikov2016}.
 
-\subsection{Errors of core footprints}
+\subsection{Errors of estimated footprints and core masses}
 \label{app:footprint}
 
 In observed images, the footprints of cores estimated by source extraction can be inaccurate. A footprint radius $R$ underestimated
@@ -1729,9 +1738,10 @@ corrected with $\mathcal{F}_{13.5}$ or $\mathcal{F}_{36.3}$, and the images $\Di
 %%%%% The differences are between the dotted lines at G0 = 4.61 and 21.7, or 2.12 and 47.1, and those at G0 = 10.
 %%%%% -----------------------------------------------------------------------------------------------------------------------------
 In \object{Aquila}, the field factor varies by only $\pm 3$\% between the values of $G_0$ at the 16th and 84th percentiles of the
-temperature of the diffuse material (Appendix~\ref{app:fieldest}). A local $G_0$ that differs from that of the cloud by a factor of
-$2.2$ or $4.7$ gives errors of the corrected $\Sigma$ from $-12$ to $12$\% or from $-19$ to $22$\% (Fig.~\ref{fig:fielderr}), and
-the underestimation of $G_0$ by a factor of $3$--$4$ for a cloud rich in filaments lies between these cases.
+temperature of the diffuse material (Appendix~\ref{app:fieldest}). A local $G_0$ higher or lower by a factor of $2.2$ or $4.7$ than
+the value adopted for the entire cloud gives errors of the corrected $\Sigma$ from $-12$ to $12$\% or from $-19$ to $22$\%
+(Fig.~\ref{fig:fielderr}). The underestimation of $G_0$ by a factor of ${\sim}3$ in a cloud rich in filaments
+(Appendix~\ref{app:fieldest}) gives errors between these two ranges.
 
 %%\paragraph{\add{Inclined layers and filaments.}}
 \label{sec:incl}
@@ -1739,20 +1749,20 @@ the underestimation of $G_0$ by a factor of $3$--$4$ for a cloud rich in filamen
 %%%%% -----------------------------------------------------------------------------------------------------------------------------
 %%%%% NUMBERS (2026-10-20): from python/paper_numbers/inclination_errors.py (the adopted factor of hicorrect2.py, G_0 = 10).
 %%%%% -----------------------------------------------------------------------------------------------------------------------------
-A layer or a filament seen at an angle $i$ from its normal or from the perpendicular to its axis has the same temperature profile
-along the line of sight, but $\Sigma$ and $\Sigma_{\rm F}$ larger by $(\cos i)^{-1}$. The required factor does not change, whereas
-the correction applies the factor of a denser structure and overestimates $\Sigma$ by up to $27$\% at $i = 70\degr$. Averaged over
-isotropic orientations, the error is up to $23$\% for layers and $8$\% for filaments, with both maxima between $3.2{\times}10^{21}$
-and $10^{22}$\,cm$^{-2}$ (Fig.~\ref{fig:relation}).
+A plane-parallel layer or a cylindrical filament seen at an angle $i$ from its normal or from the perpendicular to its axis has the
+same temperature profile along the line of sight, but $\Sigma$ and $\Sigma_{\rm F}$ larger by $(\cos i)^{-1}$. The required factor
+does not change, whereas the correction applies the factor of a denser structure and overestimates $\Sigma$ by up to $27$\% at $i =
+70\degr$. Averaged over random orientations, the error is up to $23$\% for layers and $8$\% for filaments, with both maxima between
+$3.2{\times}10^{21}$ and $10^{22}$\,cm$^{-2}$ (Fig.~\ref{fig:relation}).
 
 %%\paragraph{\add{Floor temperature of shielded dust.}}
 \label{sec:floor}
 
-The factor is very sensitive to $T_{\rm min} = 7.0$\,K (Eq.~(\ref{eq:law})). Lowering it by $1$\,K raises the factor by $30$\% at
+The factor is very sensitive to $T_{\rm min} = 7.0$\,K in Eq.~(\ref{eq:law}). Lowering it by $1$\,K raises the factor by $30$\% at
 $10^{22}$\,cm$^{-2}$ and by $51$\% at $3{\times}10^{22}$\,cm$^{-2}$, and raising it by $1$\,K lowers the factor by $13$ and $22$\%.
 The fit constrains $T_{\rm min}$ well (Fig.~\ref{fig:shielding}), other models of prestellar cores give central temperatures of
 $7$--$8$\,K \citep{Evans+2001, Zucconi+2001}, and the adopted error of $1$\,K is comparable to their differences and to the changes
-of $T_{\rm min}$ with the field (Appendix~\ref{app:fieldR}).
+of $T_{\rm min}$ with the field strength (Appendix~\ref{app:fieldR}).
 
 %%\paragraph{\add{Noise and calibration errors.}}
 \label{sec:calerr}
