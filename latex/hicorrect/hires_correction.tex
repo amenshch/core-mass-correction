@@ -529,14 +529,12 @@ $T_{\rm max}/T_{\rm min}$. The correction factor that a line of sight requires t
 (Appendix~\ref{app:field}).
 
 This dependence was measured on the model grid of embedded cores (Sect.~\ref{sec:modcores}) for $9$ field strengths $G_0 =
-0.98$--$483$. For each field, the pixels of all its models were binned in their true surface density. The mean logarithms of the
-required factor and of $\Sigma_{\rm F}$ in each bin give the mean factor as a function of $\Sigma_{\rm F}$
-(Appendix~\ref{app:fieldR}). The ratio of this mean to that at $G_0 = 10$ defines the field factor $g(\Sigma_{\rm F}, G_0)$
-(Fig.~\ref{fig:fieldfactor}). At $\Sigma_{\rm F}> 7.1{\times}10^{22}$\,cm$^{-2}$, the grid contains too few pixels to determine
-$g$, so it was held at its last determined value. Between the radiation fields, $\log g$ is interpolated linearly in $\log G_0$.
-The field factor is close to unity in diffuse material and departs from it most at $\Sigma_{\rm F}\gtrsim 10^{22}$\,cm$^{-2}$. It
-is largest for $G_0 \approx 50$, and in the strongest fields it falls below unity at high $\Sigma_{\rm F}$
-(Fig.~\ref{fig:fieldfactor}).
+0.98$--$483$. The field factor $g(\Sigma_{\rm F}, G_0)$ is the ratio of the mean factor required at $G_0$, as a function of
+$\Sigma_{\rm F}$, to that at $G_0 = 10$ (Fig.~\ref{fig:fieldfactor}; see details in Appendix~\ref{app:fieldR}). At $\Sigma_{\rm F}>
+7.1{\times}10^{22}$\,cm$^{-2}$, the grid contains too few pixels to determine $g$, so it was held at its last determined value.
+Between the radiation fields, $\log g$ is interpolated linearly in $\log G_0$. The field factor is close to unity in diffuse
+material and departs from it most at $\Sigma_{\rm F}\gtrsim 10^{22}$\,cm$^{-2}$. It is largest for $G_0 \approx 50$, and in the
+strongest fields it falls below unity at high $\Sigma_{\rm F}$ (Fig.~\ref{fig:fieldfactor}).
 
 \begin{figure}
 \centering
@@ -1389,62 +1387,58 @@ overestimated at the highest surface densities in the strongest fields.
 %%%%% 4.7 (Sect. 7) are the differences of the 'without g' values of the fields one or two steps from G_0 = 10 from those at
 %%%%% G_0 = 10. The decomposition of g is from analytic_g.py and scale_test.py with hicorrect2.py.
 %%%%% -----------------------------------------------------------------------------------------------------------------------------
-\centering
-\includegraphics[width=0.92\textwidth]{fig_field_errors.pdf}
-\caption{Temperature relations and errors of the correction for the grid of radiation fields. \emph{Left}: The relation
-$T(\Sigma_{\rm A})$ of Eq.~(\ref{eq:law}) refitted for each field strength $G_0$, compared with the adopted relation for $G_0 = 10$
-(dashed line). \emph{Right}: Relative errors of the corrected surface density against $G_0$ in four ranges of the fitted surface
-density $\Sigma_{\rm F}$ (medians over the pixels of each range), for $f_{G_0}$ of Eq.~(\ref{eq:factorg0}) without the field factor
-($g = 1$, dotted lines) and with $g$ of all $9$ fields (solid lines). Each circle on the dashed lines is a test leaving out its
-field, with $g$ interpolated in $\log G_0$ between the two neighboring fields; such tests are impossible for the weakest and
-strongest fields and for the field $G_0 = 10$ of the calibration (vertical dotted line).}
-\label{fig:fielderr}
-\end{figure*}
+\centering \includegraphics[width=0.92\textwidth]{fig_field_errors.pdf} \caption{Temperature relations and errors of the correction
+for the grid of radiation fields. \emph{Left}: The relation $T(\Sigma_{\rm A})$ of Eq.~(\ref{eq:law}) refitted for each field
+strength $G_0$, compared with the adopted relation for $G_0 = 10$ (dashed line). \emph{Right}: Relative errors of the corrected
+surface density against $G_0$ in four ranges of the fitted surface density $\Sigma_{\rm F}$ (medians over the pixels of each
+range), for $f_{G_0}$ of Eq.~(\ref{eq:factorg0}) without the field factor ($g = 1$, dotted lines) and with $g$ of all $9$ fields
+(solid lines). Each circle on the dashed lines is a test leaving out the models of that $G_0$, with $g$ interpolated in $\log G_0$
+between the two neighboring $G_0$; such tests are impossible for the lowest and highest $G_0$ and for $G_0 = 10$, used for the
+calibration (vertical dotted line).}
+\label{fig:fielderr} \end{figure*}
 
-\subsection{Deriving the field factor $g$}
+\subsection{Calculation and tests of the field factor $g$}
 \label{app:fieldR}
 
-Most pixels of a model image show only the uniform envelope, whose true surface density $\Sigma_{\rm env}$ is the same for all
-field strengths. Its fitted $\Sigma_{\rm F}$, however, differs with the strength, so bins of $\Sigma_{\rm F}$ would compare different
-pixels at different strengths. The pixels were therefore binned in their true $\Sigma$, with a width of $0.05$\,dex. The mean
-$\log\Sigma_{\rm F}$ and the mean logarithm of the required factor $\Sigma/\Sigma_{\rm F}$ were computed in each bin. The required
-factor, as a function of $\log\Sigma_{\rm F}$, was smoothed along $\log\Sigma_{\rm F}$ and divided by the same function for $G_0 =
-10$, which gives $g$.
+The field factor $g$ defined in Sect.~\ref{sec:g0corr} was calculated on the models of the grid, which have the same densities for
+all $G_0$. Every pixel therefore has the same true $\Sigma$ for all field strengths, but its fitted $\Sigma_{\rm F}$ differs with
+the strength, and bins of $\Sigma_{\rm F}$ would compare different pixels at different strengths. The pixels were therefore binned
+in their true $\Sigma$, with a width of $0.05$\,dex. The mean $\log\Sigma_{\rm F}$ and the mean logarithm of the required factor
+$\Sigma/\Sigma_{\rm F}$ were computed in each bin. The required factor, as a function of $\log\Sigma_{\rm F}$, was interpolated to
+the tabulated values of $\log\Sigma_{\rm F}$ and divided by the same function for $G_0 = 10$, which gives the field factor $g$.
 
-With the correction factor $f_{G_0}(\Sigma_{\rm F})$ of Eq.~(\ref{eq:factorg0}), which includes the field factor $g$, the errors of
-the corrected $\Sigma$ are within $4$\% of those at $G_0 = 10$ (the errors of the calibration itself) for every $G_0$ and range of
-$\Sigma_{\rm F}$ (Fig.~\ref{fig:fielderr}). This agreement is not an independent test, because $g$ was derived from the same
-models. When a field strength is left out of the calculation of $g$, and $g$ is interpolated for it, the errors of the corrected
-$\Sigma$ at that strength change by up to $6$\% from those with the full $g$ and differ by up to $8$\% from those at $G_0 = 10$.
+With the correction factor $f_{G_0}(\Sigma_{\rm F})$ of Eq.~(\ref{eq:factorg0}) (which includes $g$) the errors of the corrected
+$\Sigma$ are within $4$\% of those at $G_0 = 10$ (the errors of the calibration itself) for every $G_0$ and range of $\Sigma_{\rm
+F}$ (Fig.~\ref{fig:fielderr}). As an independent test, $g$ was recomputed with the models of one field strength left out and
+interpolated to that $G_0$. The errors of the corrected $\Sigma$ at that $G_0$ then differ from those at $G_0 = 10$ by up to $8$\%,
+instead of $4$\% with the full $g$.
 
 The shape of $g(\Sigma_{\rm F}, G_0)$ follows from the changes of the relation $T(\Sigma_{\rm A})$ of Eq.~(\ref{eq:law}), refitted
-on the models of each value of $G_0$ (Fig.~\ref{fig:fielderr}). The constants of the refitted relations are available at the CDS.
-For $G_0 = 10$, they differ from those of Eq.~(\ref{eq:law}), which was fitted to the main grid and the filaments, so only their
-trends with the field strength are discussed here. The temperature $T_{\rm max}$ rises steadily with increasing $G_0$, whereas
-$T_{\rm min}$ stays near $6$--$7$\,K up to $G_0 \approx 20$ and then rises, as the shielded dust is increasingly heated by the
-infrared emission of the warmer dust around it. The contrast $T_{\rm max}/T_{\rm min}$ therefore increases from $2.8$ at the weakest
-strength to about $4$ near $G_0
-\approx 50$--$100$ and then decreases slightly. The higher $T_{\rm max}$ and the steeper decline of $T(\Sigma_{\rm A})$ increase
-the bias and dominate up to $G_0 \approx 50$. The higher $T_{\rm min}$ and the overall warming reduce the underestimation of
-$\Sigma$ at the highest strengths.
-
-The analytic calculation of Sect.~\ref{sec:factor} with the refitted relations reproduces these features only qualitatively (within
-$25$\%) because it assumes a uniform density, whereas the models are centrally concentrated. Therefore, the derived $g(\Sigma_{\rm
-F}, G_0)$, which describes only the change with the field strength and keeps the calibration at $G_0 = 10$ unchanged, was adopted.
+on the models of each value of $G_0$ (Fig.~\ref{fig:fielderr}). The constants of the refitted relations, which give $T(\Sigma_{\rm
+A})$ at other field strengths and may be useful in other applications, are available at the CDS. For $G_0 = 10$, the refitted
+relation lies within $0.3$\,K of that of Eq.~(\ref{eq:law}) up to $\Sigma_{\rm A} = 10^{22}$\,cm$^{-2}$ and within $0.7$\,K above,
+although its constants differ more. Equation~(\ref{eq:law}) was fitted to the larger main grid of core models and to the filaments,
+so only the trends of the refitted constants with the field strength are discussed here. The temperature $T_{\rm max}$ rises
+steadily with increasing $G_0$, whereas $T_{\rm min}$ stays near $6$--$7$\,K up to $G_0 \approx 20$ and then rises, as the shielded
+dust is increasingly heated by the infrared emission of the warmer dust around it. The contrast $T_{\rm max}/T_{\rm min}$ therefore
+increases from $2.8$ in the weakest field to about $4$ near $G_0 \approx 50$--$100$ and then decreases slightly. The higher $T_{\rm
+max}$ and the steeper decline of $T(\Sigma_{\rm A})$ increase the bias and dominate up to $G_0 \approx 50$. The higher $T_{\rm
+min}$ and the overall warming reduce the underestimation of $\Sigma$ in the strongest fields.
 
 \subsection{Estimating the radiation fields of observed clouds}
 \label{app:fieldest}
 
-\add{The field strength of a cloud is estimated by comparing the fitted temperatures of its image with those of the models of the
-grid of radiation fields (Appendix~\ref{sec:grid}), both derived by \emph{hires} at the same resolution, $13.5$ or $36.3{\arcsec}$
-(interpolated between them for other resolutions). For each $G_0$, the median temperature of the model pixels was tabulated in bins
-of $0.2$\,dex of the fitted surface density. Since it rises monotonically with $G_0$, the temperature of each pixel of the cloud is
-converted into $G_0$ by interpolation in its bin. Only the diffuse bins, between $10^{21}$ and $6.31{\times}10^{21}$\,cm$^{-2}$, are
-used. In denser bins, the estimate rises with the surface density in every cloud (in \object{Aquila}, from $20$--$70$ to about $100$
-and above), even in \object{Scorpius}, which has no strong heating source. This is a bias: a dense structure seen through warm
-diffuse material has a higher fitted temperature than an isolated core of the same surface density. The field of a cloud is the
-median of the diffuse bins, weighted by their numbers of pixels (Table~\ref{tab:g0regions}). The utility \emph{hicorrect} applies
-this procedure whenever it is given a temperature image and no field strength.}
+The field strength of a cloud is estimated by comparing the fitted temperatures of its image with those of the grid of models
+computed for different $G_0$ (Appendix~\ref{sec:grid}), both derived by \emph{hires} at the same resolution ($13.5$ or
+$36.3{\arcsec}$; for other resolutions, the model temperatures are interpolated between the two). For each $G_0$, the median
+temperature of the model pixels was tabulated in bins of $0.2$\,dex of the fitted surface density. Since it rises monotonically
+with $G_0$, the temperature of each pixel of the cloud is converted into $G_0$ by interpolation in its bin. Only the diffuse bins,
+between $10^{21}$ and $6.31{\times}10^{21}$\,cm$^{-2}$, are used. In denser bins, the estimate rises with the surface density in
+every cloud, even in \object{Scorpius}, which has no strong heating source. The rise does not reflect a stronger field: a dense
+structure seen through warm diffuse material has a higher fitted temperature than an isolated core of the same surface density
+(Appendix~\ref{app:twocomp}). The resulting $G_0$ of a cloud is the median of the estimates in the diffuse bins, weighted by their
+numbers of pixels (Table~\ref{tab:g0regions}). The utility \emph{hicorrect} applies this procedure whenever it is given a
+temperature image and no field strength.
 
 \begin{table}[ht!]
 \caption{Estimates of $G_0$ for $9$ regions observed with \emph{Herschel}, from the fits of \emph{hires} at $36.3{\arcsec}$.}
@@ -1453,19 +1447,19 @@ this procedure whenever it is given a temperature image and no field strength.}
 \begin{tabular}{lcccc}
 \hline\hline
 \noalign{\smallskip}
-Cloud & $G_{0,16}$\tablefootmark{a} & $G_{0,50}$\tablefootmark{a} & $G_{0,84}$\tablefootmark{a} & Too warm\tablefootmark{b} \\
+Cloud & $G_{0,16}$\tablefootmark{\,a} & $G_{0,50}$\tablefootmark{\,a} & $G_{0,84}$\tablefootmark{\,a} & Too warm\tablefootmark{\,b}\\
 \noalign{\smallskip}
 \hline
 \noalign{\smallskip}
-\object{Taurus}      &\phantom{0}$<$0.98             &\phantom{0} $<$0.98 &\phantom{0} $<$0.98 & \phantom{0}0.0 \\
-\object{California}  &\phantom{0} 4.1                &\phantom{0} 5.7     &\phantom{0} 7.2     & \phantom{0}0.1 \\
-\object{Perseus}     &\phantom{0} 3.3                &\phantom{0} 5.2     &\phantom{0} 6.7     & \phantom{0}0.1 \\
-\object{Scorpius}    &\phantom{0} 6.9                &\phantom{0} 9.2     & 10\phantom{0}      & \phantom{0}0.0 \\
-\object{Orion A}     &\phantom{0} 6.6                & 10\phantom{0}      & 28\phantom{0}      & \phantom{0}2.0 \\
-\object{Ophiuchus}   & 15\phantom{0}                 & 31\phantom{0}      & 54\phantom{0}      & \phantom{0}0.7 \\
-\object{Aquila}      & 26\phantom{0}                 & 33\phantom{0}      & 40\phantom{0}      & \phantom{0}0.4 \\
-\object{W3} \object{W4} \object{W5} & 55\phantom{0}                 & 64\phantom{0}      & 75\phantom{0}      & \phantom{0}1.2 \\
-\object{Cygnus X}    & 210\phantom{0}\phantom{0}     & 260\phantom{0}\phantom{0}     & 330\phantom{0}\phantom{0}     & 24.1           \\
+\object{Taurus}      &\phantom{0}$<$0.98             &\phantom{0} $<$0.98        &\phantom{0} $<$0.98        & \phantom{0}0.0 \\
+\object{California}  &\phantom{0} 4.1                &\phantom{0} 5.7            &\phantom{0} 7.2            & \phantom{0}0.1 \\
+\object{Perseus}     &\phantom{0} 3.3                &\phantom{0} 5.2            &\phantom{0} 6.7            & \phantom{0}0.1 \\
+\object{Scorpius}    &\phantom{0} 6.9                &\phantom{0} 9.2            & 10\phantom{0}             & \phantom{0}0.0 \\
+\object{Orion A}     &\phantom{0} 6.6                & 10\phantom{0}             & 28\phantom{0}             & \phantom{0}2.0 \\
+\object{Ophiuchus}   & 15\phantom{0}                 & 31\phantom{0}             & 54\phantom{0}             & \phantom{0}0.7 \\
+\object{Aquila}      & 26\phantom{0}                 & 33\phantom{0}             & 40\phantom{0}             & \phantom{0}0.4 \\
+\object{W3} \object{W4} \object{W5} & 55\phantom{0}  & 64\phantom{0}             & 75\phantom{0}             & \phantom{0}1.2 \\
+\object{Cygnus X}    & 210\phantom{0}\phantom{0}     & 260\phantom{0}\phantom{0} & 330\phantom{0}\phantom{0} & 24.1 \\
 \noalign{\smallskip}
 \hline
 \end{tabular}
@@ -1474,9 +1468,9 @@ Cloud & $G_{0,16}$\tablefootmark{a} & $G_{0,50}$\tablefootmark{a} & $G_{0,84}$\t
 bins between $10^{21}$ and $6.31{\times}10^{21}$\,cm$^{-2}$ weighted by their pixels (Appendix~\ref{app:fieldest}); $G_{0,50}$ is
 taken as the field of the region. The values preceded by "$<$" are upper limits, below the weakest field
 of the grid, for which the correction uses $G_0 = 0.98$.}
-\tablefoottext{b}{Percentage of the pixels in all bins above $10^{21}$\,cm$^{-2}$ warmer than the models in the strongest field
-of the grid. These pixels lie outside the range of the calibration, heated by protostars or nearby
-massive stars, and are corrected with the same factor $f_{G_0}(\Sigma_{\rm F})$ as all other pixels.}
+\tablefoottext{b}{Percentage of the pixels between $10^{21}$ and $1.6{\times}10^{23}$\,cm$^{-2}$ warmer than the models in the
+strongest field of the grid. These pixels lie outside the range of the calibration, heated by protostars or nearby massive stars,
+and are corrected with the same $f_{G_0}(\Sigma_{\rm F})$ as other pixels.}
 }
 \end{table}
 
@@ -1496,15 +1490,16 @@ massive stars, and are corrected with the same factor $f_{G_0}(\Sigma_{\rm F})$ 
 %%%%% without -g0 estimates the field at 36.3 arcsec with the same table: 2.8 (HIG0 of complete-nosmooth run of 11 December; the
 %%%%% nocrater sky: 3.9 at 36.3 against 4.3 at 13.5 arcsec).
 %%%%% -----------------------------------------------------------------------------------------------------------------------------
-\add{On the simulated region, computed for $G_0 = 10$, the image of the cloud alone gives $G_0 = 8.8$ ($7.3$ and $10.9$ at the 16th
-and 84th percentiles of the temperature), and that of the whole region gives \add{$3.2$ ($1.2$ and $4.8$)}, probably because the
-diffuse bins contain the outer parts of filaments, which are colder than cloud material of the same surface density. The field of a
-cloud rich in filaments may therefore be underestimated by a factor of \add{$2$--$3$}, included in the uncertainties of
-Appendix~\ref{sec:field}. \add{The \emph{hires} method estimates $G_0$ from its fit at $36.3{\arcsec}$, with the model
-temperatures of the same fit. On the simulated region, the diffuse material is about $0.1$\,K colder at this resolution than at
-$13.5{\arcsec}$, and the estimate is $2.8$ instead of $3.2$, a difference within the spread of the estimate ($1.2$--$4.2$).}}
+On the simulated region, computed for $G_0 = 10$, the image of the cloud alone gives $G_0 = 8.8$ ($7.3$ and $10.9$ at the 16th and
+84th percentiles of the temperature), and that of the cloud with its filaments and cores gives $3.2$ ($1.2$ and $4.8$). Most pixels
+of its diffuse bins contain the outer parts of filaments and cores, which lie inside the cloud, are shielded by it from both sides,
+and are therefore colder than the cloud material along the same lines of sight. They lower the fitted temperatures by
+$0.1$--$2$\,K. The field strength of a cloud rich in filaments is therefore underestimated, by a factor of ${\sim}3$ in the
+simulated region (Appendix~\ref{sec:field}). The \emph{hires} method estimates $G_0$ from its fit at $36.3{\arcsec}$, with the
+model temperatures of the same fit. On the simulated region, the diffuse material is about $0.1$\,K colder at this resolution than
+at $13.5{\arcsec}$, and the estimate is $2.8$ instead of $3.2$, a difference within the spread of the estimate.
 
-\section{\add{Correction within \emph{hires}}}
+\section{Correction within \emph{hires}}
 \label{app:hires}
 
 \begin{figure*}
@@ -1519,13 +1514,10 @@ least $200$ pixels). (\emph{Right}): the field factors $g$ of the three fits for
 \label{fig:hiresfits}
 \end{figure*}
 
-\add{This appendix describes the calibration of the two finer fits of \emph{hires} (Sect.~\ref{sec:apply}) and the
-suppression of the noise that their correction factors would add to the images.}
-
-\subsection{\add{Calibration of the finer fits}}
+\subsection{Calibration of the finer fits}
 \label{app:hirescal}
 
-\add{Above about $5{\times}10^{21}$\,cm$^{-2}$, the factors of the two finer fits of \emph{hires} (Sect.~\ref{sec:apply}) were
+Above about $5{\times}10^{21}$\,cm$^{-2}$, the factors of the two finer fits of \emph{hires} (Sect.~\ref{sec:apply}) were
 calibrated on the radiative transfer models of the grid (Sect.~\ref{sec:modcores}), because without the $500${\um} waveband, and
 even more without the $350${\um} one, the fitted surface density of dense material depends strongly on the distribution of
 temperatures along the line of sight, which uniform bodies do not represent well. At $160$--$250${\um}, the cold interior of a
@@ -1533,13 +1525,13 @@ dense uniform body contributes little to the intensities, so its $\Sigma_{\rm F}
 factor grows steeply. The models of the grid give higher $\Sigma_{\rm F}$ for the same true $\Sigma$, because part of their
 material lies in warmer, less shielded regions. They therefore require smaller factors: the relation of uniform bodies
 overestimates them by up to $30$\% above $10^{22}$\,cm$^{-2}$ for $160$--$250${\um}, whereas for $160$--$500${\um} it agrees with
-the models within a few percent up to $2.5{\times}10^{22}$\,cm$^{-2}$ (Fig.~\ref{fig:hiresfits}a). The factors of the finer fits
+the models within a few percent up to $2.5{\times}10^{22}$\,cm$^{-2}$ (Fig.~\ref{fig:hiresfits}). The factors of the finer fits
 therefore change smoothly from $5{\times}10^{21}$ up to $10^{22}$\,cm$^{-2}$ to the factors that the models of the grid require at
 $G_0 = 10$, obtained as for the field factor (Sect.~\ref{sec:g0corr}): the mean logarithms of the required factor and of
 $\Sigma_{\rm F}$ in bins of the true surface density, at the resolution of each fit. Above $2.5{\times}10^{22}$\,cm$^{-2}$, the
 factors are held at their maximum. The field factors $g$ of the finer fits were measured in the same way as that of the standard
-set (Appendix~\ref{app:fieldR}). They depend much more strongly on the field (Fig.~\ref{fig:hiresfits}b): at $G_0 = 47$, the factor
-of the fit at $160$--$250${\um} is up to $1.6$ times that at $G_0 = 10$, and that of the standard set up to $1.24$ times.}
+set (Appendix~\ref{app:fieldR}). They depend much more strongly on the field (Fig.~\ref{fig:hiresfits}): at $G_0 = 47$, the factor
+of the fit at $160$--$250${\um} is up to $1.6$ times that at $G_0 = 10$, and that of the standard set up to $1.24$ times.
 
 \add{These field factors were derived from the images of the grid of each field at the resolutions of those fits ($18.2$ and
 $24.9{\arcsec}$), with the true surface density convolved to the same resolution and the temperatures that \emph{hires} fits there.
@@ -1559,7 +1551,7 @@ $52$\% and $128$\%.}
 %%%%% Python reconstruction of 7 December (/tmp/hx/noisy_sim.py), 2.72% against 0.96% uncorrected in its own measure (ratio 2.8).
 %%%%% -----------------------------------------------------------------------------------------------------------------------------
 
-\add{The factors of the two finer fits are up to about $2.5$ times those of the coarsest fit (Fig.~\ref{fig:hiresfits}a), and they
+\add{The factors of the two finer fits are up to about $2.5$ times those of the coarsest fit (Fig.~\ref{fig:hiresfits}), and they
 vary from pixel to pixel with the noise of the fitted temperatures, which they would amplify in the differences of
 Eq.~(\ref{eq:hirescorr}). Three steps prevent this. First, the temperatures $\Tim_{n}$ are filtered over one beam, with a
 median and then a mean filter, and their differences from the fitted ones, averaged within $0.75$ beam, are restored where they are
