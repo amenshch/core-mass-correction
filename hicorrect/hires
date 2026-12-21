@@ -568,8 +568,9 @@ then
   printlh ' ______________________________________________________________________________'
 
   subdir='+results'
-  subdirc=$subdir'/+compare'
-  \mkdir -p $subdirc
+  \mkdir -p $subdir
+##  subdirc=$subdir'/+compare'
+##  \mkdir -p $subdirc
   printlh; printlh ' ~> DERIVING HIGH-RESOLUTION SURFACE DENSITIES...'
 ##  if [[ $verb != '-verb2' ]]; then printlh; fi
   
@@ -1003,10 +1004,10 @@ then
       if [[ $kind == 'c' ]]; then sfy='.correct'; fi
       if [[ $tcorrect == 'yes' && $kind == 'u' ]]; then lores=$loresdeu; fi
       hiresdeny=$subdir'/hi.surface.density.r'${beam[i]/./p}$sfy
-      ('operate' $hiresdeny \~ $lores -o $subdirc'/hi.surface.density.r'${beam[i]/./p}$sfy'~'${beam[nwaves]/./p} $verb
-       echo $? > .rc) | 'tehi'
-      ('operate' $subdirc'/hi.surface.density.r'${beam[i]/./p}$sfy'~'${beam[nwaves]/./p} x $surfdenmask \
-              -o $subdirc'/hi.surface.density.r'${beam[i]/./p}$sfy'~'${beam[nwaves]/./p} $verb; echo $? > .rc) | 'tehi'
+##      ('operate' $hiresdeny \~ $lores -o $subdirc'/hi.surface.density.r'${beam[i]/./p}$sfy'~'${beam[nwaves]/./p} $verb
+##       echo $? > .rc) | 'tehi'
+##      ('operate' $subdirc'/hi.surface.density.r'${beam[i]/./p}$sfy'~'${beam[nwaves]/./p} x $surfdenmask \
+##              -o $subdirc'/hi.surface.density.r'${beam[i]/./p}$sfy'~'${beam[nwaves]/./p} $verb; echo $? > .rc) | 'tehi'
       hirestemy=$subdir'/hi.temperature.r'${beam[i]/./p}$sfy
       if [[ $kind == 'c' ]]
       then

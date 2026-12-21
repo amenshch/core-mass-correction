@@ -1404,9 +1404,9 @@ strongest fields and for the field $G_0 = 10$ of the calibration (vertical dotte
 \subsection{Deriving the field factor $g$}
 \label{app:fieldR}
 
-Most pixels of a model image show only the uniform envelope, whose true surface density $\Sigma_{\rm env}$ is the same in all
-fields. Its fitted $\Sigma_{\rm F}$, however, differs from field to field, so bins of $\Sigma_{\rm F}$ would compare different
-pixels in different fields. The pixels were therefore binned in their true $\Sigma$, with a width of $0.05$\,dex. The mean
+Most pixels of a model image show only the uniform envelope, whose true surface density $\Sigma_{\rm env}$ is the same for all
+field strengths. Its fitted $\Sigma_{\rm F}$, however, differs with the strength, so bins of $\Sigma_{\rm F}$ would compare different
+pixels at different strengths. The pixels were therefore binned in their true $\Sigma$, with a width of $0.05$\,dex. The mean
 $\log\Sigma_{\rm F}$ and the mean logarithm of the required factor $\Sigma/\Sigma_{\rm F}$ were computed in each bin. The required
 factor, as a function of $\log\Sigma_{\rm F}$, was smoothed along $\log\Sigma_{\rm F}$ and divided by the same function for $G_0 =
 10$, which gives $g$.
@@ -1414,23 +1414,23 @@ factor, as a function of $\log\Sigma_{\rm F}$, was smoothed along $\log\Sigma_{\
 With the correction factor $f_{G_0}(\Sigma_{\rm F})$ of Eq.~(\ref{eq:factorg0}), which includes the field factor $g$, the errors of
 the corrected $\Sigma$ are within $4$\% of those at $G_0 = 10$ (the errors of the calibration itself) for every $G_0$ and range of
 $\Sigma_{\rm F}$ (Fig.~\ref{fig:fielderr}). This agreement is not an independent test, because $g$ was derived from the same
-models. When a field is left out of the calculation of $g$, and $g$ is interpolated for it, the errors of the corrected
-$\Sigma$ in that field change by up to $6$\% from those with the full $g$ and differ by up to $8$\% from those at $G_0 = 10$.
+models. When a field strength is left out of the calculation of $g$, and $g$ is interpolated for it, the errors of the corrected
+$\Sigma$ at that strength change by up to $6$\% from those with the full $g$ and differ by up to $8$\% from those at $G_0 = 10$.
 
 The shape of $g(\Sigma_{\rm F}, G_0)$ follows from the changes of the relation $T(\Sigma_{\rm A})$ of Eq.~(\ref{eq:law}), refitted
 on the models of each value of $G_0$ (Fig.~\ref{fig:fielderr}). The constants of the refitted relations are available at the CDS.
 For $G_0 = 10$, they differ from those of Eq.~(\ref{eq:law}), which was fitted to the main grid and the filaments, so only their
 trends with the field strength are discussed here. The temperature $T_{\rm max}$ rises steadily with increasing $G_0$, whereas
 $T_{\rm min}$ stays near $6$--$7$\,K up to $G_0 \approx 20$ and then rises, as the shielded dust is increasingly heated by the
-infrared emission of the warmer dust around it. The contrast $T_{\rm max}/T_{\rm min}$ therefore increases from $2.8$ in the weakest
-field to about $4$ near $G_0
+infrared emission of the warmer dust around it. The contrast $T_{\rm max}/T_{\rm min}$ therefore increases from $2.8$ at the weakest
+strength to about $4$ near $G_0
 \approx 50$--$100$ and then decreases slightly. The higher $T_{\rm max}$ and the steeper decline of $T(\Sigma_{\rm A})$ increase
 the bias and dominate up to $G_0 \approx 50$. The higher $T_{\rm min}$ and the overall warming reduce the underestimation of
-$\Sigma$ in the strongest fields.
+$\Sigma$ at the highest strengths.
 
 The analytic calculation of Sect.~\ref{sec:factor} with the refitted relations reproduces these features only qualitatively (within
 $25$\%) because it assumes a uniform density, whereas the models are centrally concentrated. Therefore, the derived $g(\Sigma_{\rm
-F}, G_0)$, which describes only the change with the field and keeps the calibration at $G_0 = 10$ unchanged, was adopted.
+F}, G_0)$, which describes only the change with the field strength and keeps the calibration at $G_0 = 10$ unchanged, was adopted.
 
 \subsection{Estimating the radiation fields of observed clouds}
 \label{app:fieldest}
