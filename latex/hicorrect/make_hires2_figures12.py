@@ -1232,7 +1232,7 @@ def fig_hiresfits(gdir=os.path.join(REPO, "data", "gfield"), out="fig_hiresfits.
     (24.9 arcsec), and 160-500 um (36.3 arcsec): the adopted relations of hicorrect (solid), the relations of uniform bodies and
     the diffuse cloud before their dense parts were replaced by the radiative transfer models (dashed, for the first two sets), and
     the models of the grid (circles: the pixels of all models binned in their true surface density, the mean ln f against the mean
-    log10 of the fitted surface density, bins of at least 200 pixels; harvest_gfield.py). (b) The field factor g of each fit for
+    log10 of the fitted surface density, bins of at least 2000 pixels; harvest_gfield.py). (b) The field factor g of each fit for
     three radiation fields, from the tables of hicorrect (make_gfield.py).
     """
 
@@ -1258,7 +1258,7 @@ def fig_hiresfits(gdir=os.path.join(REPO, "data", "gfield"), out="fig_hiresfits.
             a.plot(fit0, f0, "--", color=col, lw=0.75)
         s = name.replace("-", "_")
         n, sx, sf = d10[s + "_n_t"], d10[s + "_sx_t"], d10[s + "_sf_t"]
-        ok = n >= 200
+        ok = n >= 2000      # only well-populated bins (the calibration used bins of >= 200 pixels, weighted by sqrt(n))
         a.plot(10.0 ** (sx[ok] / n[ok]), 10.0 ** (sf[ok] / n[ok]), "o", ms=1.8, mew=0, color=col, alpha=0.8)
     a.set_xscale("log")
     a.set_xlim(1e21, 3.0e23)
@@ -1279,7 +1279,10 @@ def fig_hiresfits(gdir=os.path.join(REPO, "data", "gfield"), out="fig_hiresfits.
     b.set_ylim(0.45, 1.75)
     b.set_xlabel(r"Fitted surface density $\Sigma_{\rm F}$ (cm$^{-2}$)", fontsize=7.7, labelpad=1.5)
     b.set_ylabel(r"Field factor $g\,(\Sigma_{\rm F},\! G_0)$", fontsize=7.7, labelpad=1.5)
-    b.legend(handles=hand, loc="upper left", **LEG)
+    leg = b.legend(handles=hand, loc="upper left", **LEG)
+    b.add_artist(leg)
+    hcol = [matplotlib.lines.Line2D([], [], color=col, linestyle="-", label=lab) for name, waves, key, col, lab in sets]
+    b.legend(handles=hcol, loc="upper right", **LEG)
 
     shift_top_labels(a, 0.2)
     shift_top_labels(b, 0.2)

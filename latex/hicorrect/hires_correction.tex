@@ -623,11 +623,11 @@ $\Tim_{\!n}$, in the base image and in the differential terms of all wavebands, 
 \end{equation}
 The temperatures are not lowered to match the corrected surface densities, because the surface densities derived from the images at
 shorter wavelengths would then rise by much more than $\mathcal{F}_{n}$, as $B_\lambda(T)$ is more sensitive to the temperature
-there. The factors of the two finer fits were calibrated on the radiative transfer models of the grid above
+there. The factors of the two finer-resolution fits ($18.2$ and $24.9{\arcsec}$) were calibrated on the radiative transfer models of the grid above
 $5{\times}10^{21}$\,cm$^{-2}$, and their field factors were measured on the models, because the relations of uniform bodies
-do not hold for these sets of wavebands (Appendix~\ref{app:hires}). The factors of the finer fits are larger than those of the
+do not hold for these sets of wavebands (Appendix~\ref{app:hires}). The factors of the finer-resolution fits are larger than those of the
 coarsest one, and they would amplify the noise of the images. The fitted temperatures are therefore filtered except for their
-significant structures, the factors of the finer fits are applied only to the significant structures of their differential terms,
+significant structures, the factors of the finer-resolution fits are applied only to the significant structures of their differential terms,
 and the ratio of the corrected to the uncorrected image is limited to at least $1$ and filtered over $3{\times}3$ pixels
 (Appendix~\ref{app:hiresnoise}). Unless it is given, $G_0$ is estimated at the coarsest resolution (Appendix~\ref{app:fieldest})
 and used at all three.
@@ -670,7 +670,7 @@ computes the analytic factor $f$ (Sect.~\ref{sec:factor}) for the specified wave
 combines $f$ with the calibration on the model cloud (Sect.~\ref{sec:diffuse}), which is available for $7$ sets: $160$--$500${\um}
 with the standard or equal weights, $250$--$500${\um}, $100$--$500${\um}, and $70$--$500${\um}, as well as $160$--$350$ and
 $160$--$250${\um} with the standard weights, used in the coarse fits of \emph{hires} (Sect.~\ref{sec:apply}). The field factor was
-measured with the standard set and the two finer fits of \emph{hires} (Appendix~\ref{app:hirescal}). For $160$--$500$ and
+measured with the standard set and the two finer-resolution fits of \emph{hires} (Appendix~\ref{app:hirescal}). For $160$--$500$ and
 $250$--$500${\um} it is accurate to within $5$\% in fields $G_0 \lesssim 50$ and to within $16$\% in the strongest fields. For sets
 that include $70$ or $100${\um}, the error reaches $17$\%. The effects of noise and of calibration errors are discussed in
 Appendix~\ref{sec:calerr}.
@@ -757,7 +757,7 @@ the images corrected within \emph{hires} ($\Dim_{13.5{\rm C}}$, Sect.~\ref{sec:a
 %%%%% as in fig_cylinders).
 %%%%% NUMBERS (2026-12-11): columns 'impr.' with the functions of hicorrect/cylinder_table.py on the median profiles of
 %%%%% data/filaments/261005_RT_*_isolated/+hires/+results/hi.surface.density.r13p5.correct.fits (final improved hires of 11
-%%%%% December 2026, patches 0040-0065, complete -g0=10: calibrated finer fits, temperatures at 500 um, no blending or temperature
+%%%%% December 2026, patches 0040-0065, complete -g0=10: calibrated finer-resolution fits, temperatures at 500 um, no blending or temperature
 %%%%% filtering because the models have no noise, ratio filter, term floor). Crest 0.954 0.850 0.841 0.838 0.815 0.830 0.892;
 %%%%% Lambda 1.008 0.966 0.943 0.939 0.927 0.930 0.947; H 53.9 58.6 55.6 56.6 58.9 52.9 88.8; alpha 0.89 0.86 0.84 0.86 0.88 1.01
 %%%%% 0.76. NUMBERS (2026-12-12): orig. and corr. with hicorrect/cylinder_table.py on the uncorrected images
@@ -1507,17 +1507,17 @@ at $13.5{\arcsec}$, and the estimate is $2.8$ instead of $3.2$, a difference wit
 \includegraphics[width=0.92\textwidth]{fig_hiresfits.pdf}
 \caption{\add{Correction factors of the three fits of \emph{hires}, at $160$--$250${\um} ($O = 18.2{\arcsec}$), $160$--$350${\um}
 ($24.9{\arcsec}$), and $160$--$500${\um} ($36.3{\arcsec}$), against the fitted surface density $\Sigma_{\rm F}$. {\emph{Left}}: the
-adopted factors for $G_0 = 10$ (solid), the factors of uniform bodies and the diffuse cloud for the two finer fits (dashed), and
+adopted factors for $G_0 = 10$ (solid), the factors of uniform bodies and the diffuse cloud for the two finer-resolution fits (dashed), and
 the factors required by the radiative transfer models of the grid (dots; pixels binned in the true surface density, bins of at
 least $200$ pixels). (\emph{Right}): the field factors $g$ of the three fits for $G_0 = 47.1$ (solid), $482.5$ (dashed), and $0.98$
 (dotted).}}
 \label{fig:hiresfits}
 \end{figure*}
 
-\subsection{Calibration of the finer fits}
+\subsection{Calibration of the finer-resolution fits}
 \label{app:hirescal}
 
-Above about $5{\times}10^{21}$\,cm$^{-2}$, the factors of the two finer fits of \emph{hires} (Sect.~\ref{sec:apply}) were
+Above about $5{\times}10^{21}$\,cm$^{-2}$, the factors of the two finer-resolution fits of \emph{hires} (Sect.~\ref{sec:apply}) were
 calibrated on the radiative transfer models of the grid (Sect.~\ref{sec:modcores}), because without the $500${\um} waveband, and
 even more without the $350${\um} one, the fitted surface density of dense material depends strongly on the distribution of
 temperatures along the line of sight, which uniform bodies do not represent well. At $160$--$250${\um}, the cold interior of a
@@ -1525,11 +1525,11 @@ dense uniform body contributes little to the intensities, so its $\Sigma_{\rm F}
 factor grows steeply. The models of the grid give higher $\Sigma_{\rm F}$ for the same true $\Sigma$, because part of their
 material lies in warmer, less shielded regions. They therefore require smaller factors: the relation of uniform bodies
 overestimates them by up to $30$\% above $10^{22}$\,cm$^{-2}$ for $160$--$250${\um}, whereas for $160$--$500${\um} it agrees with
-the models within a few percent up to $2.5{\times}10^{22}$\,cm$^{-2}$ (Fig.~\ref{fig:hiresfits}). The factors of the finer fits
+the models within a few percent up to $2.5{\times}10^{22}$\,cm$^{-2}$ (Fig.~\ref{fig:hiresfits}). The factors of the finer-resolution fits
 therefore change smoothly from $5{\times}10^{21}$ up to $10^{22}$\,cm$^{-2}$ to the factors that the models of the grid require at
 $G_0 = 10$, obtained as for the field factor (Sect.~\ref{sec:g0corr}): the mean logarithms of the required factor and of
 $\Sigma_{\rm F}$ in bins of the true surface density, at the resolution of each fit. Above $2.5{\times}10^{22}$\,cm$^{-2}$, the
-factors are held at their maximum. The field factors $g$ of the finer fits were measured in the same way as that of the standard
+factors are held at their maximum. The field factors $g$ of the finer-resolution fits were measured in the same way as that of the standard
 set (Appendix~\ref{app:fieldR}). They depend much more strongly on the field (Fig.~\ref{fig:hiresfits}): at $G_0 = 47$, the factor
 of the fit at $160$--$250${\um} is up to $1.6$ times that at $G_0 = 10$, and that of the standard set up to $1.24$ times.
 
@@ -1551,12 +1551,12 @@ $52$\% and $128$\%.}
 %%%%% Python reconstruction of 7 December (/tmp/hx/noisy_sim.py), 2.72% against 0.96% uncorrected in its own measure (ratio 2.8).
 %%%%% -----------------------------------------------------------------------------------------------------------------------------
 
-\add{The factors of the two finer fits are up to about $2.5$ times those of the coarsest fit (Fig.~\ref{fig:hiresfits}), and they
+\add{The factors of the two finer-resolution fits are up to about $2.5$ times those of the coarsest fit (Fig.~\ref{fig:hiresfits}), and they
 vary from pixel to pixel with the noise of the fitted temperatures, which they would amplify in the differences of
 Eq.~(\ref{eq:hirescorr}). Three steps prevent this. First, the temperatures $\Tim_{n}$ are filtered over one beam, with a
 median and then a mean filter, and their differences from the fitted ones, averaged within $0.75$ beam, are restored where they are
 significant, with the weights of Eq.~(\ref{eq:blend}); noise of single pixels is removed, whereas real temperature structures, such
-as cold centers of barely resolved cores, are kept. Second, the differential term $\Delta_{n}$ of each finer fit is blended with the
+as cold centers of barely resolved cores, are kept. Second, the differential term $\Delta_{n}$ of each finer-resolution image is blended with the
 same term $\Delta_{36.3}$ corrected with the factors of the coarsest fit,
 \begin{equation}
   \Delta = \Delta_{36.3} + w\,(\Delta_{n} - \Delta_{36.3}),
