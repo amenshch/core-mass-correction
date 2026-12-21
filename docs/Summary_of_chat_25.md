@@ -100,9 +100,52 @@ between 13.5 and 36.3" otherwise.
   Appendix F text shortened from ~1130 to ~830 words; Figs. A.1 and A.2 merged into one full-width Fig. A.1; captions of Figs. B.1,
   B.2, C.1, F.1 compressed. Moving Table F.1 to the CDS was rejected (results, not data).
 
-## 7. Pending
+## 7. Continuation (18-22 December): accuracy of T_C, field estimate, appendices
 
-- The user still has to apply the last edits sent on 17-18 December if not yet pushed (Sects. 5.1-5.3 temperature paragraphs,
-  Conclusions sentence, filament paragraph, NUMBERS comments) and the small wording changes discussed at the end (F_36.3 sentence
-  in Sect. 5.1 replaced, footprint sentence split, "1750 models" sentence deleted, "depends on Sigma_F alone").
-- Final read-through; submission when the user decides.
+### 7.1 Accuracy of the corrected temperatures explained
+- T_C - <T> = intrinsic + propagated + residual. Intrinsic: T_B - <T>, where B(T_B) = <B_500(T)> (mass-weighted Planck function;
+  convexity of B). Propagated: from the remaining error eps = Sigma_C/Sigma - 1, B(T_P) = <B>/(1 + eps); linear form
+  dT_C ~ -eps T_C (1 - e^-x)/x, x = T_0/T_C (3.3, 4.5, 6.7 K per unit eps at 10, 12, 15 K; underestimates by ~15% at |eps| = 0.2).
+  Residual: T_C - T_P.
+- Filaments (7 isolated, medians crest/profile): eps -0.19/-0.06, measured +0.83/+0.47, intrinsic +0.22/+0.17, propagated
+  +0.59/+0.22, residual -0.01/+0.10 K. Cores (1815, harvest_tcheck.py extended with 14 columns -> data/grid/tcheck_subdiv2.txt,
+  center/footprint): eps -0.16/-0.02, measured +0.66/+0.29, intrinsic +0.23/+0.15, propagated +0.58/+0.06, residual -0.20/0.00 K;
+  correlation of predicted and measured 0.99. Residual tail at centers of the least resolved cores (no 13.5" information at 500 um).
+- Paper: the temperature results of Sects. 5.1-5.3 moved into two paragraphs of Sect. 5.4, now titled "Remaining errors in D_C and
+  T_C" (macros \Tim and \Timc defined); <T> notation, "overestimate", values by place (footprints/profiles, centers/crests).
+
+### 7.2 Field estimate in clouds rich in filaments (Appendix C.2)
+- The user pushed hi.temperature.r13p5.fits of the cloud-only and the no-crater skies. The no-crater sky has the same cloud: where
+  structures add <2% at 500 um the fitted T are identical; 78% of the diffuse pixels contain outer parts of filaments and cores
+  (shielded by the cloud from both sides), colder by 0.1-2 K (median -0.37 K where they add 10-30%). This lowers G0 from 8.8 to
+  4.3 (no crater) and 3.2 (crater sky). Excluding pixels near structures does not recover 8.8 (the clean pixels are the outskirts,
+  G0 = 2.8). The factor relative to the true G0 = 10 is ~3 (used in Appendices C.2 and F, replacing 2-3 and 3-4).
+- A NUMBERS comment for this test (no-crater vs cloud-only temperatures, 2026-12-21) is still missing in the paper.
+
+### 7.3 Other checks and edits of the appendices
+- hires script (hicorrect/hires) checked: temperature filtering over O_n, dT averaged within 0.75 O_n; term blending for every
+  differential term of waveband lambda derived with T_n (n = 1, 2), averaging radius 0.75 O_lambda (the term's own beam, not O_n);
+  |mean(Delta_U)| is averaged first, then the absolute value; sigma = 1.4826 MAD of the residual Delta_U - mean(Delta_U).
+  Appendix D.2 ("Noise suppression in the finer-resolution fits") rewritten as steps (1)-(3), equation inline, test paragraph
+  deleted. "Finer fits" -> "finer-resolution fits" throughout (defined with 18.2 and 24.9" in Sect. 4.4).
+- Maximum of the adopted factors: 160-250 um at 2.5e22, 160-350 um at 5.7e22, 160-500 um at 3.8e22 cm^-2 (text corrected).
+- Fig. D.1 (make_hires2_figures12.py, fig_hiresfits): waveband legend added to the right panel; model dots only for bins of
+  >= 2000 pixels (the calibration used >= 200 with sqrt(n) weights). A dotted line at 2.5e22 was tried and removed.
+- Appendix E.1: the "four models" numbers were untraceable; replaced by medians over the 2086 main-grid nodes from
+  hicorrect/harvest_grid.py (data/grid/harvest_grid.txt): two-temperature fit 0.98, single fit 0.66, rms residual ~5%, ratio ~7;
+  pattern + - - + in 98% of nodes. In 159 nodes (8%) a second component improves chi^2 by > 9 (the script's docstring says zero).
+  harvest_grid.py fits with uniform relative weights (FIT_ERR = 0.20), fig_mixing with the calibration weights.
+- Appendix C.1 "Calculation and tests of the field factor g": Sect. 4.4 defines g, C.1 calculates and tests it; "field" ->
+  "field strength"; leave-one-out test simplified (8% vs 4%); analytic g paragraph deleted; G0 = 10 refit lies within 0.3 K of
+  Eq. (5) below 1e22 and 0.7 K above; refitted constants at the CDS "may be useful in other applications".
+- Many wording edits (Appendices A-F, captions), Sigma_emb kept (Sigma_E would clash with rho_E), uniform bodies justified in
+  Sect. 4.1 (no additional parameters; weak dependence, Sect. 4.2).
+- Personal sketches sent (not for the paper): two_components_geometry.png, sphere_path_derivation.png (derivation of p(z, psi)).
+- Final push 71e79b5: 21 pages, no undefined references or overfull boxes; the aa class warns of ~403 words in the abstract
+  (user: shorten only if A&A asks).
+
+## 8. Pending
+
+- NUMBERS comment for the field-estimate test of Appendix C.2 (7.2).
+- Optional consistency: "grid of radiation fields" remains in Sect. 2 (definition) and the Fig. C.1 caption.
+- Submission when the user decides.
