@@ -875,10 +875,16 @@ are wider than even the largest beam of its coarse fits and are not broadened by
 
 The simulated star-forming region (Sect.~\ref{sec:modcloud}) imitates a region observed with \emph{Herschel}, with a cloud, $7$
 filaments, and $96$ cores that overlap along the lines of sight. Its image $\Dim_{13.5}$ and that of the same region with the cloud
-alone, both derived with the original \emph{hires}, were corrected with the factors $\mathcal{F}_{13.5}$ and compared with the true
-surface densities at the same resolution.
+alone were corrected with the factors $\mathcal{F}_{13.5}$ and compared with the true surface densities at the same resolution.
 
 %%%%% -----------------------------------------------------------------------------------------------------------------------------
+%%%%% NUMBERS (2026-12-22): Sect. 5.3 and the flanks in Table F.1 from inject/simsky_numbers.py on the uncorrected image of the
+%%%%% improved hires (complete -g0=10), data/simsky/261007_simsky6_RT_enh_cirrdepth=2/hi.surface.density.r13p5.fits, the same as in
+%%%%% Fig. 8. Totals over the whole image: 0.663 uncorrected, 0.917 corrected; cores masked: median 0.900, sums 0.905. Outer rows:
+%%%%% crests -0.138 to -0.198, flanks (15-45 arcsec) -0.041 to -0.132, wings (240 arcsec) -0.082 to -0.154. Central rows: crests
+%%%%% -0.067 to -0.150, flanks (15-45 arcsec) -0.107 to +0.057, profile maximum +0.063. Cloud alone (_cirronly, same hires):
+%%%%% median 0.893 corrected, 0.764 uncorrected; 0.941 at 1e21, 0.861 at 1e22. The block below (2026-12-11) gives the values for
+%%%%% the original hires, no longer used in the text.
 %%%%% NUMBERS (2026-12-11): Sect. 5.3 from inject/simsky_numbers.py (current hicorrect.py, G_0 = 10) on the sky with the cloud
 %%%%% material displaced by the filaments removed (CRATER = True of make_simsky6.py), data/simsky/261007_simsky6_RT_enh_cirrdepth=2:
 %%%%% the uncorrected image of the original hires (complete-nosmooth -g0=10) and simsky6.w40.cores.cores.txt. Totals over the whole
@@ -900,9 +906,9 @@ underestimated by $6$\% at $10^{21}$\,cm$^{-2}$ and by $14$\% at $10^{22}$\,cm$^
 Sect.~\ref{sec:diffuse}, which gives half the weight to the sphere.
 
 In the outer parts of the region, where the cloud has $\Sigma \approx (2$--$5){\times}10^{21}$\,cm$^{-2}$, the crests of the
-filaments are underestimated by $13$--$19$\%, their flanks by $4$--$13$\%, and their outer wings as much as the cloud. In the
+filaments are underestimated by $14$--$20$\%, their flanks by $4$--$13$\%, and their outer wings as much as the cloud. In the
 center, where the cloud reaches $(2$--$3){\times}10^{22}$\,cm$^{-2}$, the flanks of the dense filaments are accurate to within
-${-}11$ and ${+}5$\%. Along the lines of sight through a filament, the filament material replaces the coldest central material of
+${-}11$ and ${+}6$\%. Along the lines of sight through a filament, the filament material replaces the coldest central material of
 the cloud, so the remaining cloud material is warmer than a uniform structure with the same $\Sigma$ and is under-corrected (cf.
 Appendix~\ref{app:arrange}). The background of the filaments in \object{Aquila}, $6{\times}10^{21}$--$10^{22}$\,cm$^{-2}$ as
 estimated by \emph{getsf}, is $2$--$3$ times less dense than this central cloud, so the errors of the filament flanks in such a
@@ -923,8 +929,8 @@ Two kinds of structure cannot be corrected well by a factor that depends on the 
 concentrated structures (Sects.~\ref{sec:valgrid} and \ref{sec:cyl}). For the poorly resolved cores with $H_{13.5} < 27{\arcsec}$
 \citep{Menshchikov+Zhang2026}, half of the grid, the centers remain underestimated by $32$\% in the median and by more than $62$\%
 for one-sixth of them, and they are surrounded by a ring over-corrected by $4$\%, because the beam spreads their cold centers over
-an area of lower $\Sigma$. Their median corrected mass is $0.80$ of the truth, against $1.05$ for the better resolved cores ($0.85$
-and $1.07$ in the images corrected within \emph{hires}). The second is superposed structures of very different temperatures
+an area of lower $\Sigma$. Their median corrected mass is $0.80$ of the truth, against $1.05$ for the better resolved cores. The
+second is superposed structures of very different temperatures
 (Sect.~\ref{sec:sim} and Appendix~\ref{app:tcorr}).
 
 %%%%% -----------------------------------------------------------------------------------------------------------------------------
@@ -1045,7 +1051,7 @@ at the CDS, may also be useful wherever the dust temperatures of externally heat
 
 The correction applies to images at any angular resolution (tested at $O = 8.4$--$36.3{\arcsec}$). On $1815$ models of cores not
 used in the calibration, it raises the median core mass from $0.60$ to $0.95$ of the truth (to $0.99$ in the images corrected
-within \emph{hires}; to $0.80$ for the cores with $H_{13.5} < 27{\arcsec}$); on $7$ isolated filaments, it restores the linear densities to $0.93$--$1.01$; on a simulated star-forming
+within \emph{hires}); on $7$ isolated filaments, it restores the linear densities to $0.93$--$1.01$; on a simulated star-forming
 region, it raises the total $\Sigma$ from $0.66$ to $0.92$. Masses of cores can therefore be measured on corrected images,
 instead of fitting a single modified blackbody to their integrated fluxes, which suffers from the same bias
 \citep{Menshchikov2016}. Applied within \emph{hires} to its coarse fits, the correction also largely removes the broadening of
@@ -1054,10 +1060,11 @@ of the truth instead of $1.24$. The corrected temperatures overestimate the mass
 $0.3$\,K over the footprints of cores and $0.5$\,K over the profiles of filaments, instead of up to $2.4$\,K for the fitted ones.
 
 The centers of cores and the crests of filaments remain underestimated by $15$\% in the median and by $6$--$22$\%, respectively,
-because they are colder than the uniform structures with the same $\Sigma$ on which the correction is based. Structures embedded in
-a cloud are under-corrected where the cloud is tenuous and over-corrected where it is dense, by at most $10$\% for the flanks of
-filaments in a cloud like \object{Aquila}. After the correction, the median core mass is underestimated by only $5$\%, less than
-the error from a core footprint whose radius is misjudged by a quarter ($-17$\% and $+11$\%).
+because they are colder than the uniform structures with the same $\Sigma$ on which the correction is based. The masses of poorly
+resolved cores also remain underestimated. Structures embedded in a cloud are under-corrected where the cloud is tenuous and
+over-corrected where it is dense, by at most $10$\% for the flanks of filaments in a cloud like \object{Aquila}. After the
+correction, the median core mass is underestimated by only $5$\%, less than the error from a core footprint whose radius is
+misjudged by a quarter ($-17$\% and $+11$\%).
 
 In a dense area of \object{Aquila} ($G_0 \approx 33$), the correction raises the total $\Sigma$ by a factor of $1.89$, and
 the corrected temperatures, consistent with the corrected $\Sigma$ at the same resolution, have a median of $12.2$\,K instead of
@@ -1670,7 +1677,7 @@ diffuse cloud $\Sigma$       & 0.76              & 0.89 (0.86--0.94) \\
 \multicolumn{3}{l}{\emph{Method, relative errors}} \\
 core center $\Sigma$         & $-0.46$           & $-0.15$           \\
 filament slope $\alpha_{13.5}$\tablefootmark{e} & ${\ge}{-0.22}$ & ${\pm}0.05$ \\
-filament flanks in a cloud   & \quad\,\,\,--                & $-0.11$ to $0.05$ \\
+filament flanks in a cloud   & \quad\,\,\,--                & $-0.11$ to $0.06$ \\
 superposed structures        & \quad\,\,\,--                & $-0.13$ to $0.21$ \\
 field $G_0 = 0.98$--$483$    & \quad\,\,\,--                & $-0.16$ to $0.02$ \\
 inclined layers (mean)       & \quad\,\,\,--                & $0$--$0.23$       \\
