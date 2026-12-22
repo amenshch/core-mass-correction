@@ -6,8 +6,8 @@ at the resolutions of all observed wavebands, every one of them from the same fi
 correction should work on each of them in the same way. This script verifies that on every node of a grid. For each resolution O
 at which the node has the hires image hi.surface.density.r<O>.fits, it
 
-    corrects the image D_O with the factors F_O = f( D_O ) evaluated on that image, as hicorrect2 does it for G_0 = 10 (the factor
-    of hicorrect2.py without the hold at its maximum, as in validate_calib3.py and Table 1 of the paper);
+    corrects the image D_O with the factors F_O = f( D_O ) evaluated on that image, as hicorrect does it for G_0 = 10 (the factor
+    of hicorrect.py, build_relation_t, the same as in validate_calib3.py and Table 1 of the paper);
 
     takes the true surface density at the same O from nc.surfdens.r<O>x0.rs3p0as.fits where it exists, and otherwise convolves
     nc.surfdens.rs3p0as.fits with a Gaussian beam of FWHM O (at 13.5 arcsec, this convolution is compared with
@@ -22,7 +22,7 @@ at which the node has the hires image hi.surface.density.r<O>.fits, it
 The medians and the 16th and 84th percentiles over the nodes are written for each resolution, and the values of every node to
 <output file>.nodes.txt.
 
-Requires hicorrect2.py in the same directory.
+Requires hicorrect.py in the same directory.
 
 Usage:
 
@@ -37,7 +37,7 @@ from astropy.io import fits
 from scipy import ndimage
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from hicorrect2 import build_relation_t
+from hicorrect import build_relation_t
 
 BANDS = [160.0, 250.0, 350.0, 500.0]
 CFG = ["+hires/+hires.cfg", "+hires.cfg"]
