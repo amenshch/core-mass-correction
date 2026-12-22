@@ -843,11 +843,11 @@ $11$\% (Appendix~\ref{app:footprint}).
 \centering
 \includegraphics[width=\textwidth]{fig_simsky6.pdf}
 \caption{Simulated star-forming region, built from radiative transfer models of a cloud, $7$ filaments, and $96$ cores.
-\emph{Upper}: The true surface density at $O = 13.5{\arcsec}$, the relative error of the corrected surface density, and the same
-for a region that contains the cloud alone. \emph{Lower}: The relative error across each filament, as the median over the outer
-rows of the region, where the cloud is tenuous, and over its central rows, where the cloud is dense. The profiles, with the cores
-masked, are labeled by the surface density $\Sigma_{0}$ on the axis of each filament, and the dashed curves show the cloud alone at
-the same positions.}
+\emph{Upper}: The true surface density at $O = 13.5{\arcsec}$, the relative error of the corrected surface density
+$\mathcal{F}_{13.5}\Dim_{13.5}$, and the same for a region that contains the cloud alone. \emph{Lower}: The relative error across
+each filament, as the median over the outer rows of the region, where the cloud is tenuous, and over its central rows, where the
+cloud is dense. The profiles, with the cores masked, are labeled by the surface density $\Sigma_{0}$ on the axis of each filament,
+and the dashed curves show the cloud alone at the same positions.}
 \label{fig:simsky6}
 \end{figure*}
 
@@ -875,7 +875,8 @@ are wider than even the largest beam of its coarse fits and are not broadened by
 
 The simulated star-forming region (Sect.~\ref{sec:modcloud}) imitates a region observed with \emph{Herschel}, with a cloud, $7$
 filaments, and $96$ cores that overlap along the lines of sight. Its image $\Dim_{13.5}$ and that of the same region with the cloud
-alone were corrected with the factors $\mathcal{F}_{13.5}$ and compared with the true surface densities at the same resolution.
+alone, both derived with the original \emph{hires}, were corrected with the factors $\mathcal{F}_{13.5}$ and compared with the true
+surface densities at the same resolution.
 
 %%%%% -----------------------------------------------------------------------------------------------------------------------------
 %%%%% NUMBERS (2026-12-11): Sect. 5.3 from inject/simsky_numbers.py (current hicorrect.py, G_0 = 10) on the sky with the cloud
@@ -894,7 +895,7 @@ alone were corrected with the factors $\mathcal{F}_{13.5}$ and compared with the
 %%%%% the whole image without masking (recomputed on 2026-11-09 with hicorrect2.py; with the cores masked, 0.968 and 0.663).
 %%%%% -----------------------------------------------------------------------------------------------------------------------------
 Figure~\ref{fig:simsky6} shows the relative error of the corrected surface density over the region, for the cloud alone, and across
-the filaments. The total $\Sigma$ of the region is corrected from $0.66$ to $0.92$ of the truth. The cloud alone remains
+the filaments. The total $\Sigma$ of the region is corrected from \add{$0.66$ to $0.92$} of the truth. The cloud alone remains
 underestimated by $6$\% at $10^{21}$\,cm$^{-2}$ and by $14$\% at $10^{22}$\,cm$^{-2}$, a consequence of the average of
 Sect.~\ref{sec:diffuse}, which gives half the weight to the sphere.
 
@@ -914,13 +915,17 @@ region should be within ${\sim}10$\%.
 %%%%% NUMBERS (2026-12-12): from validate3_finRTlaw_new.txt.nodes.txt (validate_calib3.py, per node), the 926 nodes with a half
 %%%%% radius r_h below 13.5 arcsec, row 'hicorrect, fine': central residual median -0.317 and 16th percentile -0.622, largest
 %%%%% residual of the radial profile within 3 r_h median +0.044 (84th percentile +0.159).
+%%%%% NUMBERS (2026-12-22): from validate3_finRTlaw_new.txt.footprint.txt and .nodes.txt, core mass at the correct footprint, split
+%%%%% at 2 r_h = 27 arcsec: 924 models below, median 0.504 uncorrected, 0.801 'hicorrect, fine', 0.847 'hires, corrected'; 826 models
+%%%%% above, 0.738, 1.054, 1.071 (bins 27-40, 40-60, >60 arcsec: 1.01, 1.04, 1.08 for 'hicorrect, fine').
 %%%%% -----------------------------------------------------------------------------------------------------------------------------
 Two kinds of structure cannot be corrected well by a factor that depends on the surface density alone. The first is the centers of
 concentrated structures (Sects.~\ref{sec:valgrid} and \ref{sec:cyl}). For the poorly resolved cores with $H_{13.5} < 27{\arcsec}$
 \citep{Menshchikov+Zhang2026}, half of the grid, the centers remain underestimated by $32$\% in the median and by more than $62$\%
 for one-sixth of them, and they are surrounded by a ring over-corrected by $4$\%, because the beam spreads their cold centers over
-an area of lower $\Sigma$. The second is superposed structures of very different temperatures (Sect.~\ref{sec:sim} and
-Appendix~\ref{app:tcorr}).
+an area of lower $\Sigma$. Their median corrected mass is $0.80$ of the truth, against $1.05$ for the better resolved cores ($0.85$
+and $1.07$ in the images corrected within \emph{hires}). The second is superposed structures of very different temperatures
+(Sect.~\ref{sec:sim} and Appendix~\ref{app:tcorr}).
 
 %%%%% -----------------------------------------------------------------------------------------------------------------------------
 %%%%% NUMBERS (2026-12-17), moved here from Sects. 5.1-5.3 on 2026-12-18. <T> = (int n T dz)*B / (int n dz)*B at 13.5 arcsec.
@@ -1040,7 +1045,7 @@ at the CDS, may also be useful wherever the dust temperatures of externally heat
 
 The correction applies to images at any angular resolution (tested at $O = 8.4$--$36.3{\arcsec}$). On $1815$ models of cores not
 used in the calibration, it raises the median core mass from $0.60$ to $0.95$ of the truth (to $0.99$ in the images corrected
-within \emph{hires}); on $7$ isolated filaments, it restores the linear densities to $0.93$--$1.01$; on a simulated star-forming
+within \emph{hires}; to $0.80$ for the cores with $H_{13.5} < 27{\arcsec}$); on $7$ isolated filaments, it restores the linear densities to $0.93$--$1.01$; on a simulated star-forming
 region, it raises the total $\Sigma$ from $0.66$ to $0.92$. Masses of cores can therefore be measured on corrected images,
 instead of fitting a single modified blackbody to their integrated fluxes, which suffers from the same bias
 \citep{Menshchikov2016}. Applied within \emph{hires} to its coarse fits, the correction also largely removes the broadening of

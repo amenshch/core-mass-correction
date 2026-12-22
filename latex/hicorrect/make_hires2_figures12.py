@@ -2046,8 +2046,8 @@ def fig_simsky6(sky="simsky6_RT_enh_nocrater", cirrus="simsky6_RT_enh_cirronly",
     cb.ax.tick_params(which='major', length=3.5)
     cb.ax.tick_params(which='minor', length=2.3)
 
-    for k, (x, lab) in enumerate(((R, r"Relative errors of $\mathcal{D}_{13.5\,\rm C}$"), 
-                                  (Rc, r"Relative errors of $\mathcal{D}_{13.5\,\rm C}$ (cloud)"))):
+    for k, (x, lab) in enumerate(((R, r"Relative errors of $\mathcal{F}_{13.5}\,\mathcal{D}_{13.5}$"), 
+                                  (Rc, r"Relative errors of $\mathcal{F}_{13.5}\,\mathcal{D}_{13.5}$ (cloud)"))):
         a = fig.add_subplot(gs[0, k + 1])
         im = a.imshow(x, origin="lower", extent=ext, cmap=SD_CMAP, vmin=-0.25, vmax=0.25)
         maps.append(a)
@@ -2504,10 +2504,10 @@ if __name__ == "__main__":
 #    fig_method()
 #    fig_relation()
 #    fig_fieldfactor()
-    fig_hiresfits()
+#    fig_hiresfits()
 #    fig_grid_validation()
 #    fig_cylinders()
-#    fig_simsky6()
+    fig_simsky6()
 #    fig_aquila()
 #    fig_cube3d()
 #    fig_cube()           #   fig_cube_tall()
