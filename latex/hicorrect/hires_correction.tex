@@ -901,12 +901,16 @@ alone were corrected with the factors $\mathcal{F}_{13.5}$ and compared with the
 %%%%% the whole image without masking (recomputed on 2026-11-09 with hicorrect2.py; with the cores masked, 0.968 and 0.663).
 %%%%% -----------------------------------------------------------------------------------------------------------------------------
 Figure~\ref{fig:simsky6} shows the relative error of the corrected surface density over the region, for the cloud alone, and across
-the filaments. The total $\Sigma$ of the region is corrected from $0.66$ to $0.92$ of the truth. The cloud alone remains
+the filaments. The total $\Sigma$ of the region is corrected from $0.66$ to $0.92$ of the truth.
+%%%%% NUMBERS (2026-12-22): TO BE COMPLETED -- source (script or output file) of the total with the estimated field: 0.82 with
+%%%%% G_0 = 3.2 (13.5 arcsec table) and 0.81 with G_0 = 2.8 (36.3 arcsec, hires default); images, hicorrect.py call, unrounded values.
+This correction used the true $G_0 = 10$; with the field estimated from the images ($G_0 \approx 3$, Appendix~\ref{app:fieldest}),
+the total is $0.82$ of the truth. The cloud alone remains
 underestimated by $6$\% at $10^{21}$\,cm$^{-2}$ and by $14$\% at $10^{22}$\,cm$^{-2}$, a consequence of the average of
 Sect.~\ref{sec:diffuse}, which gives half the weight to the sphere.
 
 In the outer parts of the region, where the cloud has $\Sigma \approx (2$--$5){\times}10^{21}$\,cm$^{-2}$, the crests of the
-filaments are underestimated by $14$--$20$\%, their flanks by $4$--$13$\% (as for a structure in a tenuous cloud, Appendix~\ref{app:arrange}), and their outer wings as much as the cloud. In the
+filaments are underestimated by $14$--$20$\%, and their flanks ($4$--$13$\%) and outer wings about as much as the cloud. In the
 center, where the cloud reaches $(2$--$3){\times}10^{22}$\,cm$^{-2}$, the flanks of the dense filaments are accurate to within
 ${-}11$ and ${+}6$\%. The background of the filaments in \object{Aquila}, $6{\times}10^{21}$--$10^{22}$\,cm$^{-2}$ as
 estimated by \emph{getsf}, lies between those of the outer parts and of the center, so the errors of the filament flanks in such a
@@ -1383,9 +1387,8 @@ structure in a cloud, such as a core or a filament seen across its axis. For all
 error at its center ranges from $-13$ to $21$\%. In a dense cloud, the sphere is over-corrected. Near the front or the back of the
 cloud, it is shielded from one side only and is warmer than assumed, whereas near the middle the error is only a few percent. In a
 tenuous cloud ($\Sigma_{\rm L} = 10^{21}$\,cm$^{-2}$, $5$\% of the total $\Sigma$), the warm cloud raises the fitted temperature
-while the sphere stays cold, and the line of sight is under-corrected by $8$--$13$\% at any depth. In the simulated region
-(Sect.~\ref{sec:sim}), the flanks of filaments in the tenuous parts are under-corrected by similar amounts, whereas in the dense
-center they are over-corrected by at most $6$\%, because the filaments are shielded as at the middle depth of the cloud, where the
+while the sphere stays cold, and the line of sight is under-corrected by $8$--$13$\% at any depth. In the dense center of the simulated region
+(Sect.~\ref{sec:sim}), the flanks of filaments are over-corrected by at most $6$\%, because the filaments are shielded as at the middle depth of the cloud, where the
 analytic error is also only a few percent.
 
 \section{Calibration for different radiation fields}
