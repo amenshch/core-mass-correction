@@ -1944,7 +1944,7 @@ def fig_cylinders(dirs=None, out="fig_cylinders.pdf"):
                 ("/Users/amenshch/Astronomy/+SIMULATIONS_IMAGES/261005_RT_cylinder_isolated"  , r"$3{\times}10^{22}$"), 
                 ("/Users/amenshch/Astronomy/+SIMULATIONS_IMAGES/261005_RT_cyl_sd5e22_isolated", r"$5{\times}10^{22}$"),
                 ("/Users/amenshch/Astronomy/+SIMULATIONS_IMAGES/261005_RT_cyl_sd1e23_isolated", r"$1{\times}10^{23}$"), 
-                ("/Users/amenshch/Astronomy/+SIMULATIONS_IMAGES/261005_RT_cyl_p2_isolated"    , r"$3{\times}10^{22}$, $p=2$"),
+                ("/Users/amenshch/Astronomy/+SIMULATIONS_IMAGES/261005_RT_cyl_p2_isolated"    , r"$3{\times}10^{22}$, $\beta=2$"),
                 ("/Users/amenshch/Astronomy/+SIMULATIONS_IMAGES/261005_RT_cyl_w80_isolated"   , r"$3{\times}10^{22}$, $H=80″$")]
 
     fitted, factor = h2.build_relation([160.0, 250.0, 350.0, 500.0])
@@ -2063,7 +2063,7 @@ def fig_simsky6(sky="simsky6_RT_enh_nocrater", cirrus="simsky6_RT_enh_cirronly",
 
     cols = [224, 448, 672, 896, 1120, 1344, 1568]
     labs = [r"$3{\times}10^{21}$", r"$1{\times}10^{22}$", r"$3{\times}10^{22}$", r"$5{\times}10^{22}$", r"$1{\times}10^{23}$", 
-            r"$3{\times}10^{22}$, $p=2$", r"$3{\times}10^{22}$, $H=80″$"]
+            r"$3{\times}10^{22}$, $\beta=2$", r"$3{\times}10^{22}$, $H=80″$"]
 ##    colors = plt.cm.viridis(np.linspace(0.0, 0.9, len(cols)))
     colors = ["red", "green", "blue", "darkturquoise", "magenta", "brown", "orange"]
     off = np.arange(-100, 101)
@@ -2506,8 +2506,8 @@ if __name__ == "__main__":
 #    fig_fieldfactor()
 #    fig_hiresfits()
 #    fig_grid_validation()
-#    fig_cylinders()
-    fig_simsky6()
+    fig_cylinders()
+#    fig_simsky6()
 #    fig_aquila()
 #    fig_cube3d()
 #    fig_cube()           #   fig_cube_tall()
