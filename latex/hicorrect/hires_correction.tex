@@ -45,28 +45,21 @@
 %%%%% -----------------------------------------------------------------------------------------------------------------------------
 %%%%% NUMBERS (2026-10-20): the values of the abstract are copied from Sects. 3.2, 5 and 6; see the comments there.
 %%%%% -----------------------------------------------------------------------------------------------------------------------------
-\abstract{Surface densities of molecular clouds are derived by fitting one modified blackbody to each pixel of far-infrared images.
-In dense structures, the spectral distribution of intensities, and therefore the fitted temperature, is dominated by the warmer
-material along the line of sight, and the fitting underestimates the surface densities by more than a factor of $2$ in the densest
-material. This underestimation changes the spectral shapes by only a few percent and cannot be detected from the spectra. This
-paper presents a correction method for surface densities $\Sigma$, calibrated on radiative transfer models. The dust temperature
-$T$ depends only on the effective attenuating column $\Sigma_{\rm A}$ that shields the dust from the interstellar radiation field.
-A single relation $T(\Sigma_{\rm A})$ reproduces the dust temperatures of $2086$ models of embedded Bonnor--Ebert spheres and $7$
-cylindrical filaments with a scatter of $2.4$\%. The correction factor is an explicit function of the derived $\Sigma$, depends
-only slightly on the shapes of structures, and is adapted to field strengths $G_0 = 0.98$--$483$ with models computed in $9$
-radiation fields. The method applies to any surface density image derived by single-temperature fitting, at any angular resolution,
-and also gives the dust temperatures consistent with the corrected surface densities. The correction leads to an improved version
-of the \emph{hires} method, which largely removes the broadening of structures that the original method produced in its
-high-resolution images. Tests on $1815$ additional models of cores, on the isolated filaments, and on a simulated star-forming
-region built from radiative transfer models of a cloud, filaments, and cores show that the correction raises the median core mass,
-integrated over the corrected image, from $0.60$ to $0.95$ of the true mass (to $0.99$ in the images corrected within
-\emph{hires}), the linear densities of filaments from $0.60$--$0.96$ to $0.93$--$1.01$, and the total $\Sigma$ of the simulated
-region from $0.66$ to $0.92$ of the truth. Core masses can thus be measured in corrected images, as an alternative to fitting the
-integrated fluxes of cores. Applied to a dense area of the \object{Aquila} cloud, the correction raises the total $\Sigma$ by
-a factor of $1.89$. For the adopted dust properties, the errors of the method relative to the true surface densities of the models,
-with known radiation fields, are ${\sim}20$\% in diffuse material and ${\sim}25$\% in dense structures. For real clouds, the
-uncertainties, including those of the radiation field, the floor temperature, and the calibration, are ${\sim}30$\% and
-${\sim}50$\%.}
+\abstract{Surface densities $\Sigma$ of molecular clouds are derived by fitting one modified blackbody to each pixel of far-infrared
+images. In dense structures, the fitted temperature is dominated by the warmer material along the line of sight, and $\Sigma$ is
+underestimated by more than a factor of $2$ in the densest material. The spectra do not reveal this underestimation. This paper
+presents a correction method calibrated on radiative transfer models. A single relation between the dust temperature and the
+effective column that shields the dust from the interstellar radiation field reproduces the temperatures of $2086$ models of
+embedded Bonnor--Ebert spheres and $7$ cylindrical filaments with a scatter of $2.4$\%. The correction factor is an
+explicit function of the derived $\Sigma$, depends only slightly on the shapes of structures, and is adapted to radiation field
+strengths $G_0 = 0.98$--$483$. The method applies to any $\Sigma$ image derived by single-temperature fitting, at any angular
+resolution, and also gives corrected dust temperatures. Applied within the \emph{hires} method, it largely removes the
+broadening of structures caused by the single-temperature fits at coarser resolutions. Tests on $1815$ additional models of cores,
+the filaments, and a simulated star-forming region show that the correction raises the median core mass from $0.60$ to $0.95$, the filament linear densities from $0.60$--$0.96$ to $0.93$--$1.01$, and the total $\Sigma$ of the region from
+$0.66$ to $0.92$ of the truth. Core masses can thus be measured in corrected images, as an alternative to fitting the integrated
+fluxes of cores. In a dense area of the \object{Aquila} cloud, the correction raises the total $\Sigma$ by a factor of $1.89$. For
+the adopted dust properties and known radiation fields, the errors relative to the models are ${\sim}20$\% in diffuse material and
+${\sim}25$\% in dense structures. For real clouds, the uncertainties are ${\sim}30$\% and ${\sim}50$\%.}
 
 \keywords{ISM: clouds -- ISM: structure -- Dust, extinction
 -- Radiative transfer -- Stars: formation -- Techniques: image processing}
@@ -187,7 +180,7 @@ its axis) and was not used.
 
 \begin{figure*}
 \centering
-\includegraphics[width=0.85\linewidth]{fig_geometry.pdf}
+\includegraphics[width=0.8\linewidth]{fig_geometry.pdf}
 \caption{Geometry of the dust attenuation in different structures. \emph{Upper}: The radiation that heats a dust grain (black point)
 arrives from every direction after crossing very different columns. The rays are thicker where less material has been crossed. Most
 energy arrives along the normal in the midplane of a layer, and no direction is favored at the center of a sphere. A cylindrical
@@ -287,7 +280,7 @@ includes the effects of the non-gray extinction.
 
 \begin{figure}
 \centering
-\includegraphics[width=0.93\columnwidth]{fig_shielding.pdf}
+\includegraphics[width=0.9\columnwidth]{fig_shielding.pdf}
 \caption{Dust temperature against the effective attenuating column $\Sigma_{\rm A}$ in the radiative transfer models. The gray scale
 (logarithmic, four orders of magnitude) shows the mass-weighted distribution of the radial shells of the $2086$ spheres, with every
 sphere given the same total weight. The green line and the magenta band are the weighted median and the 16th to 84th percentiles of
@@ -336,7 +329,7 @@ $\Sigma_{\rm A\!}\approx 10^{23}$\,cm$^{-2}$, the models contain too little mass
 
 \begin{figure*}
 \centering
-\includegraphics[width=0.75\textwidth]{fig_method.pdf}
+\includegraphics[width=0.70\textwidth]{fig_method.pdf}
 \caption{Flowchart of the method. The first group is the calibration, which is done once and yields the temperature relation of
 Eq.~(\ref{eq:law}). The second is the calculation of Sect.~\ref{sec:factor}, repeated for a grid of true surface densities $\Sigma$,
 which yields the table of the correction factor against the fitted surface density $\Sigma_{\rm F}$. Its last two steps calibrate
@@ -419,7 +412,7 @@ $\Sigma$, so the factor was tabulated against $\Sigma_{\rm F}$:
 
 \begin{figure}
 \centering
-\includegraphics[width=0.96\columnwidth]{fig_relation.pdf}
+\includegraphics[width=0.9\columnwidth]{fig_relation.pdf}
 \caption{Correction factor $f$ against the fitted surface density $\Sigma_{\rm F}$. The curves show the factor at $G_0 = 10$ for
 three uniform structures (layer, cylinder, and sphere) and for the average of the sphere and the layer. The dotted curve shows $f$
 when $\Sigma_{\rm A}$ is replaced with $\Sigma_{\rm min}$ along the shortest path (Sect.~\ref{sec:why}), which overestimates the
@@ -542,7 +535,7 @@ strongest fields it falls below unity at high $\Sigma_{\rm F}$ (Fig.~\ref{fig:fi
 
 \begin{figure}
 \centering
-\includegraphics[width=0.96\columnwidth]{fig_fieldfactor.pdf}
+\includegraphics[width=0.9\columnwidth]{fig_fieldfactor.pdf}
 \caption{Field factor $g(\Sigma_{\rm F}, G_0)$ of Eq.~(\ref{eq:factorg0}) against the fitted surface density $\Sigma_{\rm F}$. The
 curves correspond to the $9$ field strengths $G_0$ of the model grid, from the weakest to the strongest. Above
 $7.1{\times}10^{22}$\,cm$^{-2}$ (dotted line), $g$ is held constant.}
@@ -751,7 +744,7 @@ percentiles as in (\emph{b}).}
 
 \begin{figure}
 \centering
-\includegraphics[width=0.96\columnwidth]{fig_grid_validation.pdf}
+\includegraphics[width=0.9\columnwidth]{fig_grid_validation.pdf}
 \caption{Test of the correction method on the radiative transfer models of embedded cores. The relative error of the surface density
 (Sect.~\ref{sec:valgrid}) is shown against the distance from the center of the core, as the median over the $1815$ models, for the
 uncorrected images of \emph{hires} ($\Dim_{13.5}$), the same images corrected with $\mathcal{F}_{13.5}$ or $\mathcal{F}_{36.3}$, and
@@ -814,7 +807,7 @@ corrected with $\mathcal{F}_{13.5}$ (corr.), and the images corrected within \em
 
 \begin{figure*}
 \centering
-\includegraphics[width=\textwidth]{fig_cylinders.pdf}
+\includegraphics[width=0.86\textwidth]{fig_cylinders.pdf}
 \caption{Test of the correction method on the isolated cylindrical filaments. The images were reconstructed by \emph{hires} at $O =
 13.5{\arcsec}$ and then corrected. \emph{Left}: The profile across the cylinder with $3{\times}10^{22}$\,cm$^{-2}$ on its axis,
 true (convolved to the beam), uncorrected, and corrected. \emph{Right}: The relative error of the corrected surface density across
@@ -843,7 +836,7 @@ $11$\% (Appendix~\ref{app:footprint}).
 
 \begin{figure*}
 \centering
-\includegraphics[width=\textwidth]{fig_simsky6.pdf}
+\includegraphics[width=0.96\textwidth]{fig_simsky6.pdf}
 \caption{Simulated star-forming region, built from radiative transfer models of a cloud, $7$ filaments, and $96$ cores.
 \emph{Upper}: The true surface density at $O = 13.5{\arcsec}$, the relative error of the corrected surface density
 $\mathcal{F}_{13.5}\Dim_{13.5}$, and the same for a region that contains the cloud alone. \emph{Lower}: The relative error across
@@ -990,7 +983,7 @@ to within $0.1$\,K over the footprints of the cores and on the filaments, and to
 
 \begin{figure*}
 \centering
-\includegraphics[width=0.98\textwidth]{fig_aquila.pdf}
+\includegraphics[width=0.80\textwidth]{fig_aquila.pdf}
 \caption{Dense area of \object{Aquila} at $O = 13.5{\arcsec}$, corrected for the radiation field $G_0 = 33$. The images show the
 surface densities before and after the correction (on a common scale), the effective correction factors, and the corrected dust
 temperatures (Sect.~\ref{sec:aquila}).}
@@ -1055,7 +1048,7 @@ reproduces the temperatures of $2086$ models of embedded cores and $7$ models of
 correction factor $f(\Sigma_{\rm F})$ of Eq.~(\ref{eq:factor}) as an explicit function of the fitted surface density, nearly
 independent of the shapes of structures and calibrated at low surface densities on a model of a diffuse cloud. The field factor $g$
 of Eq.~(\ref{eq:factorg0}) extends it to radiation fields with $G_0 = 0.98$--$483$, keeping the errors within $4$\% of those at
-$G_0 = 10$ ($8$\% for fields not used to derive $g$), instead of up to $36$\% without $g$. The relation and the factors, available
+$G_0 = 10$. The relation and the factors, available
 at the CDS, may also be useful wherever the dust temperatures of externally heated clouds are needed.
 
 The correction applies to images at any angular resolution (tested at $O = 8.4$--$36.3{\arcsec}$). On $1815$ models of cores not
@@ -1066,14 +1059,12 @@ instead of fitting a single modified blackbody to their integrated fluxes, which
 \citep{Menshchikov2016}. Applied within \emph{hires} to its coarse fits, the correction also largely removes the broadening of
 unresolved and partially resolved structures: on the simulated region, the widths of barely resolved cores are recovered to $1.03$
 of the truth instead of $1.24$. The corrected temperatures overestimate the mass-weighted temperatures of the models by only
-$0.3$\,K over the footprints of cores and $0.5$\,K over the profiles of filaments, instead of up to $2.4$\,K for the fitted ones.
+$0.3$\,K over the footprints of cores and $0.5$\,K over the profiles of filaments, instead of $1.5$ and $1.8$\,K for the fitted ones.
 
 The centers of cores and the crests of filaments remain underestimated by $15$\% in the median and by $6$--$22$\%, respectively,
 because they are colder than the uniform structures with the same $\Sigma$ on which the correction is based. The masses of poorly
 resolved cores also remain underestimated. The flanks of filaments embedded in a cloud remain underestimated by $4$--$13$\% where the
-cloud is tenuous and are accurate to within ${-}11$ and ${+}6$\% where it is dense. After the
-correction, the median core mass is underestimated by only $5$\%, less than the error from a core footprint whose radius is
-misjudged by a quarter ($-17$\% and $+11$\%).
+cloud is tenuous and are accurate to within ${-}11$ and ${+}6$\% where it is dense.
 
 In a dense area of \object{Aquila} ($G_0 \approx 33$), the correction raises the total $\Sigma$ by a factor of $1.89$, and
 the corrected temperatures, consistent with the corrected $\Sigma$ at the same resolution, have a median of $12.2$\,K instead of
