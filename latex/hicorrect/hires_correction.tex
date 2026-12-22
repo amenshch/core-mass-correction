@@ -585,9 +585,15 @@ on the angular resolution. However, the field factor $g$ and the model temperatu
 method assumes $G_0 = 10$. This paper uses the images $\Dim_{13.5}$, the finest that are usually available, because the even finer
 \emph{hires} images need the observed images at $70$ and $100${\um}, which are usually too noisy in cold molecular clouds.
 
+%%%%% -----------------------------------------------------------------------------------------------------------------------------
+%%%%% NUMBERS (2026-12-22): data/grid/validate_resolutions.txt (hicorrect/validate_resolutions.py, factor of hicorrect.py,
+%%%%% G_0 = 10), final hires images of the 1815 models of the subdivision grid, F_O D_O against the truth at the same O; median
+%%%%% total and core mass for O = 8.4, 9.4, 13.5, 18.2, 24.9, 36.3: total 0.988 0.985 0.984 0.985 0.986 0.989; mass 0.984 0.976
+%%%%% 0.948 0.933 0.933 0.908 (uncorrected: total 0.768-0.845, mass 0.602-0.632); the row at 13.5 reproduces Table 1.
+%%%%% -----------------------------------------------------------------------------------------------------------------------------
 The correction method applies to surface density images at any angular resolution. Applied to the \emph{hires} images of the
 subdivision grid (Sect.~\ref{sec:modcores}) at $O = 8.4$--$36.3{\arcsec}$ with their own factors, it restores the median total
-surface density to $0.99$--$1.00$ of the truth and the median core mass to $0.94$--$1.02$. The factors $\mathcal{F}_{36.3}$,
+surface density to $0.98$--$0.99$ of the truth and the median core mass to $0.91$--$0.98$. The factors $\mathcal{F}_{36.3}$,
 applied to $\Dim_{13.5}$, give core masses lower by about $5$\% (Table~\ref{tab:valgrid}).
 
 %%%%% -----------------------------------------------------------------------------------------------------------------------------
@@ -888,7 +894,7 @@ alone were corrected with the factors $\mathcal{F}_{13.5}$ and compared with the
 %%%%% the whole image without masking (recomputed on 2026-11-09 with hicorrect2.py; with the cores masked, 0.968 and 0.663).
 %%%%% -----------------------------------------------------------------------------------------------------------------------------
 Figure~\ref{fig:simsky6} shows the relative error of the corrected surface density over the region, for the cloud alone, and across
-the filaments. The total $\Sigma$ of the region is corrected from \add{$0.66$ to $0.92$} of the truth. The cloud alone remains
+the filaments. The total $\Sigma$ of the region is corrected from $0.66$ to $0.92$ of the truth. The cloud alone remains
 underestimated by $6$\% at $10^{21}$\,cm$^{-2}$ and by $14$\% at $10^{22}$\,cm$^{-2}$, a consequence of the average of
 Sect.~\ref{sec:diffuse}, which gives half the weight to the sphere.
 
