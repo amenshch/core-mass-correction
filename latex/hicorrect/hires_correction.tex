@@ -353,9 +353,10 @@ $T_{\rm min}$ to $T_{\rm max}$. Well above $\Sigma_\star$, the excess of the tem
 $\Sigma_{\rm A}^{-\gamma}$, so $\gamma$ sets how steeply the temperature approaches $T_{\rm min}$ in dense material.
 
 The size and the concentration of a core do not appear in Eq.~(\ref{eq:law}), because they affect $T$ only by changing the
-effective attenuating column $\Sigma_{\rm A}$. For the same reason, it does not matter whether the shielding material belongs to a
+effective attenuating column $\Sigma_{\rm A}$. For the same reason, it matters little whether the shielding material belongs to a
 structure itself or to its surroundings. Indeed, the cores, embedded in envelopes that differ in $\Sigma$ by a factor of $256$,
-follow the same relation. The scatter of $2.4$\% reflects the physics that a single gray $\Sigma_{\rm A}$ omits, mainly the
+follow the same relation, and the filaments embedded in envelopes are colder than it by only $3$--$5$\%
+(Appendix~\ref{app:embfil}). The scatter of $2.4$\% reflects the physics that a single gray $\Sigma_{\rm A}$ omits, mainly the
 wavelength dependence of the extinction, and it would not decrease with more models.
 
 % =====================================================================
@@ -902,8 +903,13 @@ alone were corrected with the factors $\mathcal{F}_{13.5}$ and compared with the
 %%%%% -----------------------------------------------------------------------------------------------------------------------------
 Figure~\ref{fig:simsky6} shows the relative error of the corrected surface density over the region, for the cloud alone, and across
 the filaments. The total $\Sigma$ of the region is corrected from $0.66$ to $0.92$ of the truth.
-%%%%% NUMBERS (2026-12-22): TO BE COMPLETED -- source (script or output file) of the total with the estimated field: 0.82 with
-%%%%% G_0 = 3.2 (13.5 arcsec table) and 0.81 with G_0 = 2.8 (36.3 arcsec, hires default); images, hicorrect.py call, unrounded values.
+%%%%% -----------------------------------------------------------------------------------------------------------------------------
+%%%%% NUMBERS (2026-12-22): the total with the estimated field from inject/simsky_field_test.py (hicorrect.py: estimate_field,
+%%%%% relation_for, field_factor) on data/simsky/261007_simsky6_RT_enh_cirrdepth=2, D_13.5 of the improved hires. Ratio of the sums
+%%%%% over the whole image (median over the pixels): uncorrected 0.6626 (0.7502); G_0 = 10 0.9168 (0.9057); G_0 = 3.209, estimated 
+%%%%% at 13.5 arcsec with TTAB, 0.8224 (0.8463); G_0 = 2.800, estimated at 36.3 arcsec with TTAB36 (hires default), 0.8144 (0.8410).
+%%%%% Estimates at the 16th, 50th, 84th percentiles: 1.22, 3.21, 4.75 (13.5 arcsec) and 1.17, 2.80, 4.20 (36.3 arcsec).
+%%%%% -----------------------------------------------------------------------------------------------------------------------------
 This correction used the true $G_0 = 10$; with the field estimated from the images ($G_0 \approx 3$, Appendix~\ref{app:fieldest}),
 the total is $0.82$ of the truth. The cloud alone remains
 underestimated by $6$\% at $10^{21}$\,cm$^{-2}$ and by $14$\% at $10^{22}$\,cm$^{-2}$, a consequence of the average of
