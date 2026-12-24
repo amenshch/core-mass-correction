@@ -681,7 +681,7 @@ def fig_geometry(out="fig_geometry.pdf"):
     plt.close(fig)
     print("written %s" % out)
 
-def _bar(ax, y, h, txt, fc, fs=7.8, w=0.72):
+def _bar(ax, y, h, txt, fc, fs=8.2, w=0.72):
     """One bar of the flowchart, centered, with its sentence inside it."""
     ax.add_patch(FancyBboxPatch((0.5 - 0.5 * w, y), w, h, boxstyle="round,pad=0.004,rounding_size=0.010",
                                 lw=0.5, ec="0.45", fc=fc, transform=ax.transAxes, clip_on=False))
@@ -1259,7 +1259,7 @@ def fig_hiresfits(gdir=os.path.join(REPO, "data", "gfield"), out="fig_hiresfits.
         s = name.replace("-", "_")
         n, sx, sf = d10[s + "_n_t"], d10[s + "_sx_t"], d10[s + "_sf_t"]
         ok = n >= 2000      # only well-populated bins (the calibration used bins of >= 200 pixels, weighted by sqrt(n))
-        a.plot(10.0 ** (sx[ok] / n[ok]), 10.0 ** (sf[ok] / n[ok]), "o", ms=1.8, mew=0, color=col, alpha=0.8)
+        a.plot(10.0 ** (sx[ok] / n[ok]), 10.0 ** (sf[ok] / n[ok]), "o", ms=2.8, mew=0, color=col, alpha=0.8)
     a.set_xscale("log")
     a.set_xlim(1e21, 3.0e23)
     a.set_ylim(0.9, 5.9)
@@ -1680,7 +1680,7 @@ def fig_aquila(out="fig_aquila.pdf"):
     tlo = 8.0
 
     fig = plt.figure(figsize=(7.1, 6.9))
-    gs = fig.add_gridspec(2, 2, wspace=0.075, hspace=0.0, left=0.010, right=0.940, bottom=0.015, top=0.955)
+    gs = fig.add_gridspec(2, 2, wspace=0.08, hspace=0.0, left=0.010, right=0.940, bottom=0.015, top=0.955)
 
     panels = [(dd, r"Surface density $\mathcal{D}_{13.5}$ (cm$^{-2}$)", SD_CMAP, LogNorm(vmin=lo, vmax=hi), ""),
               (cc, r"Corrected surface density $\mathcal{D}_{13.5\,\rm C}$ (cm$^{-2}$)", SD_CMAP, LogNorm(vmin=lo, vmax=hi), ""),
@@ -1695,15 +1695,14 @@ def fig_aquila(out="fig_aquila.pdf"):
         v = np.where(np.isfinite(x) & (x > 0.0), x, np.nan)          # the blank border must not set the scale
         kw = dict(norm=nor) if nor is not None else dict(vmin=np.nanpercentile(v, 0.5), vmax=np.nanpercentile(v, 99.5))
         im = a.imshow(v, origin="lower", extent=ext, cmap=cmap, **kw)
-        a.set_title(lab, fontsize=FS_TITLE, pad=4)
         a.set_xticks([])
         a.set_yticks([])
         cb = colorbar_beside(fig, a, im, "3%")
-        if k == 0: cb.set_label(unit, fontsize=FS_CB, labelpad=-11)
-        if k == 1: cb.set_label(unit, fontsize=FS_CB, labelpad=-11)
-        if k == 2: cb.set_label(unit, fontsize=FS_CB, labelpad=-4)
-        if k == 3: cb.set_label(unit, fontsize=FS_CB, labelpad=-4)
-        cb.ax.tick_params(labelsize=7.5, pad=1.5)
+        if k == 0: cb.set_label(unit, fontsize=FS_CB, labelpad=-11); a.set_title(lab, fontsize=8.5, pad=4)
+        if k == 1: cb.set_label(unit, fontsize=FS_CB, labelpad=-11); a.set_title(lab, fontsize=8.5, pad=4)
+        if k == 2: cb.set_label(unit, fontsize=FS_CB, labelpad=-11); a.set_title(lab, fontsize=8.5, pad=4)
+        if k == 3: cb.set_label(unit, fontsize=FS_CB, labelpad=-11); a.set_title(lab, fontsize=8.5, pad=3.3)
+        cb.ax.tick_params(labelsize=8.5, pad=1.5)
         cb.ax.yaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
         cb.ax.tick_params(which='major', length=4.0)
         cb.ax.tick_params(which='minor', length=2.8)
@@ -1977,18 +1976,18 @@ def fig_cylinders(dirs=None, out="fig_cylinders.pdf"):
     ax[0].set_yscale("log")
     ax[0].set_xlim(-249, 249)
     ax[0].set_ylim(9.0e20, 4.0e22)
-    ax[0].tick_params(labelsize=7.0)
-    ax[0].set_xlabel("Offset from crest (″)", fontsize=7.0, labelpad=1.5)
-    ax[0].set_ylabel(r"Surface density $\Sigma$ (cm$^{-2}$)", fontsize=7.0, labelpad=1.5)
-    ax[0].legend(loc="lower left", fontsize=6.5, bbox_to_anchor=(0.33, 0.03))  # **LEG
+    ax[0].tick_params(labelsize=7.9)
+    ax[0].set_xlabel("Offset from crest (″)", fontsize=7.9, labelpad=1.5)
+    ax[0].set_ylabel(r"Surface density $\Sigma$ (cm$^{-2}$)", fontsize=7.9, labelpad=1.5)
+    ax[0].legend(loc="lower left", fontsize=7.4, bbox_to_anchor=(0.3, 0.03), labelspacing=0.3)  # **LEG
 
     ax[1].axhline(1.0, **REF)
     ax[1].set_xlim(-249, 249)
-    ax[1].set_ylim(-0.22, 0.07)
-    ax[1].tick_params(labelsize=7.0)
-    ax[1].set_xlabel("Offset from crest (″)", fontsize=7.0, labelpad=1.5)
-    ax[1].set_ylabel(r"Relative error of $\Sigma$", fontsize=7.0, labelpad=1.5)
-    ax[1].legend(loc="lower left", ncol=1, fontsize=6.5, bbox_to_anchor=(0.62, 0.03))  #**LEG
+    ax[1].set_ylim(-0.25, 0.07)
+    ax[1].tick_params(labelsize=7.9)
+    ax[1].set_xlabel("Offset from crest (″)", fontsize=7.9, labelpad=1.5)
+    ax[1].set_ylabel(r"Relative error of $\Sigma$", fontsize=7.9, labelpad=1.5)
+    ax[1].legend(loc="lower left", ncol=1, fontsize=7.4, bbox_to_anchor=(0.565, 0.012), labelspacing=0.3)  #**LEG
 
     for a in ax:
         a.set_box_aspect(1.0 / 1.25)

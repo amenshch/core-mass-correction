@@ -691,13 +691,14 @@ a cloud, filaments, and cores overlap along the lines of sight (Sect.~\ref{sec:m
 \label{sec:valgrid}
 
 The correction was validated on the subdivision grid (Sect.~\ref{sec:modcores}) of $1815$ radiative transfer models of embedded
-spherical cores, which were not used to fit the relation of Eq.~(\ref{eq:law}). The images $\Dim_{13.5}$ of the embedded cores were
-corrected (Sect.~\ref{sec:apply}) and compared with the true surface density at the same resolution.
+spherical cores, which were not used to fit the relation of Eq.~(\ref{eq:law}). The uncorrected images $\Dim_{13.5}$ of the
+embedded cores were corrected (Sect.~\ref{sec:apply}) and compared with the true surface density at the same resolution.
 
-The total surface density was integrated over the true footprint of each core, the contour at $1$\% of its peak in the true image
-at $O = 13.5{\arcsec}$. The core mass $M$ was measured after subtracting the background, taken as the median surface density in a
-ring $15{\arcsec}$ wide just outside the footprint. Table~\ref{tab:valgrid} gives both as accuracy ratios, together with the errors
-at the core centers and at $21{\arcsec}$, and Fig.~\ref{fig:valgrid} shows the radial profile of the error.
+The total $\Sigma$ was integrated over the true footprint of each core, the contour at $1$\% of its peak value in the true image at
+$O = 13.5{\arcsec}$. The core mass $M$ was measured after subtracting the background, taken as the median surface density in a ring
+$15{\arcsec}$ wide just outside the footprint. Table~\ref{tab:valgrid} gives the accuracy ratios of the total $\Sigma$ and of $M$,
+together with the relative errors of $\Sigma$ around the core centers (within $6{\arcsec}$) and at $21{\arcsec}$, and
+Fig.~\ref{fig:valgrid} shows the radial profile of the error.
 
 \begin{table}
 %%%%% -----------------------------------------------------------------------------------------------------------------------------
@@ -732,7 +733,7 @@ at the core centers and at $21{\arcsec}$, and Fig.~\ref{fig:valgrid} shows the r
 \end{tabular}
 \tablefoot{These $1815$ models were not used to fit the relation of Eq.~(\ref{eq:law}).
 \tablefoottext{a}{The uncorrected images of \emph{hires} before the correction and after it, with $\mathcal{F}_{13.5}$ or
-$\mathcal{F}_{36.3}$, and the images corrected within \emph{hires} (Sect.~\ref{sec:apply}).}
+$\mathcal{F}_{36.3}$, and those corrected within \emph{hires} (Sect.~\ref{sec:apply}).}
 \tablefoottext{b}{The accuracy ratio of the total $\Sigma$ over the true model footprint: the median over the models, with
 the 16th and 84th percentiles in parentheses.}
 \tablefoottext{c}{The accuracy ratio of $M$, for the $1750$ models in which it can be measured: the median and
@@ -745,10 +746,10 @@ percentiles as in (\emph{b}).}
 \begin{figure}
 \centering
 \includegraphics[width=0.9\columnwidth]{fig_grid_validation.pdf}
-\caption{Test of the correction method on the radiative transfer models of embedded cores. The relative error of the surface density
-(Sect.~\ref{sec:valgrid}) is shown against the distance from the center of the core, as the median over the $1815$ models, for the
-uncorrected images of \emph{hires} ($\Dim_{13.5}$), the same images corrected with $\mathcal{F}_{13.5}$ or $\mathcal{F}_{36.3}$, and
-the images corrected within \emph{hires} ($\Dim_{13.5{\rm C}}$, Sect.~\ref{sec:apply}). The dashed line marks $O/2$ for $O =
+\caption{Test of the correction method on the radiative transfer models of embedded cores. The median relative error of the surface
+density (Sect.~\ref{sec:valgrid}) over the $1815$ models is shown as a function of the distance from the core center, for the
+uncorrected images of \emph{hires} ($\Dim_{13.5}$), the same images corrected with $\mathcal{F}_{13.5}$ or $\mathcal{F}_{36.3}$,
+and those corrected within \emph{hires} ($\Dim_{13.5{\rm C}}$, Sect.~\ref{sec:apply}). The dashed line marks $O/2$ for $O =
 13.5{\arcsec}$.}
 \label{fig:valgrid}
 \end{figure}
@@ -796,12 +797,12 @@ the images corrected within \emph{hires} ($\Dim_{13.5{\rm C}}$, Sect.~\ref{sec:a
 \end{tabular}
 \tablefoot{The $7$ filaments have $\beta = 1.75$ and intrinsic $H = 40{\arcsec}$, except where noted (cf. Table~\ref{tab:cylpar}),
 and were convolved to $O = 13.5{\arcsec}$. The columns give the uncorrected images of \emph{hires} (unc.), the same images 
-corrected with $\mathcal{F}_{13.5}$ (corr.), and the images corrected within \emph{hires} (\emph{hires}, Sect.~\ref{sec:apply}).
+corrected with $\mathcal{F}_{13.5}$ (corr.), and those corrected within \emph{hires} (Sect.~\ref{sec:apply}).
 \tablefoottext{a}{The true surface density on the axis.}
 \tablefoottext{b}{The accuracy ratio of the surface density on the axis.}
 \tablefoottext{c}{The accuracy ratio of the linear density within $\pm300{\arcsec}$.}
 \tablefoottext{d}{The half-maximum width of the true profile and of the profiles of the three images.}
-\tablefoottext{e}{The slope of $\log\Sigma$ against $\log r$ between $20$ and $120{\arcsec}$ from the crest, for the same profiles.}
+\tablefoottext{e}{The slope $\alpha = -{\rm d}\log\Sigma/{\rm d}\log r$ between $20$ and $120{\arcsec}$ from the crest, for the same profiles.}
 }
 \end{table*}
 
@@ -822,11 +823,11 @@ dominates, the corrected $\Sigma$ is overestimated by about $2$\% (Fig.~\ref{fig
 Sect.~\ref{sec:diffuse} slightly over-corrects it. An underestimation of $15$\% remains at the core centers. No correction that
 depends on $\Sigma_{\rm F}$ alone can remove it, because the center of a core is colder than the center of a uniform structure with
 the same $\Sigma$, on which the correction is based, and the fitted surface density does not reveal this. The images corrected
-within \emph{hires} (Sect.~\ref{sec:apply}) give the same median total $\Sigma$, a median mass higher by $5$\%, an underestimation
+within \emph{hires} (Sect.~\ref{sec:apply}) give the same median total $\Sigma$, a median $M$ higher by $5$\%, an underestimation
 of $11$\% at the core centers, and an over-correction ring around them (at $0.25$--$0.75$ of the true $H_{13.5}$) weaker by
 ${\sim}45$\%.
 
-The errors of individual models are larger: the corrected mass is underestimated by more than $31$\% for one-sixth of the cores and
+The errors of individual models are larger: the corrected $M$ is underestimated by more than $31$\% for one-sixth of the cores and
 overestimated by more than $10$\% for another one-sixth. Cores with contrasts above $10$ (the ratio of the peak $\Sigma$ to the
 background value) have cold interiors that leave their masses underestimated by $23$\%, whereas nearly uniform cores with contrasts
 below $1.5$ are overestimated by $4$\%. This spread cannot be removed by a factor of $\Sigma_{\rm F}$ alone, because cores with the
@@ -850,17 +851,17 @@ and the dashed curves show the cloud alone at the same positions.}
 \label{sec:cyl}
 
 The correction method was also validated on the radiative transfer models of the $7$ isolated cylindrical filaments of
-Sect.~\ref{sec:modfil}. Their surface density images $\Dim_{13.5}$, derived with \emph{hires} from the simulated emission, were
-corrected with the factors $\mathcal{F}_{13.5}$ evaluated on them and compared with the true surface density at the same
-resolution. They are isolated, so their profiles are not affected by any background. Table~\ref{tab:cyl} and
-Fig.~\ref{fig:cylinders} give the results, measured on the median profile over the middle $1.5$\,pc of each cylinder.
+Sect.~\ref{sec:modfil}. Their uncorrected images $\Dim_{13.5}$, derived with \emph{hires} from the simulated emission, were
+corrected with the factors $\mathcal{F}_{13.5}$ and compared with the true surface density at the same resolution. They are
+isolated, so their profiles are not affected by any background. Table~\ref{tab:cyl} and Fig.~\ref{fig:cylinders} give the results,
+measured on the median profile over the middle $1.5$\,pc of each cylinder.
 
-Without the correction, the crests of the filaments are underestimated by $14$\% for the least dense filament and by $58$\% for the
+Before the correction, the crests of the filaments are underestimated by $14$\% for the least dense filament and by $58$\% for the
 densest (Table~\ref{tab:cyl}), and the profiles are too wide and too shallow, because the crest is suppressed much more than the
 wings (Fig.~\ref{fig:cylinders}). After the correction, the linear densities $\Lambda$ are within $7$\% of the truth and the slopes
-$\alpha_{13.5}$ of the profiles within $0.05$. The crests remain underestimated by $6$--$22$\%, and the widths of the six filaments
-with $H_{13.5} = 47$--$48{\arcsec}$ (intrinsic $H = 40{\arcsec}$) are overestimated by $15$--$31$\%, because the axis of a
-filament, like the center of a core, is colder than the middle of a uniform structure with the same $\Sigma$. Beyond
+$\alpha_{13.5}$ of the profiles within $0.05$. The crests remain underestimated by $6$--$22$\%, and the widths of the $6$ filaments
+with true $H_{13.5} = 47$--$48{\arcsec}$ (intrinsic $H = 40{\arcsec}$) are overestimated by $15$--$31$\%, because the axis of a
+filament (like the center of a core) is colder than the middle of a uniform structure with the same $\Sigma$. Beyond
 ${\sim}20{\arcsec}$ from the crest, the corrected profiles are within $8$\% of the truth (Fig.~\ref{fig:cylinders}). The images
 corrected within \emph{hires} (Sect.~\ref{sec:apply}) give almost the same results (Table~\ref{tab:cyl}), because these filaments
 are wider than even the largest beam of its coarse fits and are not broadened by them.
@@ -869,8 +870,9 @@ are wider than even the largest beam of its coarse fits and are not broadened by
 \label{sec:sim}
 
 The simulated star-forming region (Sect.~\ref{sec:modcloud}) imitates a region observed with \emph{Herschel}, with a cloud, $7$
-filaments, and $96$ cores that overlap along the lines of sight. Its image $\Dim_{13.5}$ and that of the same region with the cloud
-alone were corrected with the factors $\mathcal{F}_{13.5}$ and compared with the true surface densities at the same resolution.
+filaments, and $96$ cores that overlap along the lines of sight. Its uncorrected image $\Dim_{13.5}$ and that of the same region
+with the cloud alone were corrected with the factors $\mathcal{F}_{13.5}$ and compared with the true surface densities at the same
+resolution.
 
 %%%%% -----------------------------------------------------------------------------------------------------------------------------
 %%%%% NUMBERS (2026-12-22): Sect. 5.3 and the flanks in Table F.1 from inject/simsky_numbers.py on the uncorrected image of the
@@ -908,12 +910,12 @@ This correction used the true $G_0 = 10$; with the field estimated from the imag
 the total is $0.82$ of the truth. The cloud alone remains underestimated by $6$\% at $10^{21}$\,cm$^{-2}$ and by $14$\% at
 $10^{22}$\,cm$^{-2}$, a consequence of the average of Sect.~\ref{sec:diffuse}, which gives half the weight to the sphere.
 
-In the outer parts of the region, where the cloud has $\Sigma \approx (2$--$5){\times}10^{21}$\,cm$^{-2}$, the crests of the
-filaments are underestimated by $14$--$20$\%, and their flanks ($4$--$13$\%) and outer wings about as much as the cloud. In the
-center, where the cloud reaches $(2$--$3){\times}10^{22}$\,cm$^{-2}$, the flanks of the dense filaments have errors of $-11$ to
-$6$\%. The background of the filaments in \object{Aquila}, $6{\times}10^{21}$--$10^{22}$\,cm$^{-2}$ as estimated by \emph{getsf},
-lies between those of the outer parts and of the center, so the errors of the filament flanks in such a region should lie between
-${-}13$ and $6$\%.
+In the outer parts of the region, where the cloud has $\Sigma \approx (2$–$5){\times}10^{21}$\,cm$^{-2}$, the crests of the
+filaments are underestimated by $14$–$20$\% and their flanks by $4$–$13$\%. The underestimation of the flanks and of the outer
+wings is approximately the same as that of the cloud alone. In the center, where the cloud reaches
+$(2$--$3){\times}10^{22}$\,cm$^{-2}$, the flanks of the dense filaments have errors of $-11$ to $6$\%. The background of the
+filaments in \object{Aquila}, $6{\times}10^{21}$--$10^{22}$\,cm$^{-2}$ as estimated by \emph{getsf}, lies between those of the
+outer parts and of the center, so the errors of the filament flanks in such a region should lie between ${-}13$ and $6$\%.
 
 \subsection{Remaining errors in $\Dimc$ and $\Timc$}
 \label{sec:base}
