@@ -106,15 +106,14 @@ ratios of the temperatures of the warmest and the coldest dust on it. The bias i
 structure, because the central parts of a more concentrated structure are better shielded.
 
 The bias has been studied with radiative transfer models of clouds, cores, and filaments \citep{Shetty+2009b, Malinen+2011,
-Juvela+Ysard2012, Juvela+2013, Menshchikov2016}, which found that the fitting underestimates the surface density toward the densest
-structures by up to a factor of $3$ \citep{Juvela+2013} and the masses of cores derived from their integrated fluxes
-\citep{Menshchikov2016}. The proposed remedies invert the intensity profiles of a core assumed to be spherical \citep{Roy+2014},
-distribute the surface density along each line of sight over several temperatures fitted to all wavebands at their own resolutions
-\citep{Marsh+2015}, or fit radiative transfer or empirical models to the images of a whole cloud \citep{Juvela+2013,
-Juvela+Montillaud2013}. They need an assumed geometry, a model of the cloud, or a multi-temperature fit, whose accuracy is limited
-by that of the photometry (Appendix~\ref{app:colors}). The method developed in this paper needs none of them: calibrated on
-radiative transfer models, it multiplies any surface density image by a factor that depends on the value of each pixel and on the
-radiation field.
+Juvela+Ysard2012, Juvela+2013}, which found that the fitting underestimates the surface density toward the densest structures by up
+to a factor of $3$ \citep{Juvela+2013} and the masses of cores derived from their integrated fluxes \citep{Menshchikov2016}. The
+proposed remedies invert the intensity profiles of a core assumed to be spherical \citep{Roy+2014}, distribute the surface density
+along each line of sight over several temperatures fitted to all wavebands at their own resolutions \citep{Marsh+2015}, or fit
+radiative transfer or empirical models to the images of a whole cloud \citep{Juvela+2013, Juvela+Montillaud2013}. They need an
+assumed geometry, a model of the cloud, or a multi-temperature fit, whose accuracy is limited by that of the photometry
+(Appendix~\ref{app:colors}). The method developed in this paper needs none of them: calibrated on radiative transfer models, it
+multiplies any surface density image by a factor that depends on the value of each pixel and on the radiation field.
 
 Sections~\ref{sec:models}--\ref{sec:corr} describe the models, the relation between the dust temperature and the attenuating
 column, and the correction factor derived from it. Sections~\ref{sec:valid} and \ref{sec:aquila} test the correction and apply it
@@ -956,10 +955,10 @@ Appendix~\ref{app:tcorr}).
 %%%%% -----------------------------------------------------------------------------------------------------------------------------
 The corrected temperature images $\Timc$ were compared with the model mass-weighted temperatures $\langle T\rangle$ at the same
 resolution. Over the footprints of the cores and the profiles of the filaments, the fitted temperatures $\Tim$ overestimate
-$\langle T\rangle$ by $1.5$ and $1.8$\,K, both $\Timc$ and the temperatures corrected within \emph{hires} overestimate it by only
-$0.3$ and $0.5$\,K (medians). At the centers of the cores and on the crests of the filaments, the overestimates are $2.5$ and
-$2.7$\,K for $\Tim$, $0.7$ and $0.8$\,K for $\Timc$, and $0.5$ and $0.7$\,K within \emph{hires}. For the radiative transfer model
-of the cloud (Appendix~\ref{app:simcloud}), fitted at its $12{\arcsec}$ cells, the correction lowers the overestimate from
+$\langle T\rangle$ by $1.5$ and $1.8$\,K, whereas both $\Timc$ and the temperatures corrected within \emph{hires} overestimate it
+by only $0.3$ and $0.5$\,K (medians). At the centers of the cores and on the crests of the filaments, the overestimates are $2.5$
+and $2.7$\,K for $\Tim$, $0.7$ and $0.8$\,K for $\Timc$, and $0.5$ and $0.7$\,K within \emph{hires}. For the radiative transfer
+model of the cloud (Appendix~\ref{app:simcloud}), fitted at its $12{\arcsec}$ cells, the correction lowers the overestimate from
 $0.8$--$2.2$ to $0.5$--$0.8$\,K.
 
 %%%%% -----------------------------------------------------------------------------------------------------------------------------
@@ -1054,10 +1053,10 @@ independent of the shapes of structures and calibrated at low surface densities 
 of Eq.~(\ref{eq:factorg0}) extends it to radiation fields with $G_0 = 0.98$--$483$. The relation and the factors, available at the
 CDS, may also be useful wherever the dust temperatures of externally heated clouds are needed.
 
-The correction applies to images at any angular resolution (tested at $8.4$--$36.3{\arcsec}$). On $1815$ models of cores not used
+The correction applies to images at any angular resolution (tested at $8.4$--$36.3{\arcsec}$). For $1815$ models of cores not used
 in the calibration, it raises the median core mass from $0.60$ to $0.95$ of the truth (to $0.99$ in the images corrected within
-\emph{hires}); on $7$ isolated filaments, it restores the linear densities to $0.93$--$1.01$; on a simulated star-forming region,
-it raises the total $\Sigma$ from $0.66$ to $0.92$. Masses of cores can therefore be measured on corrected images, instead of
+\emph{hires}); for $7$ isolated filaments, it restores the linear densities to $0.93$--$1.01$; for a simulated star-forming region,
+it raises the total $\Sigma$ from $0.66$ to $0.92$. Masses of cores can therefore be measured in corrected images, instead of
 fitting a single modified blackbody to their integrated fluxes, which suffers from the same bias. Applied within \emph{hires}, the
 correction also largely removes the broadening of poorly resolved structures: in the simulated region, the median width of such
 cores is $1.03$ of the truth instead of $1.24$. The corrected temperatures overestimate the mass-weighted temperatures of the
