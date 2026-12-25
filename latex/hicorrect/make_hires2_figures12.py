@@ -1079,7 +1079,7 @@ def fig_field_errors_tall(table="field_factor_errors.txt", laws="laws_refit.txt"
     hr = [Line2D([], [], color=c, lw=1.1, label=r) for r, c in zip(ranges, cols)]
     hv = [Line2D([], [], color="black", ls=":", lw=1.1, label=r"without $g$"),
           Line2D([], [], color="black", ls="-", lw=1.1, label=r"with $g$"),
-          Line2D([], [], color="black", ls="--", lw=0.9, marker="o", ms=3.0, mfc="none", mew=0.8, label=r"$g$ left out")]
+          Line2D([], [], color="black", ls="--", lw=0.9, marker="o", ms=3.0, mfc="none", mew=0.8, label="models excluded")]
 
     leg = a2.legend(handles=hr, loc="upper right", fontsize=6.8, frameon=False, handlelength=1.8, labelspacing=0.3,
                     title=r"$\Sigma_{\rm F}$ ($10^{22}$ cm$^{-2}$)", title_fontsize=6.8)
@@ -1161,13 +1161,13 @@ def fig_field_errors(table="field_factor_errors.txt", laws="laws_refit.txt", out
     hr = [Line2D([], [], color=c, lw=1.1, label=r) for r, c in zip(ranges, cols)]
     hv = [Line2D([], [], color="black", ls=":", lw=1.1, label=r"without $g$"),
           Line2D([], [], color="black", ls="-", lw=1.1, label=r"with $g$"),
-          Line2D([], [], color="black", ls="--", lw=0.9, marker="o", ms=3.0, mfc="none", mew=0.8, label=r"$g$ left out")]
+          Line2D([], [], color="black", ls="--", lw=0.9, marker="o", ms=3.0, mfc="none", mew=0.8, label="models excluded")]
 
     leg = a2.legend(handles=hr, loc="upper right", fontsize=6.8, frameon=False, handlelength=1.8, labelspacing=0.45,
                     title=r"$\Sigma_{\rm F}$ ($10^{22}$ cm$^{-2}$)", title_fontsize=6.8, bbox_to_anchor=(0.67, 0.79))
 
     a2.add_artist(leg)
-    a2.legend(handles=hv, loc="upper center", fontsize=6.8, frameon=False, handlelength=2.2, labelspacing=0.35, bbox_to_anchor=(0.54, 0.98))
+    a2.legend(handles=hv, loc="upper center", fontsize=6.8, frameon=False, handlelength=2.2, labelspacing=0.35, bbox_to_anchor=(0.57, 0.98))
     a2.set_box_aspect(1.0 / 1.25)
 
     shift_top_labels(a1)

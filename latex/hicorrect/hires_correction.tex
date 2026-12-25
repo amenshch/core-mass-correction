@@ -281,12 +281,12 @@ wavelength dependence of the opacity, so that the relation includes the effects 
 \begin{figure}
 \centering
 \includegraphics[width=0.9\columnwidth]{fig_shielding.pdf}
-\caption{Dust temperature against the effective attenuating column $\Sigma_{\rm A}$ in the radiative transfer models. The gray scale
-(logarithmic, four orders of magnitude) shows the mass-weighted distribution of the radial shells of the $2086$ spheres, with every
-sphere given the same total weight. The green line and the magenta band are the weighted median and the 16th to 84th percentiles of
-the temperature in bins of $0.2$\,dex in $\Sigma_{\rm A}$. The blue circles are the $45$ radii of each of the $7$ cylinders. The red
-dashed line is the relation of Eq.~(\ref{eq:law}); the dotted lines mark its parameters $T_{\rm min}$, $T_{\rm max}$, and
-$\Sigma_\star$ (white circle).}
+\caption{Dust temperature against the effective attenuating column $\Sigma_{\rm A}$ in the radiative transfer models. The gray
+scale (logarithmic, four orders of magnitude) shows the mass-weighted distribution of the radial shells of the $2086$ models of
+cores, with every sphere given the same total weight. The green line and the magenta band are the weighted median and the 16th to
+84th percentiles of the temperature in bins of $0.2$\,dex in $\Sigma_{\rm A}$. The blue circles are the $45$ radii of each of the
+$7$ cylinders. The red dashed line is the relation of Eq.~(\ref{eq:law}); the dotted lines mark its parameters $T_{\rm min}$,
+$T_{\rm max}$, and $\Sigma_\star$ (white circle).}
 \label{fig:shielding}
 \end{figure}
 
@@ -313,7 +313,7 @@ statistics, and the outermost shell of every model of a core, whose single tempe
 %%%%% attenuation_law.txt and attenuation_law-leave_one_cylinder_out.txt (the seven fits run with fit_attenuation_law.py,
 %%%%% one cylinder left out each).
 %%%%% -----------------------------------------------------------------------------------------------------------------------------
-More than $10^5$ shells of the $2086$ spheres and $315$ shells of the $7$ cylinders follow a single relation
+More than $10^5$ shells of the $2086$ models of cores and $315$ shells of the $7$ cylinders follow a single relation
 (Fig.~\ref{fig:shielding}) that can be fitted with the function
 \begin{equation}
   T(\Sigma_{\rm A}) = T_{\rm min} + \left(T_{\rm max} - T_{\rm min}\right)\left(1 + \Sigma_{\rm A}/{\Sigma_\star}\right)^{-\gamma},
@@ -839,7 +839,7 @@ $11$\% (Appendix~\ref{app:footprint}).
 \begin{figure*}
 \centering
 \includegraphics[width=0.97\textwidth]{fig_simsky6.pdf}
-\caption{Simulated star-forming region, composed from radiative transfer models of a cloud, $7$ filaments, and $96$ cores.
+\caption{Simulated star-forming region, composed of radiative transfer models of a cloud, $7$ filaments, and $96$ cores.
 \emph{Upper}: The true surface density at $O = 13.5{\arcsec}$, the relative error of the corrected surface density
 $\mathcal{F}_{13.5}\Dim_{13.5}$, and the same for a region that contains the cloud alone. \emph{Lower}: The relative error across
 each filament, as the median over the outer rows of the region, where the cloud is tenuous, and over its central rows, where the
@@ -1137,7 +1137,7 @@ their envelopes, computed with an empty volume in place of the core, was subtrac
 (Appendix~\ref{app:embfil}).
 
 The grid of $9$ radiation fields repeated $305$ of the models of the main grid, together with $34$ models at an additional value of
-$\Sigma_{\rm env} = 1.92{\times}10^{23}$\,cm$^{-2}$. They were computed for the strengths $G_0 = 0.98$--$483$, values spaced by
+$\Sigma_{\rm env} = 1.92{\times}10^{23}$\,cm$^{-2}$. They were computed for the strengths $G_0 = 0.98$--$483$, spaced by
 $0.34$\,dex. The weakest field is that of \citet{Black1994} alone, without the hot component.
 
 \subsection{Isolated cylindrical filaments}
@@ -1229,12 +1229,13 @@ window $0.2$\,pc long, short enough for them to follow the variations of the env
 computed with $10^9$ photon packets. Runs with $8{\times}10^9$ packets gave the same temperatures within $0.02$\,K and the same
 intensities $I_{\lambda}$ within $0.3$\%.
 
+Each model was imaged twice: once in full, and once with the density of the filament set to zero while all temperatures were kept,
+which leaves a cavity in the envelope. The difference gives the emission of the filament alone, with the rim-brightened background
+of the envelope \citep[Appendix~B]{Menshchikov2016} subtracted exactly. It was then added to the emission of the cloud.
+
 The relation of Eq.~(\ref{eq:law}), fitted to the isolated cylinders and the cores, was also tested on filaments embedded in
 uniform envelopes with surface densities of $(2.8$--$4.3){\times}10^{21}$\,cm$^{-2}$ through the axis. At the same $\Sigma_{\rm
-A}$, they are colder than the relation by $3$--$5$\% and than the isolated cylinders by $4$--$5$\%, on average. Each model was
-imaged twice: once in full, and once with the density of the filament set to zero while all temperatures were kept, which leaves a
-cavity in the envelope. The difference gives the emission of the filament alone, with the rim-brightened background of the envelope
-\citep[Appendix~B]{Menshchikov2016} subtracted exactly. It was then added to the emission of the cloud.
+A}$, they are colder than the relation by $3$--$5$\% and than the isolated cylinders by $4$--$5$\%, on average.
 
 \subsection{Diffuse three-dimensional cloud}
 \label{app:simcloud}
@@ -1635,8 +1636,8 @@ which leaves other pixels practically unchanged.
 \caption{Single-temperature fits to lines of sight with a mixture of temperatures. \emph{Left}: The emission of a line of sight
 through a uniform layer of $3{\times}10^{22}$\,cm$^{-2}$, summed over depth, and the single modified blackbody fitted to it in the
 four wavebands. \emph{Right}: The relative residuals of that fit, for layers of three total surface densities, with the fraction of
-the true $\Sigma$ recovered. The residuals grow with the surface density but remain below the calibration uncertainties of $20${\%}
-at $160${\um} and $10${\%} at the longer wavebands.}
+the true $\Sigma$ recovered. The residuals grow with the surface density but remain within the calibration uncertainties of
+$20${\%} at $160${\um} and $10${\%} at the longer wavebands.}
 \label{fig:mixing}
 \end{figure*}
 
@@ -1719,9 +1720,9 @@ calibration $10$\% at $500${\um} & 0.16--0.18    & 0.16--0.23        \\
 ($1750$ for $M$), with the central values taken as medians within $6{\arcsec}$ of the center; the filaments are the $7$ isolated
 cylinders ($6$ for $H_{13.5}$, whose true value is $48{\arcsec}$). For the diffuse cloud, the range is that between $10^{21}$ and
 $10^{22}$\,cm$^{-2}$.}
-\tablefoottext{b}{The $\Dim_{13.5}$ derived from \emph{hires}, or a single modified blackbody fit.}
+\tablefoottext{b}{The $\Dim_{13.5}$ derived with \emph{hires}, or a single modified blackbody fit.}
 \tablefoottext{c}{The same as (\emph{b}) after the correction of Eq.~(\ref{eq:correction}).}
-\tablefoottext{d}{Measured in Sects.~\ref{sec:valgrid} (cores), \ref{sec:cyl} (filaments), and \ref{sec:sim} (diffuse cloud,
+\tablefoottext{d}{Determined in Sects.~\ref{sec:valgrid} (cores), \ref{sec:cyl} (filaments), and \ref{sec:sim} (diffuse cloud,
 filament flanks), and in Appendices~\ref{app:twocomp} (superposed structures) and \ref{sec:limits} (other rows).}
 \tablefoottext{e}{Absolute error of the slope.}
 }
