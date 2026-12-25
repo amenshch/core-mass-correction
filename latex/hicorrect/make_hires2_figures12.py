@@ -2038,7 +2038,7 @@ def fig_simsky6(sky="simsky6_RT_enh_nocrater", cirrus="simsky6_RT_enh_cirronly",
     a = fig.add_subplot(gs[0, 0])
     im = a.imshow(T, origin="lower", extent=ext, cmap=SD_CMAP, norm=LogNorm(vmin=1.0e21, vmax=1.0e23))
     maps.append(a)
-    a.set_title(r"True surface density $\mathcal{D}_{13.5}$ (cm$^{-2}$)", fontsize=6.8, pad=4)
+    a.set_title(r"True surface density $\mathcal{D}$ (cm$^{-2}$)", fontsize=6.8, pad=4)
     cb = colorbar_beside(fig, a, im, "4%")
     cb.ax.yaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
     cb.ax.tick_params(labelsize=6.8, pad=2)

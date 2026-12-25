@@ -144,7 +144,8 @@ of about $-1.8$, were replaced with a similar power law $\kappa_\lambda \propto 
 were extrapolated as $\kappa_\lambda \propto \lambda^{-0.87}$, as in \citet{Menshchikov2016}. All opacities were multiplied by a
 factor of $1.0746$, so that at $\lambda \ge 60${\um} they agree within $0.5$\% with $\kappa_\lambda = 10\,(300\,\mu{\rm
 m}/\lambda)^2\,{\rm cm^2\,g^{-1}}$, commonly used in observational studies and adopted in all other calculations of this paper.
-Isotropic scattering was assumed.
+Isotropic scattering was assumed. The models were placed at a distance of $260$\,pc, adopted for the \object{Aquila} cloud
+\citep{Konyves+2015}.
 
 \subsection{Cores}
 \label{sec:modcores}
@@ -270,7 +271,7 @@ Figure~\ref{fig:angular} shows how the average of Eq.~(\ref{eq:seff}) is formed 
 A}$ grows with the total surface density of the line of sight.
 
 The above reasoning contains several simplifications. First, the radiation field outside the cloud was assumed to be isotropic, and
-the dust properties to be the same everywhere in the cloud, as in all models (Sect. 2). Second, the extinction across the
+the dust properties to be the same everywhere in the cloud, as in all models (Sect.~\ref{sec:models}). Second, the extinction across the
 ultraviolet and optical wavelengths was assumed to be gray, with $A_{V} = \Sigma / (0.94{\times}10^{21}\,{\rm cm}^{-2})$
 \citep{Bohlin+1978} and the optical depth $\tau = A_{V} / 1.086 = \sigma\,\Sigma$, where $\sigma = 9.8{\times}10^{-22}$\,cm$^{2}$.
 In reality, the extinction decreases with wavelength, so the effective cross section decreases with depth, where the radiation is
@@ -416,7 +417,7 @@ $\Sigma$, so the factor was tabulated against $\Sigma_{\rm F}$:
 \caption{Correction factor $f$ as a function of the fitted surface density $\Sigma_{\rm F}$. The curves show the factor at $G_0 =
 10$ for three uniform structures (layer, cylinder, and sphere) and for the average of the sphere and the layer. The dotted curve
 shows $f$ when $\Sigma_{\rm A}$ is replaced with $\Sigma_{\rm min}$ along the shortest path (Sect.~\ref{sec:why}), which
-overestimates the correction factor by up to $50$\% above $10^{22}$\,cm$^{-2}$. The magenta curves are the adopted relations for
+overestimates the correction factor by up to $55$\% above $10^{22}$\,cm$^{-2}$. The magenta curves are the adopted relations for
 $G_0 = 5$, $10$, and $33$ (Eq.~(\ref{eq:factorg0})), calibrated on a radiative transfer model of a diffuse cloud below
 $10^{22}$\,cm$^{-2}$ (Sect.~\ref{sec:diffuse}) and with $f$ held at its maximum above ${\sim}4{\times}10^{22}$\,cm$^{-2}$
 (Sect.~\ref{sec:factor}).}
@@ -476,14 +477,14 @@ This argument holds for a layer, in which radiation reaches the dust only throug
 bounded structure, radiation also reaches the dust from the sides, and only through this effect do the concentration and
 arrangement of the material matter; their effect is modest. A sphere with a center-to-edge volume density ratio of $10$ needs a
 correction $2$--$5$\% larger than a uniform sphere of the same central surface density. For a ratio of $10^3$, it needs $9$--$20$\%
-more, and the difference grows with the surface density. This is why the maximum of $1.86$ in Fig.~\ref{fig:relation} remains below
+more, and the difference is largest at $\Sigma \gtrsim 3{\times}10^{22}$\,cm$^{-2}$. This is why the maximum of $1.86$ in Fig.~\ref{fig:relation} remains below
 the factors of $2.0$--$2.4$ required by the concentrated models (Sect.~\ref{sec:factor}), and why the centers of cores and the
 crests of filaments remain underestimated (Sect.~\ref{sec:valid}).
 
 A structure embedded at an unknown depth in a diffuse cloud is a different case. In the extreme cases, the corrected $\Sigma$ of
 such a line of sight is underestimated by $13$\% for a structure in a tenuous cloud, or overestimated by $21$\% for a structure at
 a face of a dense cloud. These cases are not typical: near the middle of a cloud, the error is only a few percent, and in the
-simulated star-forming region it is ${\sim}10$\% (Sect.~\ref{sec:sim}). Both effects are quantified in Appendix~\ref{app:arrange}
+simulated star-forming region, the flanks of filaments have errors of $-13$ to $6$\% (Sect.~\ref{sec:sim}). Both effects are quantified in Appendix~\ref{app:arrange}
 and included in the uncertainties of Appendix~\ref{sec:limits}.
 
 \subsection{Calibration on a diffuse cloud at low surface densities}
@@ -561,7 +562,7 @@ wavebands.
 \label{sec:apply}
 
 A surface density image derived by single-temperature fitting is corrected by multiplying it by the image $\mathcal{F} \equiv
-f_{G_0}(\mathcal{D})$ of correction factors (Eq. (9)),
+f_{G_0}(\mathcal{D})$ of correction factors (Eq.~(\ref{eq:factorg0})),
 \begin{equation}
   \Dimc = \mathcal{F} \Dim, \quad
   \Timc = T_0 \left(\ln\left(1 + \mathcal{F}\left(\exp\left(T_0/\Tim\right) - 1\right)\right)\right)^{-1},
@@ -661,12 +662,17 @@ entire column along its line of sight. If a background is subtracted first, the 
 and the structure is strongly under-corrected. For the same reason, the correction must never be applied to an image that is
 already corrected, or to a true surface density.
 
+%%%%% -----------------------------------------------------------------------------------------------------------------------------
+%%%%% NUMBERS (2026-12-25): the default factor of hicorrect.py (relation_for) relative to that for the other wavebands or weights at the
+%%%%% same fitted surface density, G_0 = 10, true Sigma = 1e22-2e23: equal weights -0.057 to -0.152; 250-500 um +0.125 to +0.213;
+%%%%% 100-500 um -0.192 to -0.271; 70-500 um -0.299 to -0.430.
+%%%%% -----------------------------------------------------------------------------------------------------------------------------
 One condition applies when the correction is used outside \emph{hires}. The correction factor $f$ of Eq.~(\ref{eq:factor}) depends
 on the wavebands and the weights of the fit (Sect.~\ref{sec:factor}), because $\Sigma_{\rm F}$ depends on both, and the default
 factor was computed for those that \emph{hires} uses ($160$--$500${\um}, weighted by their calibration uncertainties). With the
-default factor, an image fitted with equal weights would be under-corrected by $6$--$15$\% above $10^{22}$\,cm$^{-2}$, one fitted
-without $160${\um} would be over-corrected by $12$--$24$\%, and one whose fit includes $70$ or $100${\um} would be under-corrected
-by up to $40$\%. The factor $f$ cannot be replaced by a correction derived from the photometry itself, which barely reveals the
+default factor, at $\Sigma > 10^{22}$\,cm$^{-2}$, an image fitted with equal weights would be under-corrected by $6$--$15$\%, one fitted
+without $160${\um} would be over-corrected by $12$--$21$\%, and one whose fit includes $70$ or $100${\um} would be under-corrected
+by up to $43$\%. The factor $f$ cannot be replaced by a correction derived from the photometry itself, which barely reveals the
 mixing of temperatures (Appendix~\ref{app:colors}).
 
 Nevertheless, the correction method can be applied to images derived with other wavebands or weights. In this case, the code
@@ -767,7 +773,7 @@ and those corrected within \emph{hires} ($\Dim_{13.5{\rm C}}$, Sect.~\ref{sec:ap
 %%%%% Lambda 1.008 0.966 0.943 0.939 0.927 0.930 0.947; H 53.9 58.6 55.6 56.6 58.9 52.9 88.8; alpha 0.89 0.86 0.84 0.86 0.88 1.01
 %%%%% 0.76. NUMBERS (2026-12-12): orig. and corr. with hicorrect/cylinder_table.py on the uncorrected images
 %%%%% (hi.surface.density.r13p5.fits) of the same run: identical to the earlier .nocorr values after rounding, except the corrected
-%%%%% crest of 3e22 (0.81 instead of 0.80).
+%%%%% crest of 3e22 (0.81 instead of 0.80). The median profiles are over the middle 801 rows of 3 arcsec (3.03 pc at 260 pc).
 %%%%% -----------------------------------------------------------------------------------------------------------------------------
 \caption{Validation of the correction method on the radiative transfer models of isolated cylindrical filaments.}
 \label{tab:cyl}
@@ -840,7 +846,7 @@ $11$\% (Appendix~\ref{app:footprint}).
 \centering
 \includegraphics[width=0.97\textwidth]{fig_simsky6.pdf}
 \caption{Simulated star-forming region, composed of radiative transfer models of a cloud, $7$ filaments, and $96$ cores.
-\emph{Upper}: The true surface density at $O = 13.5{\arcsec}$, the relative error of the corrected surface density
+\emph{Upper}: The true surface density $\Dim$ at $O = 13.5{\arcsec}$, the relative error of the corrected surface density
 $\mathcal{F}_{13.5}\Dim_{13.5}$, and the same for a region that contains the cloud alone. \emph{Lower}: The relative error across
 each filament, as the median over the outer rows of the region, where the cloud is tenuous, and over its central rows, where the
 cloud is dense. The profiles, with the cores masked, are labeled by the surface density $\Sigma_{0}$ on the axis of each filament,
@@ -855,7 +861,7 @@ The correction method was also validated on the radiative transfer models of the
 Sect.~\ref{sec:modfil}. Their uncorrected images $\Dim_{13.5}$, derived with \emph{hires} from the simulated emission, were
 corrected with the factors $\mathcal{F}_{13.5}$ and compared with the true surface density at the same resolution. They are
 isolated, so their profiles are not affected by any background. Table~\ref{tab:cyl} and Fig.~\ref{fig:cylinders} give the results,
-measured on the median profile over the middle $1.5$\,pc of each cylinder.
+measured on the median profile over the middle $3$\,pc of each cylinder.
 
 Before the correction, the crests of the filaments are underestimated by $14$\% for the least dense filament and by $58$\% for the
 densest (Table~\ref{tab:cyl}), and the profiles are too wide and too shallow, because the crest is suppressed much more than the
@@ -1071,8 +1077,7 @@ the cloud is tenuous and have errors of $-11$ to $6$\% where it is dense.
 
 In a dense area of \object{Aquila} ($G_0 \approx 33$), the correction raises the total $\Sigma$ by a factor of $1.89$, and the
 corrected temperatures, consistent with the corrected $\Sigma$ at the same resolution, have a median of $12.2$\,K instead of
-$15.0$\,K. The errors of the method itself are ${\sim}20$\% in diffuse material and ${\sim}25$\% in dense structures. The errors of
-the method itself are ${\sim}20$\% in diffuse material and ${\sim}25$\% in dense structures. Including the uncertainties of the
+$15.0$\,K. The errors of the method itself are ${\sim}20$\% in diffuse material and ${\sim}25$\% in dense structures. Including the uncertainties of the
 radiation field, of $T_{\rm min}$, and of the \emph{Herschel} calibration raises them to ${\sim}30$\% and ${\sim}50$\%, and the
 corrected temperatures are uncertain by ${\sim}2$\,K (Appendix~\ref{sec:accuracy}). The uncertainty of the dust opacity adds another
 factor of ${\sim}1.5$--$2$.
@@ -1636,7 +1641,7 @@ which leaves other pixels practically unchanged.
 \caption{Single-temperature fits to lines of sight with a mixture of temperatures. \emph{Left}: The emission of a line of sight
 through a uniform layer of $3{\times}10^{22}$\,cm$^{-2}$, summed over depth, and the single modified blackbody fitted to it in the
 four wavebands. \emph{Right}: The relative residuals of that fit, for layers of three total surface densities, with the fraction of
-the true $\Sigma$ recovered. The residuals grow with the surface density but remain within the calibration uncertainties of
+the true $\Sigma$ recovered. The residuals grow with the surface density but hardly exceed the calibration uncertainties of
 $20${\%} at $160${\um} and $10${\%} at the longer wavebands.}
 \label{fig:mixing}
 \end{figure*}
@@ -1702,14 +1707,14 @@ filament slope $\alpha_{13.5}$\tablefootmark{e} & ${\ge}{-0.22}$ & ${\pm}0.05$ \
 filament flanks in a cloud   & \quad\,\,\,--                & $-0.13$ to $0.06$ \\
 superposed structures        & \quad\,\,\,--                & $-0.13$ to $0.21$ \\
 field $G_0 = 0.98$--$483$    & \quad\,\,\,--                & $-0.16$ to $0.02$ \\
-inclined layers (mean)       & \quad\,\,\,--                & $0$--$0.23$       \\
-inclined filaments (mean)    & \quad\,\,\,--                & $0$--$0.08$       \\
+inclined layers (mean)       & \quad\,\,\,--                & $0$--$0.26$       \\
+inclined filaments (mean)    & \quad\,\,\,--                & $0$--$0.09$       \\
 \noalign{\smallskip}
 \hline
 \noalign{\smallskip}
 \multicolumn{3}{l}{\emph{Parameters and data, relative errors}} \\
 $G_0$ wrong by a factor of $2.2$  & \quad\,\,\,--           & $-0.12$ to $0.12$ \\
-$T_{\rm min}$ wrong by $\pm 1$\,K & \quad\,\,\,--           & $-0.22$ to $0.51$ \\
+$T_{\rm min}$ wrong by $\pm 1$\,K & \quad\,\,\,--           & $-0.21$ to $0.49$ \\
 calibration $10$\% at $500${\um} & 0.16--0.18    & 0.16--0.23        \\
 \noalign{\smallskip}
 \hline
@@ -1723,7 +1728,7 @@ $10^{22}$\,cm$^{-2}$.}
 \tablefoottext{b}{The $\Dim_{13.5}$ derived with \emph{hires}, or a single modified blackbody fit.}
 \tablefoottext{c}{The same as (\emph{b}) after the correction of Eq.~(\ref{eq:correction}).}
 \tablefoottext{d}{Determined in Sects.~\ref{sec:valgrid} (cores), \ref{sec:cyl} (filaments), and \ref{sec:sim} (diffuse cloud,
-filament flanks), and in Appendices~\ref{app:twocomp} (superposed structures) and \ref{sec:limits} (other rows).}
+filament flanks), and in Appendices~\ref{app:twocomp} (superposed structures), \ref{app:fieldR} (field), and \ref{sec:limits} (other rows).}
 \tablefoottext{e}{Absolute error of the slope.}
 }
 \end{table}
@@ -1735,7 +1740,7 @@ Table~\ref{tab:accuracy} collects the accuracies determined on noiseless models,
 %%%%% -----------------------------------------------------------------------------------------------------------------------------
 %%%%% NUMBERS (2026-11-10): quadrature sums of the rows of Table tab:accuracy. Method alone: diffuse sqrt(0.11^2+0.17^2) = 0.20,
 %%%%% dense sqrt(0.15^2+0.21^2) = 0.26 (cloud 0.89, core center -0.15, superposition -0.13 to 0.21). Total adds G0 (0.12),
-%%%%% calibration (0.17, 0.23), and T_min (small below 1e22, up to 0.51 above): ~0.30 and ~0.5.
+%%%%% calibration (0.17, 0.23), and T_min (small below 1e22, up to 0.49 above): ~0.30 and ~0.5.
 %%%%% -----------------------------------------------------------------------------------------------------------------------------
 With the dust properties and the radiation field known exactly, the errors of the method, ${\sim}20$\% in diffuse material and
 ${\sim}25$\% in dense structures, are the quadrature sums of the underestimation remaining after the correction and the errors
@@ -1792,20 +1797,28 @@ the value adopted for the entire cloud gives errors of the corrected $\Sigma$ fr
 \label{sec:incl}
 
 %%%%% -----------------------------------------------------------------------------------------------------------------------------
-%%%%% NUMBERS (2026-10-20): from python/paper_numbers/inclination_errors.py (the adopted factor of hicorrect2.py, G_0 = 10).
+%%%%% NUMBERS (2026-12-25): the errors f(s Sigma_F)/f(Sigma_F) - 1 of inclination_errors.py (s = 1/cos i), recomputed with
+%%%%% relation_for of hicorrect.py (G_0 = 10) on a fine grid of 150 values of Sigma_F between 1e21 and 3e22: maximum 0.367 at 5.8e21
+%%%%% for i = 70 degrees; means over random orientations: layers 0.256 at 4.8e21, filaments 0.095 at 7.0e21. The earlier values
+%%%%% (0.27, 0.23, 0.08) were the largest of those at log10 Sigma_F = 21, 21.5, 22, 22.5, 23, which miss the maxima.
 %%%%% -----------------------------------------------------------------------------------------------------------------------------
 A plane-parallel layer or a cylindrical filament seen at an angle $i$ from its normal or from the perpendicular to its axis has the
 same temperature profile along the line of sight, but $\Sigma$ and $\Sigma_{\rm F}$ larger by $(\cos i)^{-1}$. The required correction factor
-does not change, whereas the correction applies the factor of a denser structure and overestimates $\Sigma$ by up to $27$\% at $i =
-70\degr$. Averaged over random orientations, the error is up to $23$\% for layers and $8$\% for filaments, with both maxima between
-$3.2{\times}10^{21}$ and $10^{22}$\,cm$^{-2}$ (Fig.~\ref{fig:relation}).
+does not change, whereas the correction applies the factor of a denser structure and overestimates $\Sigma$ by up to $37$\% at $i =
+70\degr$. Averaged over random orientations, the error is up to $26$\% for layers and $9$\% for filaments, with all maxima at
+$\Sigma_{\rm F} \approx (5$--$7){\times}10^{21}$\,cm$^{-2}$ (Fig.~\ref{fig:relation}).
 
 %%\paragraph{\add{Floor temperature of shielded dust.}}
 \label{sec:floor}
 
+%%%%% -----------------------------------------------------------------------------------------------------------------------------
+%%%%% NUMBERS (2026-12-25): the factor of hicorrect.py (relation_for, G_0 = 10) with TFLOOR changed by -1 and +1 K, relative to the
+%%%%% default one at the same fitted surface density: +0.298 and -0.131 at 1e22, +0.494 and -0.212 at 3e22; extremes for 1e21-1e23:
+%%%%% +0.494 and -0.215.
+%%%%% -----------------------------------------------------------------------------------------------------------------------------
 The correction factor is very sensitive to $T_{\rm min} = 7.0$\,K in Eq.~(\ref{eq:law}). Lowering it by $1$\,K raises the factor by
-$30$\% at $10^{22}$\,cm$^{-2}$ and by $51$\% at $3{\times}10^{22}$\,cm$^{-2}$, and raising it by $1$\,K lowers the factor by $13$
-and $22$\%. The fit constrains $T_{\rm min}$ well (Fig.~\ref{fig:shielding}), other models of prestellar cores give central
+$30$\% at $10^{22}$\,cm$^{-2}$ and by $49$\% at $3{\times}10^{22}$\,cm$^{-2}$, and raising it by $1$\,K lowers the factor by $13$
+and $21$\%. The fit constrains $T_{\rm min}$ well (Fig.~\ref{fig:shielding}), other models of prestellar cores give central
 temperatures of $7$--$8$\,K \citep{Evans+2001, Zucconi+2001}, and the adopted error of $1$\,K is comparable to their differences
 and to the changes of $T_{\rm min}$ with the field strength (Appendix~\ref{app:fieldR}).
 
