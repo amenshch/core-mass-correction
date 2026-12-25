@@ -1130,7 +1130,7 @@ def fig_field_errors(table="field_factor_errors.txt", laws="laws_refit.txt", out
     a1.tick_params(labelsize=7.7)
     a1.set_xlabel(r"Effective attenuating column $\Sigma_{\rm A}$ (cm$^{-2}$)", fontsize=7.7, labelpad=0.5)
     a1.set_ylabel(r"Dust temperature $T$ (K)", fontsize=7.7, labelpad=1.5)
-    a1.legend(loc="upper right", **dict(labelspacing=0.35, fontsize=6.8), bbox_to_anchor=(0.985, 0.98), handlelength=1.8, 
+    a1.legend(loc="upper right", **dict(labelspacing=0.45, fontsize=6.8), bbox_to_anchor=(0.985, 0.98), handlelength=1.8, 
               title=r"field $G_{0}$", title_fontsize=6.8)
     a1.set_box_aspect(1.0 / 1.25)
 
@@ -1163,7 +1163,7 @@ def fig_field_errors(table="field_factor_errors.txt", laws="laws_refit.txt", out
           Line2D([], [], color="black", ls="-", lw=1.1, label=r"with $g$"),
           Line2D([], [], color="black", ls="--", lw=0.9, marker="o", ms=3.0, mfc="none", mew=0.8, label=r"$g$ left out")]
 
-    leg = a2.legend(handles=hr, loc="upper right", fontsize=6.8, frameon=False, handlelength=1.8, labelspacing=0.35,
+    leg = a2.legend(handles=hr, loc="upper right", fontsize=6.8, frameon=False, handlelength=1.8, labelspacing=0.45,
                     title=r"$\Sigma_{\rm F}$ ($10^{22}$ cm$^{-2}$)", title_fontsize=6.8, bbox_to_anchor=(0.67, 0.79))
 
     a2.add_artist(leg)
@@ -2506,7 +2506,7 @@ if __name__ == "__main__":
 #    fig_hiresfits()
 #    fig_grid_validation()
 #    fig_cylinders()
-    fig_simsky6()
+#    fig_simsky6()
 #    fig_aquila()
 #    fig_cube3d()
 #    fig_cube()           #   fig_cube_tall()
@@ -2514,6 +2514,6 @@ if __name__ == "__main__":
 #    fig_cube_slices()
 #    fig_angular()
 #    fig_superposition()
-#    fig_field_errors()  #   fig_field_errors_tall()
+    fig_field_errors()  #   fig_field_errors_tall()
 #    fig_mixing()
 #    fig_footprint()
