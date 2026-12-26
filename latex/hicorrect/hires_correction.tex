@@ -56,7 +56,7 @@ adapted to radiation field strengths $G_0 = 0.98$--$483$. The method applies to 
 fitting, at any angular resolution, and also gives corrected dust temperatures. Applied within the \emph{hires} method, it largely
 removes the broadening of structures caused by the single-temperature fits at coarser resolutions. Tests on $1815$ additional
 models of cores, the filaments, and a simulated star-forming region show that the correction raises the median core mass from
-$0.60$ to $0.95$, the filament linear densities from $0.60$--$0.96$ to $0.93$--$1.01$, and the total $\Sigma$ of the region from
+$0.61$ to $0.96$, the filament linear densities from $0.60$--$0.96$ to $0.93$--$1.01$, and the total $\Sigma$ of the region from
 $0.66$ to $0.92$ of the truth. Core masses can thus be measured in corrected images, instead of fitting their integrated fluxes. In
 a dense area of the \object{Aquila} cloud, the correction raises the total $\Sigma$ by a factor of $1.89$. For the adopted dust
 properties and known field strengths, the errors relative to the models are ${\sim}20$\% in diffuse material and ${\sim}25$\% in
@@ -583,15 +583,15 @@ method assumes $G_0 = 10$. This paper uses the images $\Dim_{13.5}$, the finest 
 \emph{hires} images need the observed images at $70$ and $100${\um}, which are usually too noisy in cold molecular clouds.
 
 %%%%% -----------------------------------------------------------------------------------------------------------------------------
-%%%%% NUMBERS (2026-12-22): data/grid/validate_resolutions.txt (hicorrect/validate_resolutions.py, factor of hicorrect.py,
+%%%%% NUMBERS (2026-12-26): data/grid/validate_resolutions.txt (hicorrect/validate_resolutions.py, factor of hicorrect.py,
 %%%%% G_0 = 10), final hires images of the 1815 models of the subdivision grid, F_O D_O against the truth at the same O; median
-%%%%% total and core mass for O = 8.4, 9.4, 13.5, 18.2, 24.9, 36.3: total 0.988 0.985 0.984 0.985 0.986 0.989; mass 0.984 0.976
-%%%%% 0.948 0.933 0.933 0.908 (uncorrected: total 0.768-0.845, mass 0.602-0.632); the row at 13.5 reproduces Table 1.
+%%%%% total and core mass for O = 8.4, 9.4, 13.5, 18.2, 24.9, 36.3: total 0.990 0.987 0.986 0.985 0.986 0.990; mass 0.997 0.986
+%%%%% 0.957 0.946 0.941 0.916 (uncorrected: total 0.773-0.850, mass 0.613-0.641); the row at 13.5 reproduces Table 1.
 %%%%% -----------------------------------------------------------------------------------------------------------------------------
 The correction method applies to surface density images at any angular resolution. Applied to the \emph{hires} images of the
 subdivision grid (Sect.~\ref{sec:modcores}) at $O = 8.4$--$36.3{\arcsec}$ with their own factors, it restores the median total
-surface density to $0.98$--$0.99$ of the truth and the median core mass to $0.91$--$0.98$. The factors $\mathcal{F}_{36.3}$,
-applied to $\Dim_{13.5}$, give core masses lower by about $5$\% (Table~\ref{tab:valgrid}).
+surface density to $0.99$ of the truth and the median core mass to $0.92$--$1.00$. The factors $\mathcal{F}_{36.3}$,
+applied to $\Dim_{13.5}$, give core masses lower by about $4$\% (Table~\ref{tab:valgrid}).
 
 %%%%% -----------------------------------------------------------------------------------------------------------------------------
 %%%%% NUMBERS (2026-12-11): the simulated star-forming region 261007_simsky6_RT_enh_cirrdepth=2 (G_0 = 10), final improved
@@ -709,16 +709,18 @@ Fig.~\ref{fig:valgrid} shows the radial profile of the error.
 
 \begin{table}
 %%%%% -----------------------------------------------------------------------------------------------------------------------------
-%%%%% NUMBERS (2026-12-12): Table tab:valgrid and the numbers of Sects. 5.1, 5.4 and Appendix F.2 from validate3_finRTlaw_new.txt
+%%%%% NUMBERS (2026-12-26): Table tab:valgrid and the numbers of Sects. 5.1, 5.4 and Appendix F.2 from validate3_finRTlaw_new.txt
 %%%%% and its .footprint.txt and .nodes.txt (validate_calib3.py with the current hicorrect.py on the subdivision grid, all 1815
-%%%%% nodes, final improved hires of 12 December 2026, complete -g0=10): rows 'uncorrected' (its uncorrected images, filtered
-%%%%% temperatures), 'hicorrect, fine' (factor at 13.5 arcsec), 'hicorrect, coarse' (36.3) and 'hires, corrected' (Improved).
-%%%%% Totals 0.7807 (0.5531-0.9217), 0.9843 (0.9013-1.0229), 0.9778 (0.8945-1.0196), 0.9878 (0.9052-1.0258); masses 0.6016
-%%%%% (0.4366-0.8441), 0.9476 (0.6861-1.1017), 0.9025 (0.6511-1.0776), 0.9940 (0.7061-1.1424); residual in the ring at 0–6 arcsec 
-%%%%% (middle radius 3 arcsec) -0.4563, -0.1503, -0.1790, -0.1114, in the ring at 18–24 arcsec: -0.2163, +0.0156, +0.0043, +0.0184; 
-%%%%% ring minus center +0.1008 (fine, fraction above 0.1 0.502) and +0.0564 (Improved, 0.359). From .footprint.txt (h2f): peak
-%%%%% ratio above 10, 288 nodes, mass 0.768; below 1.5, 560 nodes, 1.039. The earlier rows of the original hires
-%%%%% (validate3_finRTlaw.txt, hicorrect2) are no longer used.
+%%%%% nodes, final improved hires, complete -g0=10): rows 'uncorrected' (its uncorrected images), 'hicorrect, fine' (factor at 13.5
+%%%%% arcsec), 'hicorrect, coarse' (36.3) and 'hires, corrected'. The 508 nodes of cSD_01 and cSD_02 were rerun on 25-26 December,
+%%%%% because their images of 8 December came from an earlier version of hires, which filtered the fitted temperatures also for
+%%%%% noiseless models; 193 nodes of cSD_03 precede the last change of hires (12 December, 01:43), which hardly affects them.
+%%%%% Totals 0.7818 (0.5556-0.9256), 0.9856 (0.9119-1.0242), 0.9804 (0.8998-1.0214), 0.9892 (0.9119-1.0270); masses 0.6133
+%%%%% (0.4422-0.8539), 0.9567 (0.7022-1.1038), 0.9153 (0.6650-1.0785), 1.0012 (0.7242-1.1426); residual in the ring at 0-6 arcsec
+%%%%% (middle radius 3 arcsec) -0.4524, -0.1431, -0.1747, -0.1060, in the ring at 18-24 arcsec: -0.2125, +0.0176, +0.0053, +0.0202;
+%%%%% ring minus center +0.0947 (fine, fraction above 0.1 0.488) and +0.0515 (hires, 0.339). From .footprint.txt (h2f): peak
+%%%%% ratio above 10, 288 nodes, mass 0.818; below 1.5, 560 nodes, 1.039; radius changed by -0.50, -0.25, 0.25, 0.50: 0.497, 0.810,
+%%%%% 1.057, 1.135.
 %%%%% -----------------------------------------------------------------------------------------------------------------------------
 \caption{Validation of the correction method on the radiative transfer models of embedded spherical cores.}
 \label{tab:valgrid}
@@ -731,10 +733,10 @@ Fig.~\ref{fig:valgrid} shows the radial profile of the error.
 \noalign{\smallskip}
 \hline
 \noalign{\smallskip}
-\,$\Dim_{13.5}$                     & 0.78 (0.55--0.92) & 0.60 (0.44--0.84) &\!\!\!\! $-0.46$ &\!\!\!\! $-0.22$\,\\
-\,$\mathcal{F}_{13.5\,}\Dim_{13.5}$ & 0.98 (0.90--1.02) & 0.95 (0.69--1.10) &\!\!\!\! $-0.15$ &\!\!\!\! \phantom{0}$0.02$\,\\
-\,$\mathcal{F}_{36.3\,}\Dim_{13.5}$ & 0.98 (0.89--1.02) & 0.90 (0.65--1.08) &\!\!\!\! $-0.18$ &\!\!\!\! \phantom{0}$0.00$\,\\
-\,\emph{hires}                      & 0.99 (0.91--1.03) & 0.99 (0.71--1.14) &\!\!\!\! $-0.11$ &\!\!\!\! \phantom{0}$0.02$\,\\
+\,$\Dim_{13.5}$                     & 0.78 (0.56--0.93) & 0.61 (0.44--0.85) &\!\!\!\! $-0.45$ &\!\!\!\! $-0.21$\,\\
+\,$\mathcal{F}_{13.5\,}\Dim_{13.5}$ & 0.99 (0.91--1.02) & 0.96 (0.70--1.10) &\!\!\!\! $-0.14$ &\!\!\!\! \phantom{0}$0.02$\,\\
+\,$\mathcal{F}_{36.3\,}\Dim_{13.5}$ & 0.98 (0.90--1.02) & 0.92 (0.66--1.08) &\!\!\!\! $-0.17$ &\!\!\!\! \phantom{0}$0.01$\,\\
+\,\emph{hires}                      & 0.99 (0.91--1.03) & 1.00 (0.72--1.14) &\!\!\!\! $-0.11$ &\!\!\!\! \phantom{0}$0.02$\,\\
 \noalign{\smallskip}
 \hline
 \end{tabular}
@@ -824,23 +826,23 @@ the cylinder.}
 \label{fig:cylinders}
 \end{figure*}
 
-The uncorrected $\Dim_{13.5}$ contains a median $78$\% of the true total $\Sigma$ and $60$\% of the true $M$, and the correction
-restores them to $98$\% and $95$\% (Table~\ref{tab:valgrid}). Beyond $15{\arcsec}$ from the center, where the uniform envelope
+The uncorrected $\Dim_{13.5}$ contains a median $78$\% of the true total $\Sigma$ and $61$\% of the true $M$, and the correction
+restores them to $99$\% and $96$\% (Table~\ref{tab:valgrid}). Beyond $15{\arcsec}$ from the center, where the uniform envelope
 dominates, the corrected $\Sigma$ is overestimated by about $2$\% (Fig.~\ref{fig:valgrid}), because the calibration of
-Sect.~\ref{sec:diffuse} slightly over-corrects it. An underestimation of $15$\% remains at the core centers. No correction that
+Sect.~\ref{sec:diffuse} slightly over-corrects it. An underestimation of $14$\% remains at the core centers. No correction that
 depends on $\Sigma_{\rm F}$ alone can remove it, because the center of a core is colder than the center of a uniform structure with
 the same $\Sigma$, on which the correction is based, and the fitted surface density does not reveal this. The images corrected
 within \emph{hires} (Sect.~\ref{sec:apply}) give the same median total $\Sigma$, a median $M$ higher by $5$\%, an underestimation
 of $11$\% at the core centers, and an over-correction ring around them (at $0.25$--$0.75$ of the true $H_{13.5}$) weaker by
 ${\sim}45$\%.
 
-The errors of individual models are larger: the corrected $M$ is underestimated by more than $31$\% for one-sixth of the cores and
+The errors of individual models are larger: the corrected $M$ is underestimated by more than $30$\% for one-sixth of the cores and
 overestimated by more than $10$\% for another one-sixth. Cores with contrasts above $10$ (the ratio of the peak $\Sigma$ to the
-background value) have cold interiors that leave their masses underestimated by $23$\%, whereas nearly uniform cores with contrasts
+background value) have cold interiors that leave their masses underestimated by $18$\%, whereas nearly uniform cores with contrasts
 below $1.5$ are overestimated by $4$\%. This spread cannot be removed by a factor of $\Sigma_{\rm F}$ alone, because cores with the
-same $\Sigma_{\rm F}$ differ in how their temperature varies along the line of sight. The median error of $5$\% is much smaller
-than the effect of a footprint with its radius under- or overestimated by a quarter, which changes the median mass by $-17$\% and
-$11$\% (Appendix~\ref{app:footprint}).
+same $\Sigma_{\rm F}$ differ in how their temperature varies along the line of sight. The median error of $4$\% is much smaller
+than the effect of a footprint with its radius under- or overestimated by a quarter, which changes the median mass by $-15$\% and
+$10$\% (Appendix~\ref{app:footprint}).
 
 \begin{figure*}
 \centering
@@ -928,27 +930,27 @@ outer parts and of the center, so the errors of the filament flanks in such a re
 \label{sec:base}
 
 %%%%% -----------------------------------------------------------------------------------------------------------------------------
-%%%%% NUMBERS (2026-12-12): from validate3_finRTlaw_new.txt.nodes.txt (validate_calib3.py, per node), the 926 nodes with a half
-%%%%% radius r_h below 13.5 arcsec, row 'hicorrect, fine': central residual median -0.317 and 16th percentile -0.622, largest
-%%%%% residual of the radial profile within 3 r_h median +0.044 (84th percentile +0.159).
-%%%%% NUMBERS (2026-12-22): from validate3_finRTlaw_new.txt.footprint.txt and .nodes.txt, core mass at the correct footprint, split
-%%%%% at 2 r_h = 27 arcsec: 924 models below, median 0.504 uncorrected, 0.801 'hicorrect, fine', 0.847 'hires, corrected'; 826 
-%%%%% models above, 0.738, 1.054, 1.071 (bins 27-40, 40-60, >60 arcsec: 1.01, 1.04, 1.08 for 'hicorrect, fine').
+%%%%% NUMBERS (2026-12-26): from validate3_finRTlaw_new.txt.nodes.txt (validate_calib3.py, per node), the 926 nodes with a half
+%%%%% radius r_h below 13.5 arcsec, row 'hicorrect, fine': central residual median -0.307 and 16th percentile -0.589, largest
+%%%%% residual of the radial profile within 3 r_h median +0.048 (84th percentile +0.169).
+%%%%% NUMBERS (2026-12-26): from validate3_finRTlaw_new.txt.footprint.txt and .nodes.txt, core mass at the correct footprint, split
+%%%%% at 2 r_h = 27 arcsec: 924 models below, median 0.512 uncorrected, 0.814 'hicorrect, fine', 0.860 'hires, corrected'; 826
+%%%%% models above, 0.746, 1.059, 1.078.
 %%%%% -----------------------------------------------------------------------------------------------------------------------------
 Two kinds of structure cannot be corrected well by a factor that depends on the surface density alone. The first kind includes the
 centers of concentrated structures (Sects.~\ref{sec:valgrid} and \ref{sec:cyl}). For the poorly resolved cores with $H_{13.5} < 2
-O$ \citep{Menshchikov+Zhang2026}, half of the grid, the centers remain underestimated by $32$\% in the median and by more than
-$62$\% for one-sixth of them, and they are surrounded by a ring over-corrected by $4$\%, because the beam spreads their cold
-centers over an area of lower $\Sigma$. Their median corrected mass is $0.80$ of the truth, against $1.05$ for the better resolved
+O$ \citep{Menshchikov+Zhang2026}, half of the grid, the centers remain underestimated by $31$\% in the median and by more than
+$59$\% for one-sixth of them, and they are surrounded by a ring over-corrected by $5$\%, because the beam spreads their cold
+centers over an area of lower $\Sigma$. Their median corrected mass is $0.81$ of the truth, against $1.06$ for the better resolved
 cores. The second kind includes superposed structures of very different temperatures (Sect.~\ref{sec:sim} and
 Appendix~\ref{app:tcorr}).
 
 %%%%% -----------------------------------------------------------------------------------------------------------------------------
 %%%%% NUMBERS (2026-12-17), moved here from Sects. 5.1-5.3 on 2026-12-18. <T> = (int n T dz)*B / (int n dz)*B at 13.5 arcsec.
-%%%%% Cores: harvest_tcheck.py on the 1815 nodes of the subdivision grid (data/grid/tcheck_subdiv.txt, G_0 = 10), <T> from
-%%%%% mc.denstemps.tab, check ratio 1.005 (1.000-1.006). Medians over nodes, footprint (mass-weighted): fit +1.50, T_C (Eq. 10)
-%%%%% +0.29, hires +0.30 K; by central Sigma <3e21, 3e21-1e22, 1e22-3e22, 3e22-1e23: fit +0.34, +0.84, +1.57, +2.42; T_C -0.16,
-%%%%% +0.03, +0.29, +0.46. Center: fit +2.45, T_C +0.66, hires +0.53 K.
+%%%%% Cores (updated 2026-12-26): harvest_tcheck.py on the 1815 nodes of the subdivision grid (data/grid/tcheck_subdiv2.txt, G_0 =
+%%%%% 10), <T> from mc.denstemps.tab. Medians over nodes, footprint (mass-weighted): fit +1.49, T_C (Eq. 10) +0.28, hires +0.26 K; by
+%%%%% central Sigma <3e21, 3e21-1e22, 1e22-3e22, 3e22-1e23: fit +0.32, +0.82, +1.56, +2.42; T_C -0.18, +0.02, +0.29, +0.46. Center:
+%%%%% fit +2.45 (2.445), T_C +0.65 (0.649), hires +0.48 K.
 %%%%% Filaments: data/filaments/*_isolated, medians over 601 rows (+-0.76 pc) along the axis; <T> from +radmc3d.inp and
 %%%%% cylinder_temperature_profile.txt (vs. mc.surfdens.fits 0.999-1.000). Crest (fit / T_C of Eq. 10 / hires): sd3e21
 %%%%% +1.04/+0.41/+0.27, sd1e22 +2.21/+0.97/+0.84, cylinder +2.82/+0.91/+0.76, p2 +2.87/+0.95/+0.82, w80 +2.66/+0.72/+0.68, sd5e22
@@ -963,17 +965,17 @@ Appendix~\ref{app:tcorr}).
 The corrected temperature images $\Timc$ were compared with the model mass-weighted temperatures $\langle T\rangle$ at the same
 resolution. Over the footprints of the cores and the profiles of the filaments, the fitted temperatures $\Tim$ overestimate
 $\langle T\rangle$ by $1.5$ and $1.8$\,K, whereas both $\Timc$ and the temperatures corrected within \emph{hires} overestimate it
-by only $0.3$ and $0.5$\,K (medians). At the centers of the cores and on the crests of the filaments, the overestimates are $2.5$
-and $2.7$\,K for $\Tim$, $0.7$ and $0.8$\,K for $\Timc$, and $0.5$ and $0.7$\,K within \emph{hires}. For the radiative transfer
+by only $0.3$ and $0.5$\,K (medians). At the centers of the cores and on the crests of the filaments, the overestimates are $2.4$
+and $2.7$\,K for $\Tim$, $0.6$ and $0.8$\,K for $\Timc$, and $0.5$ and $0.7$\,K within \emph{hires}. For the radiative transfer
 model of the cloud (Appendix~\ref{app:simcloud}), fitted at its $12{\arcsec}$ cells, the correction lowers the overestimate from
 $0.8$--$2.2$ to $0.5$--$0.8$\,K.
 
 %%%%% -----------------------------------------------------------------------------------------------------------------------------
 %%%%% NUMBERS (2026-12-18): T_C - <T> = intrinsic + propagated + residual; intrinsic = T_B - <T> with B(T_B) = <B_500(T)> (mass-
 %%%%% weighted at 13.5 arcsec), propagated = T_P - T_B with B(T_P) = <B>/(1 + eps), eps = Sigma_C/Sigma - 1, residual = T_C - T_P.
-%%%%% Cores: harvest_tcheck.py, data/grid/tcheck_subdiv2.txt (1815 nodes), medians center / footprint: eps -0.157/-0.016, measured
-%%%%% +0.66/+0.29, intrinsic +0.23/+0.15, propagated +0.58/+0.06, residual -0.20/-0.00 K (|residual| median 0.20/0.06 K); hires:
-%%%%% eps -0.116/-0.012, +0.53/+0.30 = +0.23/+0.15, +0.41/+0.05, -0.10/+0.04 K. Filaments: the same decomposition (chat 25 cell,
+%%%%% Cores (updated 2026-12-26): harvest_tcheck.py, data/grid/tcheck_subdiv2.txt (1815 nodes), medians center / footprint: eps
+%%%%% -0.149/-0.014, measured +0.65/+0.28, intrinsic +0.23/+0.15, propagated +0.56/+0.06, residual -0.17/+0.01 K (|residual| median
+%%%%% 0.17/0.05 K); hires: eps -0.108/-0.011, +0.48/+0.26 = +0.23/+0.15, +0.38/+0.04, -0.17/+0.01 K. Filaments: the same decomposition (chat 25 cell,
 %%%%% data/filaments/*_isolated, as tcheck_filaments.py), medians crest / profile: eps -0.19/-0.06, measured +0.83/+0.47, intrinsic
 %%%%% +0.22/+0.17, propagated +0.59/+0.22 (linearized +0.50/+0.20), residual -0.01/+0.10 K. Cloud: intrinsic 0.08-0.20 K.
 %%%%% Linear coefficient T (1 - e^-x)/x: 3.3, 4.5, 6.7 K at T = 10, 12, 15 K.
@@ -1061,7 +1063,7 @@ of Eq.~(\ref{eq:factorg0}) extends it to radiation fields with $G_0 = 0.98$--$48
 CDS, may also be useful wherever the dust temperatures of externally heated clouds are needed.
 
 The correction applies to images at any angular resolution (tested at $8.4$--$36.3{\arcsec}$). For $1815$ models of cores not used
-in the calibration, it raises the median core mass from $0.60$ to $0.95$ of the truth (to $0.99$ in the images corrected within
+in the calibration, it raises the median core mass from $0.61$ to $0.96$ of the truth (to $1.00$ in the images corrected within
 \emph{hires}); for $7$ isolated filaments, it restores the linear densities to $0.93$--$1.01$; for a simulated star-forming region,
 it raises the total $\Sigma$ from $0.66$ to $0.92$. Masses of cores can therefore be measured in corrected images, instead of
 fitting a single modified blackbody to their integrated fluxes, which suffers from the same bias. Applied within \emph{hires}, the
@@ -1070,7 +1072,7 @@ cores is $1.03$ of the truth instead of $1.24$. The corrected temperatures overe
 models by only $0.3$\,K over the footprints of cores and $0.5$\,K over the profiles of filaments, instead of $1.5$ and $1.8$\,K for
 the fitted ones.
 
-The centers of cores and the crests of filaments remain underestimated by $15$\% in the median and by $6$--$22$\%, respectively,
+The centers of cores and the crests of filaments remain underestimated by $14$\% in the median and by $6$--$22$\%, respectively,
 because they are colder than the uniform structures with the same $\Sigma$ on which the correction is based. The masses of poorly
 resolved cores also remain underestimated. The flanks of filaments embedded in a cloud remain underestimated by $4$--$13$\% where
 the cloud is tenuous and have errors of $-11$ to $6$\% where it is dense.
@@ -1692,8 +1694,8 @@ Quantity\tablefootmark{\,a,d} & Uncorrected\tablefootmark{b} & Corrected\tablefo
 \hline
 \noalign{\smallskip}
 \multicolumn{3}{l}{\emph{Method, accuracy ratios}} \\
-total $\Sigma$ in cores      & 0.78 (0.55--0.92) & 0.98 (0.90--1.02) \\
-core mass $M$                & 0.60 (0.44--0.84) & 0.95 (0.69--1.10) \\
+total $\Sigma$ in cores      & 0.78 (0.56--0.93) & 0.99 (0.91--1.02) \\
+core mass $M$                & 0.61 (0.44--0.85) & 0.96 (0.70--1.10) \\
 filament crest $\Sigma$      & 0.42--0.86        & 0.78--0.94        \\
 filament $\Lambda$           & 0.60--0.96        & 0.93--1.01        \\
 filament width $H_{13.5}$    & 1.21--1.65        & 1.15--1.31        \\
@@ -1702,7 +1704,7 @@ diffuse cloud $\Sigma$       & 0.76              & 0.89 (0.86--0.94) \\
 \hline
 \noalign{\smallskip}
 \multicolumn{3}{l}{\emph{Method, relative errors}} \\
-core center $\Sigma$         & $-0.46$           & $-0.15$           \\
+core center $\Sigma$         & $-0.45$           & $-0.14$           \\
 filament slope $\alpha_{13.5}$\tablefootmark{e} & ${\ge}{-0.22}$ & ${\pm}0.05$ \\
 filament flanks in a cloud   & \quad\,\,\,--                & $-0.13$ to $0.06$ \\
 superposed structures        & \quad\,\,\,--                & $-0.13$ to $0.21$ \\
@@ -1739,7 +1741,7 @@ filament flanks), and in Appendices~\ref{app:twocomp} (superposed structures), \
 Table~\ref{tab:accuracy} collects the accuracies determined on noiseless models, before and after the correction.
 %%%%% -----------------------------------------------------------------------------------------------------------------------------
 %%%%% NUMBERS (2026-11-10): quadrature sums of the rows of Table tab:accuracy. Method alone: diffuse sqrt(0.11^2+0.17^2) = 0.20,
-%%%%% dense sqrt(0.15^2+0.21^2) = 0.26 (cloud 0.89, core center -0.15, superposition -0.13 to 0.21). Total adds G0 (0.12),
+%%%%% dense sqrt(0.14^2+0.21^2) = 0.25 (cloud 0.89, core center -0.14, superposition -0.13 to 0.21). Total adds G0 (0.12),
 %%%%% calibration (0.17, 0.23), and T_min (small below 1e22, up to 0.49 above): ~0.30 and ~0.5.
 %%%%% -----------------------------------------------------------------------------------------------------------------------------
 With the dust properties and the radiation field known exactly, the errors of the method, ${\sim}20$\% in diffuse material and
@@ -1758,8 +1760,8 @@ and a spectral index of $1.67$ or $2.4$ instead of $2$ changes the derived core 
 \label{app:footprint}
 
 In observed images, the footprints of cores estimated by source extraction can be inaccurate. A footprint radius $R$ underestimated
-by $\Delta R/R = 0.25$ or $0.5$ lowers the median accuracy ratio of the corrected mass from $0.95$ to $0.79$ or $0.48$, because
-part of the core is counted as background. A radius overestimated by $0.25$ or $0.5$ raises the ratio to $1.05$ or $1.12$, because
+by $\Delta R/R = 0.25$ or $0.5$ lowers the median accuracy ratio of the corrected mass from $0.96$ to $0.81$ or $0.50$, because
+part of the core is counted as background. A radius overestimated by $0.25$ or $0.5$ raises the ratio to $1.06$ or $1.13$, because
 the background is then taken farther out in the declining envelope (Fig.~\ref{fig:footprint}). In real images, the errors can be
 larger, because fluctuating backgrounds change the measured sizes and masses of faint cores
 \citep[Appendix~A]{Menshchikov2021bench}. In addition, the background of an embedded core is rim-brightened, so its value just
