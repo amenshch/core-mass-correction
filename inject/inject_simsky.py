@@ -16,7 +16,11 @@ ICSDbsl of its background-subtracted image divided by the background, lies in
 PEAK_RATIO_RANGE.  A target peak ratio is drawn uniformly in its logarithm,
 and the model is chosen at random among the eligible ones within
 RATIO_WINDOW_DEX of it, so that the injected cores span the whole range of
-detectability.
+detectability.  Three optional settings of the configuration restrict the
+models and positions further: DENSITY_RATIO_RANGE limits the center-to-edge
+density ratio (column contr_rho of the grid definition GRID_TABLE),
+LOCAL_SIGMA_RANGE limits the true background, and EXCLUDE_TRUTH lists truth
+tables of earlier runs whose models must not be used again.
 
 Injection.  The model stamps (background-subtracted with the true crater
 background, convolved, 3" pixels) are added to the waveband images at
@@ -75,6 +79,35 @@ def read_catalog(path):
     cat['tag'] = np.array(['i%02dj%02dk%02d' % (int(a), int(b), int(c))
                            for a, b, c in zip(cat['i'], cat['j'], cat['k'])])
     return cat
+
+
+def density_ratios(path, tags):
+    """Center-to-edge density ratios of the models, from the grid definition."""
+    ratio = {}
+    names = None
+    for ln in open(path):
+        f = ln.split()
+        if f[:1] == ['ID']:
+            names = f
+        elif f and f[0].isdigit():
+            if names is None:
+                raise SystemExit('no column header found in %s' % path)
+            i, j, k = (int(f[names.index(c)]) for c in 'ijk')
+            ratio['i%02dj%02dk%02d' % (i, j, k)] = float(f[names.index('contr_rho')])
+    missing = [t for t in tags if t not in ratio]
+    if missing:
+        raise SystemExit('%d models are missing in %s, the first one is %s' % (len(missing), path, missing[0]))
+    return np.array([ratio[t] for t in tags])
+
+
+def used_models(paths):
+    """Model names in the truth tables of earlier runs."""
+    used = set()
+    for p in paths:
+        for ln in open(p):
+            if ln.strip() and not ln.startswith('#'):
+                used.add(ln.split()[1])
+    return used
 
 
 def stamp_path(cfg, tag, band):
@@ -219,10 +252,21 @@ def main():
     mrange = getattr(cfg, 'M_BE_RANGE', (0.0, np.inf))
     use = (np.isfinite(fw) & (fw >= cfg.FWHM_RANGE[0]) & (fw <= cfg.FWHM_RANGE[1]) & (ic > 0)
            & (cat['M_BE'] >= mrange[0]) & (cat['M_BE'] <= mrange[1]))
+    drange = getattr(cfg, 'DENSITY_RATIO_RANGE', None)
+    if drange:
+        dr = density_ratios(cfg.GRID_TABLE, cat['tag'])
+        use &= (dr >= drange[0]) & (dr <= drange[1])
+    exclude = used_models(getattr(cfg, 'EXCLUDE_TRUTH', ()))
+    if exclude:
+        use &= ~np.isin(cat['tag'], sorted(exclude))
     nodes = np.where(use)[0]
     scale = np.array([np.argmin(np.abs(np.log(radii / r))) for r in cat['R_BE_as']])
     print('grid: %d nodes, %d with FWHMSD%s in [%g, %g] arcsec and M_BE in [%g, %g] Msun'
           % (len(cat['tag']), len(nodes), sfx, *cfg.FWHM_RANGE, *mrange))
+    if drange:
+        print('      center-to-edge density ratios limited to [%g, %g]' % tuple(drange))
+    if exclude:
+        print('      %d models of earlier runs excluded' % len(exclude))
 
     half = {}                                      # stamp half-widths (pixels)
 
@@ -238,6 +282,9 @@ def main():
     edge = int(round(cfg.EDGE_MARGIN_ARCSEC / PIX))
     lo_r, hi_r = np.log10(cfg.PEAK_RATIO_RANGE)
     lnmatch = np.log(cfg.EMB_MATCH_FACTOR)
+    srange = getattr(cfg, 'LOCAL_SIGMA_RANGE', None)
+    if srange:
+        print('      true background limited to [%g, %g] cm^-2' % tuple(srange))
     uses = np.zeros(len(cat['tag']), int)
     placed = []                                    # (n, y, x, local Sigma, ratio)
     px, py, pf = [], [], []
@@ -256,6 +303,8 @@ def main():
         ok = ((np.abs(np.log(cat['SD_emb'][nodes] / s_loc)) <= lnmatch)
               & (ratio >= cfg.PEAK_RATIO_RANGE[0]) & (ratio <= cfg.PEAK_RATIO_RANGE[1])
               & (uses[nodes] < cfg.MAX_USES_PER_NODE))
+        if srange:
+            ok &= (s_loc >= srange[0]) & (s_loc <= srange[1])
         if not ok.any():
             continue
         target = rng.uniform(lo_r, hi_r)
@@ -308,6 +357,8 @@ def main():
     print('  local true background (cm^-2):  ' + pc(sl))
     print('  peak ratio:                     ' + pc(rr))
     print('  size FWHM_SD (arcsec):          ' + pc(fw[nn]))
+    if drange:
+        print('  center-to-edge density ratio:   ' + pc(dr[nn]))
     print('  distinct grid nodes: %d' % len(set(nn)))
     print('truth table written: %s' % out_truth)
     if a.dryrun:
