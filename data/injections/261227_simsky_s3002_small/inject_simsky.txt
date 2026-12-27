@@ -1,0 +1,20 @@
+true surface density simsky6.w40.surfdens.r13p5.fits: 1793 x 1793 pixels, median 5.83e+21 cm^-2
+grid: 2086 nodes, 212 with FWHMSDbsl in [15, 27] arcsec and M_BE in [0.002, 40] Msun
+      center-to-edge density ratios limited to [1.5, 50]
+      158 models of earlier runs excluded
+      true background limited to [0, 2e+22] cm^-2
+placed 240 cores after 2517 tries
+  true mass M_BE (Msun):          0.181 (10th 0.0821, 90th 0.398)
+  reported mass M_SED4bsl (Msun): 0.228 (10th 0.0833, 90th 0.691)
+  local true background (cm^-2):  5.03e+21 (10th 2.39e+21, 90th 1.71e+22)
+  peak ratio:                     2.75 (10th 1.09, 90th 6.37)
+  size FWHM_SD (arcsec):          17.8 (10th 15.5, 90th 23.3)
+  center-to-edge density ratio:   6.71 (10th 1.71, 90th 32)
+  distinct grid nodes: 67
+truth table written: simsky6.small_s3002_truth.txt
+  070 um: not injected, noise 6.138 MJy/sr
+  160 um: injected, noise 2.433 MJy/sr
+  250 um: injected, noise 0.9052 MJy/sr
+  350 um: injected, noise 0.4388 MJy/sr
+  500 um: injected, noise 0.2771 MJy/sr
+images written with prefix simsky6.small
