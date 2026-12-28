@@ -2,7 +2,8 @@
 """
 inject_simsky.py -- inject radiative transfer models of Bonnor-Ebert spheres
 (grid 260908) into the simulated star-forming region of the surface density
-correction paper, whose true surface density is known everywhere.
+correction paper, whose true surface density is known everywhere, or into the
+images of an observed field.
 
 Placement.  Random positions are tried, kept at least MIN_SEP_ARCSEC (and the
 sum of the two model sizes) from every core already placed and away from the
@@ -20,7 +21,21 @@ detectability.  Three optional settings of the configuration restrict the
 models and positions further: DENSITY_RATIO_RANGE limits the center-to-edge
 density ratio (column contr_rho of the grid definition GRID_TABLE),
 LOCAL_SIGMA_RANGE limits the true background, and EXCLUDE_TRUTH lists truth
-tables of earlier runs whose models must not be used again.
+tables of earlier runs whose models must not be used again.  MASS_BINS,
+RATIO_BINS, and SIGMA_BINS (edges of bins) distribute the cores evenly over the
+bins of the true mass, of the density ratio (with DENSITY_RATIO_RANGE), and of
+the background: no bin receives more than its equal share.
+
+Observed fields.  With the images of an observed field in FIELD_PATHS, its
+surface density image in TRUE_SIGMA_PATH, and NOISE_SCALE = 0, the cores are
+injected into the observed field.  AVOID_CATALOG is then a getsf catalog of the
+real sources: the distance of an injected core from every real source is at
+least AVOID_FACTOR times the sum of the footprint radius of the source and the
+half-maximum width of the core (REPO, the path of the repository, must be given
+to read the catalog).  KEEP_BLANK_PIXELS = True leaves the pixels without data
+(zero or undefined) unchanged, and COPY_MASKS = True copies the observational
+mask <image>.omask.fits of every waveband image under the name of the output
+image.
 
 Injection.  The model stamps (background-subtracted with the true crater
 background, convolved, 3" pixels) are added to the waveband images at
@@ -31,16 +46,28 @@ Outputs (current directory):
     <OUT_PREFIX>.<band>.<res>.fits          injected waveband images with noise
     <OUT_PREFIX>.surfdens.r13p5.fits        true surface density of the injected field
     <OUT_PREFIX>_s<seed>_truth.txt          truth table
+    <OUT_PREFIX>.src.surfdens.r13p5.fits    true surface density of the injected cores alone
+    <OUT_PREFIX>.src.<band>.<res>.fits      injected cores alone at 160-500 um, without noise
+    <OUT_PREFIX>.foots.surfdens.r13p5.fits  true footprints of the cores at 13.5"
+The last three are check images, not to be used for the extraction (they are
+not written if CHECK_IMAGES = False in the configuration).  The pixels of a
+footprint contain the number of the core in the truth table, 0 elsewhere; the
+footprints are the masks <stamp>.mask.fits of the models, or disks of radius
+R_BE for models without a mask.  Where footprints overlap, the pixel belongs to
+the core with the higher surface density.
 With --dryrun only the truth table and a summary are written; the stamps are
-not read, only their headers.
+not read, only their headers.  With --check-images only the truth table and the
+check images are written, for example after an injection that has already been
+made with the same configuration.
 
 Usage:
-    python3 inject_simsky.py [--config inject_config_simsky] [--dryrun] [--measure-noise]
-                             [--noise-scale S]
+    python3 inject_simsky.py [--config inject_config_simsky] [--dryrun] [--check-images]
+                             [--measure-noise] [--noise-scale S]
 """
 import argparse
 import importlib
 import os
+import shutil
 import sys
 
 import numpy as np
@@ -175,6 +202,32 @@ def pixel_sigma_from_ref(ref, corr_as, size):
     return noise_level(ref, faint=0.2, size=size) / noise_level(t, size=size)
 
 
+def bins_of(cfg, name, v):
+    """Bin numbers of v and the largest number of cores per bin; numbers -1 lie outside all bins."""
+    edges = getattr(cfg, name, None)
+    if not edges:
+        return np.zeros(np.shape(v), int), np.array([np.inf])
+    b = np.digitize(v, edges) - 1
+    b = np.where((b >= 0) & (b < len(edges) - 1), b, -1)
+    return b, np.full(len(edges) - 1, np.ceil(cfg.N_CORES / (len(edges) - 1)))
+
+
+def real_sources(cfg):
+    """Pixel positions (0-based) and footprint radii (pixels) of the sources in AVOID_CATALOG."""
+    path = getattr(cfg, 'AVOID_CATALOG', None)
+    if not path:
+        return None
+    sys.path.insert(0, os.path.join(cfg.REPO, 'method'))
+    from getsf_columns import GetsfTable
+    t = GetsfTable(path)
+
+    def col(name):
+        v = np.asarray(t.col(name), float)
+        return v if len(v) == t.nrows else v.reshape(t.nrows, -1)[:, 0]
+    s = getattr(cfg, 'AVOID_BAND', '03')           # number of the 13.5" surface density image in the catalog
+    return col('XCO_P') - 1, col('YCO_P') - 1, 0.5 * np.sqrt(col('FOOA' + s) * col('FOOB' + s)) / PIX
+
+
 def write_fits(path, data, hdr):
     """Write a float32 image keeping BSCALE = 1 and BZERO = 0, which getsf and
     hires require; astropy drops them on writing, so they are added afterward."""
@@ -189,6 +242,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--config', default='inject_config_simsky')
     ap.add_argument('--dryrun', action='store_true')
+    ap.add_argument('--check-images', action='store_true',
+                    help='write only the truth table and the images of the cores alone and of their footprints')
     ap.add_argument('--measure-noise', action='store_true',
                     help='only print the noise levels of the reference images and the noise to be added')
     ap.add_argument('--noise-scale', type=float, default=None,
@@ -240,6 +295,9 @@ def main():
 
     sig, sig_hdr = fits.getdata(cfg.TRUE_SIGMA_PATH, header=True)
     sig = sig.astype(float)
+    blanks = getattr(cfg, 'KEEP_BLANK_PIXELS', False)
+    if blanks:
+        sig = np.where(sig > 0, sig, np.nan)
     ny, nx = sig.shape
     print('true surface density %s: %d x %d pixels, median %.3g cm^-2'
           % (os.path.basename(cfg.TRUE_SIGMA_PATH), nx, ny, np.nanmedian(sig)))
@@ -285,6 +343,12 @@ def main():
     srange = getattr(cfg, 'LOCAL_SIGMA_RANGE', None)
     if srange:
         print('      true background limited to [%g, %g] cm^-2' % tuple(srange))
+    mbin, mquota = bins_of(cfg, 'MASS_BINS', cat['M_BE'][nodes])
+    cbin, cquota = bins_of(cfg, 'RATIO_BINS', dr[nodes] if drange else np.zeros(len(nodes)))
+    mcount, ccount, scount = np.zeros(len(mquota), int), np.zeros(len(cquota), int), None
+    real = real_sources(cfg)
+    if real:
+        print('      %d real sources avoided' % len(real[0]))
     uses = np.zeros(len(cat['tag']), int)
     placed = []                                    # (n, y, x, local Sigma, ratio)
     px, py, pf = [], [], []
@@ -305,6 +369,15 @@ def main():
               & (uses[nodes] < cfg.MAX_USES_PER_NODE))
         if srange:
             ok &= (s_loc >= srange[0]) & (s_loc <= srange[1])
+        sbin, squota = bins_of(cfg, 'SIGMA_BINS', s_loc)
+        if scount is None:
+            scount = np.zeros(len(squota), int)
+        for b, count, quota in ((mbin, mcount, mquota), (cbin, ccount, cquota), (sbin, scount, squota)):
+            ok &= (b >= 0) & (count[b] < quota[b])
+        if real:
+            d = np.hypot(real[0] - x, real[1] - y) * PIX
+            gap = (d / getattr(cfg, 'AVOID_FACTOR', 1.0) - real[2] * PIX).min()
+            ok &= fw[nodes] <= gap
         if not ok.any():
             continue
         target = rng.uniform(lo_r, hi_r)
@@ -323,6 +396,7 @@ def main():
                     continue
             placed.append((n, y, x, s_loc[c], ratio[c]))
             px.append(x); py.append(y); pf.append(fw[n]); uses[n] += 1
+            mcount[mbin[c]] += 1; ccount[cbin[c]] += 1; scount[sbin[c]] += 1
             break
     print('placed %d cores after %d tries' % (len(placed), tries))
     if not placed:
@@ -359,6 +433,11 @@ def main():
     print('  size FWHM_SD (arcsec):          ' + pc(fw[nn]))
     if drange:
         print('  center-to-edge density ratio:   ' + pc(dr[nn]))
+    for name, v in (('MASS_BINS', cat['M_BE'][nn]), ('RATIO_BINS', dr[nn] if drange else None), ('SIGMA_BINS', sl)):
+        if getattr(cfg, name, None):
+            print('  cores per bin, %-11s     ' % name
+                  + '  '.join('%g-%g: %d' % (lo, hi, ((v >= lo) & (v < hi)).sum())
+                              for lo, hi in zip(getattr(cfg, name)[:-1], getattr(cfg, name)[1:])))
     print('  distinct grid nodes: %d' % len(set(nn)))
     print('truth table written: %s' % out_truth)
     if a.dryrun:
@@ -369,7 +448,50 @@ def main():
         h = (stamp.shape[0] - 1) // 2
         img[y - h:y + h + 1, x - h:x + h + 1] += np.nan_to_num(stamp)
 
-    sd = sig.copy()
+    if a.check_images or getattr(cfg, 'CHECK_IMAGES', True):
+        out = cfg.OUT_PREFIX + '.src.surfdens.r13p5.fits'
+        src, foots, highest = (np.zeros(sig.shape) for _ in range(3))
+        nomask, empty = 0, []
+        for num, (n, y, x, _, _) in enumerate(P, 1):
+            stamp = np.nan_to_num(fits.getdata(stamp_path(cfg, cat['tag'][n], 'SD')).astype(float))
+            add(src, stamp, y, x)
+            h = (stamp.shape[0] - 1) // 2
+            mpath = stamp_path(cfg, cat['tag'][n], 'SD')[:-len('.fits')] + '.mask.fits'
+            mask = fits.getdata(mpath) > 0 if os.path.exists(mpath) else None
+            if mask is None or mask.shape != stamp.shape:
+                nomask += 1
+                yy, xx = np.mgrid[-h:h + 1, -h:h + 1]
+                mask = np.hypot(xx, yy) * PIX <= cat['R_BE_as'][n]
+            part = (slice(y - h, y + h + 1), slice(x - h, x + h + 1))
+            mine = mask & ((foots[part] == 0) | (stamp > highest[part]))
+            foots[part] = np.where(mine, num, foots[part])
+            highest[part] = np.where(mine, stamp, highest[part])
+        for num in range(1, len(P) + 1):
+            if not (foots == num).any():
+                empty.append(num)
+        chk = fits.getheader(cfg.TRUE_SIGMA_PATH)
+        chk['HISTORY'] = 'inject_simsky.py: injected cores alone (seed %d)' % cfg.RANDOM_SEED
+        write_fits(out, src, chk)
+        chk = fits.getheader(cfg.TRUE_SIGMA_PATH)
+        chk['BUNIT'] = 'core number'
+        chk['HISTORY'] = 'inject_simsky.py: footprints of the injected cores (seed %d)' % cfg.RANDOM_SEED
+        write_fits(cfg.OUT_PREFIX + '.foots.surfdens.r13p5.fits', foots, chk)
+        print('  check images of the surface density written; %d cores without a mask image (disks of radius'
+              ' R_BE used); footprints cover %.1f%% of the image' % (nomask, 100 * np.mean(foots > 0)))
+        if empty:
+            print('  cores hidden completely by the footprints of others: ' + ' '.join(map(str, empty)))
+        for b in INJECTED:
+            src = np.zeros(sig.shape)
+            for n, y, x, _, _ in P:
+                add(src, fits.getdata(stamp_path(cfg, cat['tag'][n], b)).astype(float), y, x)
+            chk = fits.getheader(cfg.FIELD_PATHS[b])
+            chk['HISTORY'] = 'inject_simsky.py: injected cores alone (seed %d)' % cfg.RANDOM_SEED
+            write_fits('%s.src.%s.%s.fits' % (cfg.OUT_PREFIX, b, RES[b]), src, chk)
+        print('  check images at 160-500 um written')
+    if a.check_images:
+        return
+
+    sd = np.nan_to_num(sig) if blanks else sig.copy()
     for n, y, x, _, _ in P:
         add(sd, fits.getdata(stamp_path(cfg, cat['tag'][n], 'SD')).astype(float), y, x)
     sig_hdr['HISTORY'] = 'inject_simsky.py: %d models of %s added (seed %d)' % (len(P), sfx, cfg.RANDOM_SEED)
@@ -378,6 +500,8 @@ def main():
     for b, path in cfg.FIELD_PATHS.items():
         img, hdr = fits.getdata(path, header=True)
         img = img.astype(float)
+        blank = ~np.isfinite(img) | (img == 0) if blanks else None
+        original = img.copy() if blanks else None
         if b in INJECTED:
             for n, y, x, _, _ in P:
                 add(img, fits.getdata(stamp_path(cfg, cat['tag'][n], b)).astype(float), y, x)
@@ -385,11 +509,16 @@ def main():
         if level > 0:
             img += level * unit_noise(img.shape, corr_fwhm(cfg, b), rng)
             hdr['NOISE'] = (level, 'pixel std of added noise (MJy/sr)')
+        if blanks:
+            img[blank] = original[blank]
+        out = '%s.%s.%s.fits' % (cfg.OUT_PREFIX, b, RES[b])
+        if getattr(cfg, 'COPY_MASKS', False):
+            shutil.copyfile(path[:-len('.fits')] + '.omask.fits', out[:-len('.fits')] + '.omask.fits')
         print('  %s um: %s, noise %s MJy/sr' % (b, 'injected' if b in INJECTED else 'not injected',
                                               '%.4g' % level if level else 'none'))
         hdr['HISTORY'] = 'inject_simsky.py: %d models (seed %d)' % (len(P) if b in INJECTED else 0,
                                                                     cfg.RANDOM_SEED)
-        write_fits('%s.%s.%s.fits' % (cfg.OUT_PREFIX, b, RES[b]), img, hdr)
+        write_fits(out, img, hdr)
     print('images written with prefix %s' % cfg.OUT_PREFIX)
 
 
