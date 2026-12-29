@@ -37,6 +37,25 @@ to read the catalog).  KEEP_BLANK_PIXELS = True leaves the pixels without data
 mask <image>.omask.fits of every waveband image under the name of the output
 image.
 
+Imitation of real sources.  With MATCH_SOURCES = True, the models are not chosen
+by their peak ratios, but so that they resemble the real starless sources of
+AVOID_CATALOG (with its .add.cat).  At each position, a real source is drawn
+whose background surface density agrees with that of the position within
+MATCH_WINDOW (a factor), and the model is searched whose contrasts (peak /
+background) at 160, 250, and 350 um and whose half-maximum width at 250 um are
+closest to those of the source, given the intensities of the observed images at
+this position.  The misfit is the sum of the squared differences of the natural
+logarithms divided by the tolerances 0.5 (160 um), 0.2 (250 and 350 um), and
+0.15 (width); models up to 1 above the smallest misfit are equally acceptable,
+and one of them is chosen at random; the position is skipped if no misfit is
+below MATCH_MAX.  The surface density SD_emb of the cloud around the model may
+then have any value up to EMB_MATCH_FACTOR times the local background, because
+the real sources in dense regions are brighter than models shielded by the
+whole observed surface density.  For the fraction MATCH_FAINTER[0] of the cores,
+the contrasts are divided by a random factor between 1 and MATCH_FAINTER[1], to
+sample the cores below the detection limit.  The truth table then has three
+more columns: the number of the imitated source, that factor, and the misfit.
+
 Injection.  The model stamps (background-subtracted with the true crater
 background, convolved, 3" pixels) are added to the waveband images at
 160-500 um and to the true surface density; 70 um is not injected.  Gaussian
@@ -228,6 +247,42 @@ def real_sources(cfg):
     return col('XCO_P') - 1, col('YCO_P') - 1, 0.5 * np.sqrt(col('FOOA' + s) * col('FOOB' + s)) / PIX
 
 
+def match_targets(cfg):
+    """Backgrounds (cm^-2), contrasts, and widths of the real starless sources that the injected cores imitate."""
+    sys.path.insert(0, os.path.join(cfg.REPO, 'method'))
+    from getsf_columns import GetsfTable
+    tables = [GetsfTable(cfg.AVOID_CATALOG), GetsfTable(cfg.AVOID_CATALOG[:-len('.cat')] + '.add.cat')]
+
+    def col(name):
+        t = next(t for t in tables if name in t.names)
+        v = np.asarray(t.col(name), float)
+        return v if len(v) == t.nrows else v.reshape(t.nrows, -1)[:, 0]
+    # numbers of the images in the catalog: 70, 160 um, surface density, 250, 350 um
+    s70, s160, ssd, s250, s350 = getattr(cfg, 'MATCH_BANDS', ('01', '02', '03', '04', '05'))
+    with np.errstate(all='ignore'):
+        t = dict(no=col('NO').astype(int), sigma=col('PEAK_BGF' + ssd),
+                 width=np.sqrt(col('AFWHM' + s250) * col('BFWHM' + s250)))
+        for b, n in (('160', s160), ('250', s250), ('350', s350)):
+            t[b] = col('PEAK_SRC' + n) / col('PEAK_BGF' + n)
+        protostellar = ((col('SIGNM' + s70) > 5) & (col('FXP_BST' + s70) > 2 * col('FXP_ERR' + s70))
+                        & (col('FXT_BST' + s70) > 2 * col('FXT_ERR' + s70)))
+        ok = (~protostellar & (col('FXP_BST' + s250) > col('FXP_ERR' + s250)) & (t['250'] > 0) & (t['350'] > 0)
+              & (t['sigma'] > 0) & (t['width'] > 0))
+    return {k: v[ok] for k, v in t.items()}
+
+
+def misfit(cat, sfx, nodes, target, faint, intensity):
+    """Differences of the models from a real source in contrasts and width, for the given background intensities."""
+    with np.errstate(all='ignore'):
+        q = (np.log(cat['FWHM250' + sfx][nodes] / target['width']) / 0.15) ** 2
+        for b, tol in (('160', 0.5), ('250', 0.2), ('350', 0.2)):
+            if b == '160' and target[b] < 0.02:           # not measured reliably
+                continue
+            contrast = np.maximum(cat['IC' + b + sfx][nodes] / intensity[b], 1e-4)
+            q = q + (np.log(contrast / (target[b] / faint)) / tol) ** 2
+    return np.where(np.isfinite(q), q, np.inf)
+
+
 def write_fits(path, data, hdr):
     """Write a float32 image keeping BSCALE = 1 and BZERO = 0, which getsf and
     hires require; astropy drops them on writing, so they are added afterward."""
@@ -349,6 +404,15 @@ def main():
     real = real_sources(cfg)
     if real:
         print('      %d real sources avoided' % len(real[0]))
+    matching = getattr(cfg, 'MATCH_SOURCES', False)
+    if matching:
+        targets = match_targets(cfg)
+        local = {}
+        for b in ('160', '250', '350'):
+            a_ = fits.getdata(cfg.FIELD_PATHS[b]).astype(float)
+            local[b] = disk_means(np.where(a_ > 0, a_, np.nan), [30.0])[0]
+        print('      %d real starless sources can be imitated' % len(targets['no']))
+        details = []
     uses = np.zeros(len(cat['tag']), int)
     placed = []                                    # (n, y, x, local Sigma, ratio)
     px, py, pf = [], [], []
@@ -364,7 +428,8 @@ def main():
         if not np.all(np.isfinite(s_loc)):
             continue
         ratio = ic[nodes] / s_loc
-        ok = ((np.abs(np.log(cat['SD_emb'][nodes] / s_loc)) <= lnmatch)
+        shield = np.log(cat['SD_emb'][nodes] / s_loc)
+        ok = (((shield <= lnmatch) if matching else (np.abs(shield) <= lnmatch))
               & (ratio >= cfg.PEAK_RATIO_RANGE[0]) & (ratio <= cfg.PEAK_RATIO_RANGE[1])
               & (uses[nodes] < cfg.MAX_USES_PER_NODE))
         if srange:
@@ -380,10 +445,24 @@ def main():
             ok &= fw[nodes] <= gap
         if not ok.any():
             continue
-        target = rng.uniform(lo_r, hi_r)
-        dl = np.abs(np.log10(ratio) - target)
-        win = ok & (dl <= cfg.RATIO_WINDOW_DEX)
-        cand = np.where(win)[0] if win.any() else np.where(ok & (dl == dl[ok].min()))[0]
+        if matching:
+            place = loc[1, y, x]                   # background averaged over 30", as the intensities
+            near = np.flatnonzero(np.abs(np.log(targets['sigma'] / place)) <= np.log(cfg.MATCH_WINDOW))
+            here = {b: local[b][y, x] for b in local}
+            if not len(near) or not all(np.isfinite(v) for v in here.values()):
+                continue
+            q = rng.choice(near)
+            faint = (np.exp(rng.uniform(0, np.log(cfg.MATCH_FAINTER[1])))
+                     if rng.uniform() < cfg.MATCH_FAINTER[0] else 1.0)
+            fit = np.where(ok, misfit(cat, sfx, nodes, {k: v[q] for k, v in targets.items()}, faint, here), np.inf)
+            if not fit.min() < cfg.MATCH_MAX:
+                continue
+            cand = np.where(fit <= fit.min() + 1)[0]
+        else:
+            target = rng.uniform(lo_r, hi_r)
+            dl = np.abs(np.log10(ratio) - target)
+            win = ok & (dl <= cfg.RATIO_WINDOW_DEX)
+            cand = np.where(win)[0] if win.any() else np.where(ok & (dl == dl[ok].min()))[0]
         rng.shuffle(cand)
         for c in cand:
             n = nodes[c]
@@ -395,6 +474,8 @@ def main():
                 if np.any(d < fw[n] + np.array(pf)):
                     continue
             placed.append((n, y, x, s_loc[c], ratio[c]))
+            if matching:
+                details.append((targets['no'][q], faint, fit[c]))
             px.append(x); py.append(y); pf.append(fw[n]); uses[n] += 1
             mcount[mbin[c]] += 1; ccount[cbin[c]] += 1; scount[sbin[c]] += 1
             break
@@ -417,14 +498,16 @@ def main():
         f.write('# local_Sigma = mean true surface density of the field (13.5") over the disk of radius'
                 ' r_loc_as; peak_ratio = ICSD%s / local_Sigma; x_pix, y_pix 1-based\n' % sfx)
         f.write('# id    model         x_pix  y_pix  local_Sigma  SD_emb       T_BE   rho_BE       M_BE'
-                '    R_BE_as  FWHM_SD  scale  peak_ratio  r_loc_as  M_SED4%s\n' % sfx)
+                '    R_BE_as  FWHM_SD  scale  peak_ratio  r_loc_as  M_SED4%s%s\n'
+                % (sfx, '  source  fainter  misfit' if matching else ''))
         f.write('#' + '-' * 140 + '\n')
         for k, (n, y, x, s, r) in enumerate(P, 1):
             f.write('  %03d  %s  %5d  %5d    %.3e    %.3e    %5.2f  %.3e  %7.4f  %7.2f  %6.2f  1'
-                    '     %6.3f    %6.1f  %.4e\n'
+                    '     %6.3f    %6.1f  %.4e%s\n'
                     % (k, cat['tag'][n], x + 1, y + 1, s, cat['SD_emb'][n], cat['T_BE'][n],
                        cat['rho_BE'][n], cat['M_BE'][n], cat['R_BE_as'][n], fw[n], r,
-                       radii[scale[n]], cat['M_SED4' + sfx][n]))
+                       radii[scale[n]], cat['M_SED4' + sfx][n],
+                       '  %6d  %7.2f  %6.2f' % details[k - 1] if matching else ''))
     pc = lambda v: '%.3g (10th %.3g, 90th %.3g)' % (np.median(v), *np.percentile(v, [10, 90]))
     print('  true mass M_BE (Msun):          ' + pc(cat['M_BE'][nn]))
     print('  reported mass M_SED4%s (Msun): ' % sfx + pc(cat['M_SED4' + sfx][nn]))
