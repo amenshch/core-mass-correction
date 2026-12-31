@@ -29,6 +29,14 @@ Method
    160+250+350 um.
 The result is written into one file, which core_sizes.py applies to catalogs.
 
+Selection of sources
+--------------------
+In every band used, a source must satisfy all selection criteria recommended in
+the header of the getsf catalogs: |GOODM| > 1, |SIGNM| > 1, FXP_BST / FXP_ERR > 2,
+FXT_BST / FXT_ERR > 2, AFWHM / BFWHM < 2, and FOOA / AFWHM > 1.15.  The catalogs
+contain also the measurements of sources that are not detected in a band; they
+are unreliable and not used.
+
 Assumptions
 -----------
 - The density ratios of the cores (center to edge) are below --max-ratio (50).
@@ -81,6 +89,8 @@ NX = 260                                            # points of the convolved pr
 FOOT_LEVEL = 0.01                                   # model footprint: core intensity at 1% of its peak
 MATCH_PIX = 5.0                                     # largest distance of a source from an injected core
 MIN_SNR = 2.0                                       # S/N of peak and total flux of a measurable source
+MAX_ELONGATION = 2.0                                # largest AFWHM / BFWHM of a measurable source
+MIN_FOOTPRINT = 1.15                                # smallest FOOA / AFWHM of a measurable source
 WIDTH_RANGE = (13.8, 84.0)                          # convolved widths (13.5") of the models used (arcsec)
 MIN_CONTRAST = 0.3                                  # peak surface density of the core / envelope
 AU_CM = 1.495978707e13
@@ -249,10 +259,21 @@ class Catalog:
         v = np.asarray(table.col(name), float)
         return v if len(v) == table.nrows else v.reshape(table.nrows, -1)[:, 0]
 
-    def measurable(self, s, snr=MIN_SNR):
+    def signal(self, s, snr=MIN_SNR):
+        """Sources with sufficient S/N of the peak and total flux in band s, detected in this band or not."""
         with np.errstate(all='ignore'):
             return ((self.col('FXP_BST' + s) / self.col('FXP_ERR' + s) > snr)
                     & (self.col('FXT_BST' + s) / self.col('FXT_ERR' + s) > snr))
+
+    def detected(self, s, snr=MIN_SNR):
+        """Sources detected in band s: goodness and monochromatic significance above 1, and sufficient S/N."""
+        return self.signal(s, snr) & (abs(self.col('GOODM' + s)) > 1) & (abs(self.col('SIGNM' + s)) > 1)
+
+    def measurable(self, s, snr=MIN_SNR):
+        """Sources with reliable measurements in band s: all selection criteria recommended in the catalog header."""
+        with np.errstate(all='ignore'):
+            return (self.detected(s, snr) & (self.col('AFWHM' + s) / self.col('BFWHM' + s) < MAX_ELONGATION)
+                    & (self.col('FOOA' + s) / self.col('AFWHM' + s) > MIN_FOOTPRINT))
 
 
 class Injection:
