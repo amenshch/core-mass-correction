@@ -6,10 +6,10 @@ D is the diameter of the circle on the sky that contains half of the core mass.
 For each source the most accurate available of three estimates is adopted:
 
     D_CAL    from the widths, peaks, total fluxes, and footprints at 250 and
-             350 um, with a calibration made by size_calibration.py; for sources
-             that are measurable at both 250 and 350 um and lie within the
-             calibrated range; from 160+250+350 um with --use160 where 160 um is
-             measurable
+             350 um, measured consistently by core_masses.py, with a calibration
+             made by size_calibration.py; for sources that are measurable at both
+             250 and 350 um and lie within the calibrated range; needs the
+             option --masses
     D_SIM    simple formula sqrt(H250^2 - 18.2^2) / 1.22, where H250 is the
              half-maximum width at 250 um; for sources measurable at 250 um
     D_DENS   sqrt(H13.5^2 - 13.5^2), where H13.5 is the half-maximum width in the
@@ -21,7 +21,7 @@ getsf catalog header there, see size_calibration.py.
 Accuracy, from cores injected into the observed images of Aquila (three runs,
 density ratios < 50): derived / true D, median (16th-84th percentiles) and
 fraction within 20%:
-    D_CAL                                      0.96 (0.84-1.02)   90%    89 cores
+    D_CAL                                      0.99 (0.91-1.15)   91%    89 cores
     D_SIM, the same cores                      1.05 (0.87-1.19)   75%    89 cores
     D_DENS, the same cores                     1.09 (0.89-1.31)   62%    89 cores
     D_DENS, not measurable at 250 and 350 um   1.00 (0.83-1.25)   67%   149 cores
@@ -68,7 +68,8 @@ Usage
 -----
     python3 core_sizes.py <catalog or its folder> --calibration size_calibration_g33.npz
                           [--masses core_masses.txt] [--image hi.surface.density.r13p5.correct.fits]
-                          [--distance 260] [--use160] [--out core_sizes.txt]
+                          [--distance 260] [--out core_sizes.txt]
+The table of core_masses.py must be made from the same catalog.
 """
 import argparse
 import os
@@ -92,23 +93,38 @@ MIN_RESOLVED = 1.1                                 # width in beams below which 
 MIN_SIGNIFICANCE = 7.0                             # SIGNM03 below which a source has flag 8
 
 
-def apply_calibration(cal, name, q):
+def read_masses(path):
+    """Table of core_masses.py: columns by name."""
+    lines = open(path).read().splitlines()
+    names = [line for line in lines if line.startswith('#')][-1][1:].split()
+    rows = np.array([line.split() for line in lines if line.strip() and line[0] != '#'], float)
+    if 'W350' not in names or 'P350' not in names:
+        raise SystemExit('%s was made by an older version of core_masses.py' % path)
+    return dict(zip(names, rows.T))
+
+
+def apply_calibration(cal, cat, table):
     """D (arcsec), NaN where a quantity is missing, and a flag for quantities outside the calibrated range."""
-    get = lambda key: cal['%s:%s' % (name, key)]
-    x = q[:, get('cols')]
-    good = np.isfinite(x).all(1)
-    outside = good & ((x < get('low')) | (x > get('high'))).any(1)
-    d = np.full(len(x), np.nan)
-    d[good] = np.exp(get('offset') + predict_kernel((x[good] - get('mean')) / get('std'), get('x'), get('par'))
-                     @ get('weights'))
+    row = {int(n): i for i, n in enumerate(table['NO'])}
+    index = np.array([row.get(int(n), -1) for n in cat.col('NO')])
+    consistent = [np.where(index >= 0, table[c][index], np.nan) for c in ('W250', 'P250', 'F250', 'W350', 'P350', 'F350')]
+    use = cat.measurable('04') & cat.measurable('05')
+    with np.errstate(all='ignore'):
+        x = np.log(np.c_[np.array(consistent).T, 0.5 * np.sqrt(cat.col('FOOA05') * cat.col('FOOB05')),
+                         np.sqrt(cat.col('AFWHM04') * cat.col('BFWHM04')),
+                         0.5 * np.sqrt(cat.col('FOOA04') * cat.col('FOOB04'))])
+    good = use & np.isfinite(x).all(1)
+    d, outside = np.full(len(x), np.nan), np.zeros(len(x), bool)
+    outside[good] = ((x[good] < cal['low']) | (x[good] > cal['high'])).any(1)
+    d[good] = np.exp(cal['offset'] + predict_kernel((x[good] - cal['mean']) / cal['std'], cal['x'], cal['par'])
+                     @ cal['weights']) / cal['constant']
     return d, outside
 
 
-def catalog_masses(cat, path):
-    """Masses (Msun) from the table of core_masses.py, or from FXT_ALT03 if path is None."""
-    if path:
-        rows = np.array([line.split() for line in open(path) if line.strip() and line[0] != '#'], float)
-        known = dict(zip(rows[:, 0].astype(int), rows[:, 3]))
+def catalog_masses(cat, table):
+    """Masses (Msun) from the table of core_masses.py, or from FXT_ALT03 without this table."""
+    if table:
+        known = dict(zip(table['NO'].astype(int), table['MASS']))
         mass = np.array([known.get(int(n), 0.0) for n in cat.col('NO')])
         return np.where(mass > 0, mass, np.nan)
     from core_masses import CONSTANT_DENS
@@ -137,8 +153,7 @@ def main():
     ap.add_argument('catalog')
     ap.add_argument('--calibration', required=True)
     ap.add_argument('--distance', type=float, default=None, help='pc; default: that of the calibration')
-    ap.add_argument('--use160', action='store_true', help='use 160 um where it is measurable')
-    ap.add_argument('--masses', help='table of core_masses.py for the same catalog')
+    ap.add_argument('--masses', help='table of core_masses.py for the same catalog; needed for D_CAL')
     ap.add_argument('--image', help='surface density image at 13.5 arcsec used by getsf; needed for flag 16')
     ap.add_argument('--out', default='core_sizes.txt')
     args = ap.parse_args()
@@ -148,11 +163,12 @@ def main():
         raise SystemExit('the calibration was made for %g pc; make one for %g pc' % (cal['distance'], distance))
     cat = Catalog(args.catalog)
     dense, blue = cat.measurable('03'), cat.measurable('04')
-    d_cal, outside = apply_calibration(cal, '250+350', cat.q)
-    if args.use160:
-        d3, outside3 = apply_calibration(cal, '160+250+350', cat.q)
-        three = np.isfinite(d3)
-        d_cal[three], outside[three] = d3[three], outside3[three]
+    table = read_masses(args.masses) if args.masses else None
+    if table:
+        d_cal, outside = apply_calibration(cal, cat, table)
+    else:
+        d_cal, outside = np.full(len(dense), np.nan), np.zeros(len(dense), bool)
+        print('no D_CAL without --masses')
     d_cal[outside] = np.nan
     with np.errstate(all='ignore'):
         h250, h350 = (cat.col('AFWHM' + s) * cat.col('BFWHM' + s) for s in ('04', '05'))         # squares of the widths
@@ -170,7 +186,7 @@ def main():
     spurious = (x350 > MAX_X350) & (bright > MIN_BRIGHTNESS) & (signif <= SIGNIFICANT)
     resolved = np.sqrt([h250 / BEAM[250] ** 2, h250 / BEAM[250] ** 2, h13 / BEAM[160] ** 2])
     unresolved = (origin > 0) & (resolved[origin, np.arange(len(origin))] < MIN_RESOLVED)
-    mass = catalog_masses(cat, args.masses)
+    mass = catalog_masses(cat, table)
     flag = (1 * ~(np.isfinite(d) & np.isfinite(mass)) + 2 * star + 4 * unresolved
             + 8 * (signif <= MIN_SIGNIFICANCE) + 16 * spurious)
     size = SPHERE_FACTOR * d * distance / 206264.806                                             # pc
@@ -182,9 +198,8 @@ def main():
     values = [np.nan_to_num(v) for v in (d, *estimates, size, mass, density, x350, bright)]
     with open(args.out, 'w') as f:
         f.write('# core_sizes.py: half-mass diameters of the sources of %s\n' % os.path.abspath(args.catalog))
-        f.write('# calibration %s: G0 = %g, density ratios < %g; distance %g pc; %s; masses: %s\n'
+        f.write('# calibration %s: G0 = %g, density ratios < %g; distance %g pc; masses: %s\n'
                 % (os.path.basename(args.calibration), cal['g0'], cal['max_ratio'], distance,
-                   '160+250+350 um where possible' if args.use160 else '250+350 um',
                    os.path.basename(args.masses) if args.masses else 'FXT_ALT03 / constants'))
         f.write('# D = D_CAL (FROM = 1), D_SIM (FROM = 2), or D_DENS (FROM = 3), in arcsec; d in pc; MASS in Msun;'
                 ' n in cm^-3 (H2); 0 = not derived; FLAG: see core_sizes.py\n')

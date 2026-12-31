@@ -65,6 +65,9 @@ Output table
     M_FLUX, M_DENS   the two estimates (Msun)
     F250, F350  total fluxes (Jy), 250 um at the resolution of 350 um
     T           temperature (K) from their ratio
+    P250, P350  peak intensities (MJy/sr), measured like the fluxes
+    W250, W350  half-maximum widths (arcsec), measured like the fluxes, all at
+                24.9 arcsec; the peaks and widths are used by core_sizes.py
     SIGNM03     significance in the surface density image (from the catalog)
     BGF03       background surface density of the source (cm^-2, from the catalog)
     FLAG        0: no problem; otherwise the sum of
@@ -303,8 +306,38 @@ def deblended(sub, s, pixel):
     return peak[0], total
 
 
+@njit
+def half_width(sub, x, y, peak, radius, pixel):
+    """Mean half-maximum width (arcsec) from Gaussian interpolation at the half-maximum, as in getsf."""
+    xc, yc, half = near(x), near(y), 0.5 * peak
+    r = int(radius / pixel) + 1
+    ny, nx = sub.shape
+    total, n = 0.0, 0
+    for m in range(max(yc - r, 1), min(yc + r + 1, ny - 1)):
+        for l in range(max(xc - r, 1), min(xc + r + 1, nx - 1)):
+            d2 = ((l - x) ** 2 + (m - y) ** 2) * pixel ** 2
+            if d2 > radius ** 2 or sub[m, l] < half:
+                continue
+            q, s = 0, 0.0
+            for dm in range(-1, 2):
+                for dl in range(-1, 2):
+                    v = sub[m + dm, l + dl]
+                    if (dl == 0 and dm == 0) or v >= half or v <= 1e-30:
+                        continue
+                    e2 = ((l + dl - xc) ** 2 + (m + dm - yc) ** 2) * pixel ** 2 - d2
+                    value = d2 + e2 / (np.log(sub[m, l]) - np.log(v)) * (np.log(sub[m, l]) - np.log(half))
+                    if value >= 0:
+                        s += np.sqrt(value)
+                        q += 1
+            if q:
+                total += s / q
+                n += 1
+    return 2 * total / n if n >= 4 else np.nan
+
+
 def measure(image, k, beam, pixel, sources):
-    """Total flux (sum of pixels) of source k in its footprint; sources: x, y, FOOA, FOOB, THETA, AFWHM, BFWHM."""
+    """Total flux (sum of pixels), peak, and half-maximum width (arcsec) of source k in its footprint; sources: x, y,
+    FOOA, FOOB, THETA, AFWHM, BFWHM."""
     x, y, a = sources[k, :3]
     margin = int(a / (2 * pixel)) + int(210 / pixel)
     x0, y0 = max(int(x) - margin, 0), max(int(y) - margin, 0)
@@ -328,13 +361,17 @@ def measure(image, k, beam, pixel, sources):
     near_enough[0] = True
     local = local[near_enough]
     local[:, 5:7] = np.maximum(local[:, 5:7], 0.7 * beam)
-    return deblended(rest, local, pixel)[1]
+    peak, total = deblended(rest, local, pixel)
+    width = half_width(rest, local[0, 0], local[0, 1], peak, 0.5 * np.sqrt(local[0, 2] * local[0, 3]), pixel)
+    return total, peak, width
 
 
-def fluxes_of(k):
-    """Total fluxes (Jy) of source k at 250 um (at the resolution of 350 um) and at 350 um."""
+def measurements_of(k):
+    """Total fluxes (Jy), peaks (MJy/sr), and widths (arcsec) of source k at 250 um (at the resolution of 350 um) and at
+    350 um."""
     unit = 1e6 * np.radians(FIELD['pixel'] / 3600) ** 2
-    return [measure(FIELD[b], k, BEAM[350], FIELD['pixel'], FIELD['sources']) * unit for b in BANDS]
+    a, b = (measure(FIELD[band], k, BEAM[350], FIELD['pixel'], FIELD['sources']) for band in BANDS)
+    return a[0] * unit, b[0] * unit, a[1], b[1], a[2], b[2]
 
 
 # ------------------------------------------------------------------ masses
@@ -411,15 +448,17 @@ def main():
           % (len(use), use.sum(), dense.sum(), (use & dense).sum()), flush=True)
     if 'fork' in multiprocessing.get_all_start_methods():
         with multiprocessing.get_context('fork').Pool() as pool:
-            values = pool.map(fluxes_of, index, chunksize=4)
+            values = pool.map(measurements_of, index, chunksize=4)
     else:
-        values = [fluxes_of(k) for k in index]
-    flux = np.full((len(use), 2), np.nan)
-    flux[index] = values
+        values = [measurements_of(k) for k in index]
+    data = np.full((len(use), 6), np.nan)
+    data[index] = np.reshape(values, (-1, 6))
+    flux, peak, width = data[:, :2], data[:, 2:4], data[:, 4:]
     if not args.no_aperture:
         radius = 0.5 * np.sqrt(np.maximum(sources[:, 2] * sources[:, 3], 0))
         for c, b in enumerate(BANDS):
-            flux[:, c] /= np.interp(radius, RADII, ENCIRCLED[b])
+            for v in (flux, peak):
+                v[:, c] /= np.interp(radius, RADII, ENCIRCLED[b])
 
     with np.errstate(all='ignore'):
         t = np.where((flux > 0).all(1), temperature(flux[:, 0] / flux[:, 1]), np.nan)
@@ -442,7 +481,7 @@ def main():
     origin = np.where(np.isfinite(flux_mass), 1, 2)
 
     columns = [cat.col(c) for c in ('NO', 'WCS_ACOOR', 'WCS_DCOOR')]
-    values = [np.nan_to_num(v) for v in (mass, flux_mass, density_mass, flux[:, 0], flux[:, 1], t,
+    values = [np.nan_to_num(v) for v in (mass, flux_mass, density_mass, *flux.T, t, *peak.T, *width.T,
                                          cat.col('SIGNM03'), cat.col('PEAK_BGF03', added))]
     with open(args.out, 'w') as f:
         f.write('# core_masses.py: masses of the sources of %s\n' % os.path.abspath(args.catalog))
@@ -451,13 +490,13 @@ def main():
         f.write('# M_DENS: FXT_ALT03 / %g (sources with M_FLUX) or / %g (all others); distance %g pc\n'
                 % (*CONSTANT_DENS, args.distance))
         f.write('# MASS = M_FLUX (FROM = 1) or M_DENS (FROM = 2); masses in Msun; F250, F350 in Jy; T in K;'
-                ' BGF03 in cm^-2; 0 = not derived; FLAG: see core_masses.py\n')
+                ' P250, P350 in MJy/sr; W250, W350 in arcsec; BGF03 in cm^-2; 0 = not derived; FLAG: see core_masses.py\n')
         f.write('#  NO   WCS_ACOOR    WCS_DCOOR       MASS FROM     M_FLUX     M_DENS       F250       F350      T'
-                '   SIGNM03      BGF03  FLAG\n')
+                '       P250       P350   W250   W350   SIGNM03      BGF03  FLAG\n')
         for i in np.flatnonzero(use | dense):
-            m, m1, m2, f1, f2, ti, si, bg = (v[i] for v in values)
-            f.write('%5d %11.6f %12.6f %10.4f %4d %10.4f %10.4f %10.4f %10.4f %6.2f %9.2f %10.3e %5d\n'
-                    % (*(c[i] for c in columns), m, origin[i], m1, m2, f1, f2, ti, si, bg, flag[i]))
+            m, *rest = (v[i] for v in values)
+            f.write('%5d %11.6f %12.6f %10.4f %4d %10.4f %10.4f %10.4f %10.4f %6.2f %10.3f %10.3f %6.2f'
+                    ' %6.2f %9.2f %10.3e %5d\n' % (*(c[i] for c in columns), m, origin[i], *rest, flag[i]))
     listed = use | dense
     print('%d sources with masses; flags: %s' % ((listed & np.isfinite(mass)).sum(), ', '.join(
         '%d: %d' % (v, (listed & (flag & v > 0)).sum()) for v in (1, 2, 8, 16))))

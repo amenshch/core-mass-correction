@@ -1,39 +1,55 @@
 #!/usr/bin/env python3
 """
 size_calibration.py -- calibration of the half-mass diameters of cores measured
-by getsf in Herschel images, from radiative transfer models of Bonnor-Ebert
-spheres.
+by getsf in Herschel images, from models of Bonnor-Ebert spheres and denser
+cores.
 
 Purpose
 -------
 D is the diameter of the circle on the sky that contains half of the core mass.
 It is defined for the true, unconvolved surface density of the core without its
-background.  The diameter of the sphere that contains half of the mass is
+background. The diameter of the sphere that contains half of the mass is
 d = 1.34 D, within 5% for all models.
+
+Quantities used
+---------------
+    W250C, P250C, F250C   half-maximum width, peak, and total flux at 250 um, in
+                          the image convolved to the resolution of 350 um
+                          (24.9 arcsec), in the footprints of 350 um
+    W350, P350, F350      the same at 350 um
+    R350                  footprint radius at 350 um
+    W250, R250            half-maximum width and footprint radius at 250 um in the
+                          original image (18.2 arcsec), from the getsf catalog
+The first six are measured by core_masses.py. They are consistent: the ratios of
+fluxes and peaks give correct colors. The width in the original 250 um image
+adds the information on small cores, which is lost at 24.9 arcsec.
 
 Method
 ------
-1. The emission of every model core (without its envelope) at 160, 250, and
-   350 um is computed from its density profile and from the temperatures of the
-   relation T(Sigma_A) for the radiation field G0 (laws_refit.txt), and
-   convolved with the beams.
-2. The quantities that getsf measures are determined on these profiles: the
-   half-maximum width, the peak, the total flux in the footprint, and the
-   footprint radius.  The background is the intensity at the footprint edge.
-3. The errors of getsf (measured / true quantity) are taken from cores injected
-   into the simulated star-forming region (ERROR_RUNS) and applied to the
-   models.  Each model receives the errors and the relative footprint sizes of
-   three injected cores, chosen at random.
+1. The emission of every model core (without its embedding cloud) is computed
+   from its density profile and from the temperatures of the relation T(Sigma_A)
+   for the radiation field G0 (laws_refit.txt), and convolved with the beams.
+   The densities of the Bonnor-Ebert spheres are multiplied by 1, 2, 4, and 8,
+   and the additional shielding by the cloud is 0, 5e21, and 1e22 cm^-2, because
+   real cores may be denser and colder than Bonnor-Ebert spheres.
+2. The quantities above are determined on these profiles. The background is the
+   intensity at the footprint edge.
+3. The errors of the measurements (measured / true quantity) are taken from the
+   cores of five injection runs (file INJECTIONS: two in the simulated
+   star-forming region and three in the observed images of Aquila) and applied
+   to the models. Each model receives the errors and the relative footprint
+   sizes of one injected core, chosen at random, with equal weights of the runs.
 4. ln D is fitted as a smooth function of the logarithms of these quantities by
-   Gaussian process regression, separately for the bands 250+350 um and
-   160+250+350 um.
+   Gaussian process regression. The result is divided by a constant, the mean
+   of the medians of derived / true D in the five runs, each one calibrated
+   without its own errors and models.
 The result is written into one file, which core_sizes.py applies to catalogs.
 
 Selection of sources
 --------------------
 In every band used, a source must satisfy all selection criteria recommended in
 the header of the getsf catalogs: |GOODM| > 1, |SIGNM| > 1, FXP_BST / FXP_ERR > 2,
-FXT_BST / FXT_ERR > 2, AFWHM / BFWHM < 2, and FOOA / AFWHM > 1.15.  The catalogs
+FXT_BST / FXT_ERR > 2, AFWHM / BFWHM < 2, and FOOA / AFWHM > 1.15. The catalogs
 contain also the measurements of sources that are not detected in a band; they
 are unreliable and not used.
 
@@ -49,13 +65,13 @@ Assumptions
 Usage
 -----
     python3 size_calibration.py --g0 33 --out ../data/grid/size_calibration_g33.npz
-    python3 size_calibration.py --test
-The second command only tests the method on the injection runs, each one with
-the errors of the other runs and without its own models in the calibration.
-It uses the temperatures of the radiative transfer models (G0 = 10).
+    python3 size_calibration.py --test [--g0 33]
+Both commands test the method on the five injection runs; the second one writes
+no file. They take a few minutes.
 """
 import argparse
 import gzip
+import multiprocessing
 import os
 import sys
 
@@ -73,26 +89,22 @@ from getsf_columns import GetsfTable                # noqa: E402
 GRID_TABLE = REPO + '/data/grid/bes_grid_final3.txt'
 PROFILES = REPO + '/data/grid/profiles_final3_260908.txt.gz'
 LAWS = REPO + '/latex/hicorrect/laws_refit.txt'
-INJ = REPO + '/data/injections/'
-ERROR_RUNS = [      # truth table, catalog folder: cores injected into the simulated region
-    (INJ + '261130_simsky_s3001_a2/simsky6.inj_s3001_truth.txt', INJ + '261130_simsky_s3001_a2/getsf_hicorrected'),
-    (INJ + '261227_simsky_s3002_small/simsky6.small_s3002_truth.txt', INJ + '261227_simsky_s3002_small/getsf_hicorrected')]
-TEST_RUNS = [       # cores injected into the observed Aquila sub-field, used only for tests
-    (INJ + '261128_hires_s2030/getsf_hicorrected/inj_cmf1.00_n600_s2030_truth.txt', INJ + '261128_hires_s2030/getsf_hicorrected')]
+INJECTIONS = REPO + '/data/grid/size_injections.npz'     # measured quantities and errors of injected cores
 
 BANDS = (160, 250, 350)
 BEAM = {160: 13.5, 250: 18.2, 350: 24.9}            # half-maximum widths (arcsec)
 SUFFIX = ('02', '04', '05')                         # numbers of these bands in the getsf catalogs
 NQ = 4                                              # width, peak, total flux, footprint radius
-SETS = {'250+350': tuple(range(NQ, 3 * NQ)), '160+250+350': tuple(range(3 * NQ))}
+QUANTITIES = ('W250C', 'P250C', 'F250C', 'W350', 'P350', 'F350', 'R350', 'W250', 'R250')     # used by the calibration
+DENSITY_FACTORS = (1.0, 2.0, 4.0, 8.0)              # density of the model core / density of the Bonnor-Ebert sphere
+SHIELDING = (0.0, 5e21, 1e22)                       # additional shielding by the cloud (cm^-2)
+NTRAIN = 2400                                       # calibration points
 NX = 260                                            # points of the convolved profiles
 FOOT_LEVEL = 0.01                                   # model footprint: core intensity at 1% of its peak
-MATCH_PIX = 5.0                                     # largest distance of a source from an injected core
 MIN_SNR = 2.0                                       # S/N of peak and total flux of a measurable source
 MAX_ELONGATION = 2.0                                # largest AFWHM / BFWHM of a measurable source
 MIN_FOOTPRINT = 1.15                                # smallest FOOA / AFWHM of a measurable source
 WIDTH_RANGE = (13.8, 84.0)                          # convolved widths (13.5") of the models used (arcsec)
-MIN_CONTRAST = 0.3                                  # peak surface density of the core / envelope
 AU_CM = 1.495978707e13
 MODEL_DISTANCE = 260.0                              # pc, of the radii (arcsec) in the file PROFILES
 ARCSEC = np.pi / 648000.0
@@ -159,75 +171,84 @@ def half_width(x, p, level=0.5):
     return 2 * (x[j - 1] + (p[j - 1] - level * p[0]) / (p[j - 1] - p[j]) * (x[j] - x[j - 1]))
 
 
-class Models:
-    """Convolved intensity profiles of the model cores and their true half-mass diameters.
-    g0 None: temperatures of the radiative transfer models."""
+def quantities(prof, xmax, radius):
+    """ln of the width, peak, and total flux of a profile in a footprint of the given radius (arcsec), above the value of
+    the profile at the edge of the footprint, and ln of the radius."""
+    x = np.linspace(0, xmax, NX)
+    p = prof - np.interp(radius, x, prof, right=0)
+    inside = np.where(x <= radius, p, 0) * x
+    flux = 2 * np.pi * np.sum(0.5 * (inside[1:] + inside[:-1]) * np.diff(x)) * ARCSEC ** 2 * 1e6
+    with np.errstate(all='ignore'):
+        return np.log([half_width(x, p), p[0], flux, radius])
 
-    def __init__(self, g0, distance):
-        grid, shells = read_grid(GRID_TABLE), read_profiles(PROFILES)
-        law = None if g0 is None else relation(g0)
-        self.keys = sorted(shells)
-        self.index = {k: n for n, k in enumerate(self.keys)}
-        n = len(self.keys)
-        self.prof = np.zeros((n, 3, NX))
-        self.xmax, self.foot = np.zeros((n, 3)), np.zeros((n, 3))
-        self.D, self.width, self.contrast = np.zeros(n), np.zeros(n), np.zeros(n)
-        self.ratio = np.array([grid[k][1] for k in self.keys])
-        scale = AU_CM * distance                    # cm per arcsec
-        for q, k in enumerate(self.keys):
-            r, dr, dens, temp = shells[k].T
-            r, rout = r / distance, grid[k][0] / distance
-            low, high = np.maximum(r * (1 - 0.5 * dr), 0), r * (1 + 0.5 * dr)
-            edges = np.r_[0, 0.5 * (high[:-1] + low[1:]), high[-1]]
-            j = np.argmin(abs(edges - rout))
-            edges[j] = rout
-            if law is not None:
-                column = attenuating_column(edges, dens, scale)
-                temp = law[0] + (law[1] - law[0]) * (1 + column / law[2]) ** (-law[3])
-            # rings of the core on the sky, and the lengths of the lines of sight in the shells
-            be = np.linspace(0, 1, 161) ** 1.3 * rout
-            b = 0.5 * (be[1:] + be[:-1])
-            area = np.pi * (be[1:] ** 2 - be[:-1] ** 2)
-            half = np.sqrt(np.maximum(edges[:j + 1] ** 2 - b[:, None] ** 2, 0))
-            chord = 2 * (half[:, 1:] - half[:, :-1])
-            sigma = chord @ dens[:j] * scale
-            mass = np.cumsum(sigma * area)
-            self.D[q] = 2 * np.sqrt(np.interp(0.5 * mass[-1], np.r_[0, mass], be ** 2))
-            for w, band in enumerate(BANDS):
-                self.xmax[q, w] = rout + 1.6 * BEAM[band]
-                x = np.linspace(0, self.xmax[q, w], NX)
-                emission = hicorrect.planck(temp[:j], band) * hicorrect.cnu(band) * dens[:j] * scale
-                kernel = self.kernel(x, b, area, BEAM[band])
-                self.prof[q, w] = kernel @ (chord @ emission)
-                p = self.prof[q, w]
-                self.foot[q, w] = x[min(np.flatnonzero(p >= FOOT_LEVEL * p.max())[-1] + 1, NX - 1)]
-                if band == 160:                     # surface density at 13.5"
-                    s = kernel @ sigma
-                    self.width[q] = half_width(x, s)
-                    self.contrast[q] = s[0]
-            envelope = 2 * np.sum((edges[j + 1:] - edges[j:-1]) * dens[j:]) * scale
-            self.contrast[q] = self.contrast[q] / envelope if envelope > 0 else np.inf
+
+INPUT = {}                                          # grid, shells, and relation, filled by Models
+
+
+def one_model(job):
+    """Half-mass diameter (arcsec), width at 13.5 arcsec, and convolved profiles of one model core."""
+    key, factor, shielding, distance = job
+    r, dr, dens, _ = INPUT['shells'][key].T
+    r, rout, law = r / distance, INPUT['grid'][key][0] / distance, INPUT['law']
+    low, high = np.maximum(r * (1 - 0.5 * dr), 0), r * (1 + 0.5 * dr)
+    edges = np.r_[0, 0.5 * (high[:-1] + low[1:]), high[-1]]
+    j = np.argmin(abs(edges - rout))
+    edges[j] = rout
+    dens = np.where(np.arange(len(dens)) < j, factor * dens, dens)
+    scale = AU_CM * distance                        # cm per arcsec
+    with np.errstate(divide='ignore'):              # infinite in the densest centers: temperature = T_min
+        column = attenuating_column(edges, dens, scale) + shielding
+    temp = law[0] + (law[1] - law[0]) * (1 + column / law[2]) ** (-law[3])
+    # rings of the core on the sky, and the lengths of the lines of sight in the shells
+    be = np.linspace(0, 1, 161) ** 1.3 * rout
+    b, area = 0.5 * (be[1:] + be[:-1]), np.pi * (be[1:] ** 2 - be[:-1] ** 2)
+    half = np.sqrt(np.maximum(edges[:j + 1] ** 2 - b[:, None] ** 2, 0))
+    lines = 2 * (half[:, 1:] - half[:, :-1]) * dens[:j] * scale
+    mass = np.cumsum(lines.sum(1) * area)
+    diameter = 2 * np.sqrt(np.interp(0.5 * mass[-1], np.r_[0, mass], be ** 2))
+    x = np.linspace(0, rout + 1.6 * BEAM[160], NX)
+    width = half_width(x, Models.kernel(x, b, area, BEAM[160]) @ lines.sum(1))
+    prof, xmax, foot = np.zeros((3, NX), np.float32), np.zeros(3), np.zeros(3)
+    for w, (band, beam) in enumerate(Models.IMAGES):
+        xmax[w] = rout + 1.6 * beam
+        x = np.linspace(0, xmax[w], NX)
+        emission = lines @ (hicorrect.planck(temp[:j], band) * hicorrect.cnu(band))
+        p = Models.kernel(x, b, area, beam) @ emission
+        prof[w] = p
+        foot[w] = x[min(np.flatnonzero(p >= FOOT_LEVEL * p.max())[-1] + 1, NX - 1)]
+    return diameter, width, prof, xmax, foot
+
+
+class Models:
+    """Convolved intensity profiles of the model cores and their true half-mass diameters."""
+
+    IMAGES = ((250, BEAM[350]), (350, BEAM[350]), (250, BEAM[250]))        # wavelength (um) and resolution (arcsec)
+
+    def __init__(self, g0, distance, max_ratio):
+        INPUT.update(grid=read_grid(GRID_TABLE), shells=read_profiles(PROFILES), law=relation(g0))
+        keys = [k for k in sorted(INPUT['shells']) if INPUT['grid'][k][1] < max_ratio]
+        jobs = [(k, f, s, distance) for s in SHIELDING for f in DENSITY_FACTORS for k in keys]
+        if 'fork' in multiprocessing.get_all_start_methods():
+            with multiprocessing.get_context('fork').Pool() as pool:
+                out = pool.map(one_model, jobs, chunksize=50)
+        else:
+            out = [one_model(j) for j in jobs]
+        width = np.array([o[1] for o in out])
+        ok = np.flatnonzero((width >= WIDTH_RANGE[0]) & (width <= WIDTH_RANGE[1]))
+        self.key = np.array([jobs[n][0] for n in ok])
+        self.D, self.prof, self.xmax, self.foot = (np.array([out[n][c] for n in ok]) for c in (0, 2, 3, 4))
 
     @staticmethod
     def kernel(x, b, area, beam):
         s2 = (beam / 2.3548200450309493) ** 2
         return np.exp(-(x[:, None] - b) ** 2 / (2 * s2)) * i0e(x[:, None] * b / s2) / (2 * np.pi * s2) * area
 
-    def quantities(self, n, w, radius):
-        """ln of the width, peak, and total flux of model n in band w, for a footprint of the given radius (arcsec),
-        above the value of the core profile at the edge of the footprint, and ln of the radius."""
-        x = np.linspace(0, self.xmax[n, w], NX)
-        p = self.prof[n, w] - np.interp(radius, x, self.prof[n, w], right=0)
-        inside = np.where(x <= radius, p, 0) * x
-        flux = 2 * np.pi * np.sum(0.5 * (inside[1:] + inside[:-1]) * np.diff(x)) * ARCSEC ** 2 * 1e6
-        with np.errstate(all='ignore'):
-            return np.log([half_width(x, p), p[0], flux, radius])
-
-    def selection(self, max_ratio, exclude=()):
-        ok = ((self.ratio < max_ratio) & (self.contrast > MIN_CONTRAST) & (self.width >= WIDTH_RANGE[0])
-              & (self.width <= WIDTH_RANGE[1]))
-        ok[list(exclude)] = False
-        return np.flatnonzero(ok)
+    def quantities(self, n, rel350, rel250):
+        """ln of the QUANTITIES of model n; the footprint radii are given relative to those of the model."""
+        r350, r250 = rel350 * self.foot[n, 1], rel250 * self.foot[n, 2]
+        a, b, c = (quantities(self.prof[n, w].astype(float), self.xmax[n, w], r)
+                   for w, r in ((0, r350), (1, r350), (2, r250)))
+        return np.r_[a[:3], b[:3], b[3], c[0], c[3]]
 
 
 # ------------------------------------------------------------------ catalogs
@@ -276,24 +297,16 @@ class Catalog:
                     & (self.col('FOOA' + s) / self.col('AFWHM' + s) > MIN_FOOTPRINT))
 
 
-class Injection:
-    """Injected cores of one run: their models, the quantities measured by getsf, and their errors."""
+class Injections:
+    """Cores of the injection runs that are measurable at 250 and 350 um: measured quantities (ln), their errors, relative
+    footprint radii, true half-mass diameters (arcsec), density ratios, and numbers of the models in the grid."""
 
-    def __init__(self, truth, folder, models):
-        rows = [line.split() for line in open(truth) if line.strip() and line[0] != '#']
-        self.name = os.path.basename(os.path.dirname(truth.replace('/getsf_hicorrected', '')))
-        self.n = np.array([models.index[int(r[1][1:3]), int(r[1][4:6]), int(r[1][7:9])] for r in rows])
-        x, y = (np.array([float(r[c]) for r in rows]) for c in (2, 3))
-        cat = Catalog(folder)
-        d = np.hypot(x[:, None] - cat.x, y[:, None] - cat.y)
-        self.q = np.where((d.min(1) < MATCH_PIX)[:, None], cat.q[d.argmin(1)], np.nan)
-        self.err, self.rel = np.full_like(self.q, np.nan), np.full((len(rows), 3), np.nan)
-        for i, n in enumerate(self.n):
-            for w in range(3):
-                radius = np.exp(self.q[i, NQ * w + 3])
-                if np.isfinite(radius):
-                    self.err[i, NQ * w:NQ * w + NQ] = self.q[i, NQ * w:NQ * w + NQ] - models.quantities(n, w, radius)
-                    self.rel[i, w] = radius / models.foot[n, w]
+    def __init__(self, max_ratio):
+        with np.load(INJECTIONS) as f:
+            ok = f['ratio'] < max_ratio
+            self.run, self.key, self.D, self.q, self.err, self.rel = (
+                f[k][ok] for k in ('run', 'key', 'D', 'q', 'err', 'rel'))
+            self.names = [str(n) for n in f['names']]
 
 
 # ---------------------------------------------------------------- regression
@@ -333,84 +346,65 @@ def predict_kernel(a, b, par):
     return np.exp(2 * par[-2]) * np.exp(-0.5 * np.maximum(d, 0))
 
 
-def training_set(models, pool, err, rel, repeat=3, seed=1):
-    """Quantities of the models of the pool with the errors and relative footprints of randomly chosen injected cores."""
+def calibrate(models, inj, exclude=None, seed=7):
+    """Regression of ln D and the calibration points, with the errors of all injection runs except one."""
     rng = np.random.default_rng(seed)
-    out = {}
-    for name, cols in SETS.items():
-        donors = np.flatnonzero(np.isfinite(err[:, cols]).all(1))
-        nodes = np.tile(pool, repeat)
-        x = np.full((len(nodes), 3 * NQ), np.nan)
-        for q, n in enumerate(nodes):
-            i = rng.choice(donors)
-            for w in sorted({c // NQ for c in cols}):
-                x[q, NQ * w:NQ * w + NQ] = models.quantities(n, w, rel[i, w] * models.foot[n, w])
-            e = err[i].copy()
-            e[NQ - 1::NQ] = 0                       # the footprint radii already contain the choice of getsf
-            x[q] += e
-        good = np.isfinite(x[:, cols]).all(1)
-        out[name] = (x[good][:, cols], np.log(models.D[nodes[good]]))
-    return out
+    pool = np.arange(len(models.D))
+    if exclude is not None:                         # neither the errors nor the density profiles of the tested run
+        used = set(map(tuple, inj.key[inj.run == exclude]))
+        pool = np.array([n for n in pool if tuple(models.key[n]) not in used])
+    donors = [np.flatnonzero(inj.run == r) for r in range(len(inj.names)) if r != exclude]
+    nodes = rng.choice(pool, NTRAIN, replace=len(pool) < NTRAIN)
+    x = np.empty((len(nodes), len(QUANTITIES)))
+    for i, n in enumerate(nodes):
+        e = rng.choice(donors[rng.integers(len(donors))])
+        x[i] = models.quantities(n, *inj.rel[e]) + inj.err[e]
+    ok = np.isfinite(x).all(1)
+    return Regression(x[ok], np.log(models.D[nodes[ok]])), x[ok]
 
 
 # --------------------------------------------------------------------- main
 def report(name, ratio):
-    v = ratio[np.isfinite(ratio)]
     print('    %-34s %4d   %.2f (%.2f-%.2f)   %3.0f%%'
-          % (name, len(v), *np.percentile(v, [50, 16, 84]), 100 * np.mean(abs(v - 1) < 0.2)))
+          % (name, len(ratio), *np.percentile(ratio, [50, 16, 84]), 100 * np.mean(abs(ratio - 1) < 0.2)))
 
 
-def test(args):
-    models = Models(None, args.distance)
-    runs = [Injection(t, f, models) for t, f in ERROR_RUNS]
-    tests = [Injection(t, f, models) for t, f in TEST_RUNS]
-    print('Derived / true D: number of cores, median (16th-84th percentiles), fraction within 20%%;'
-          ' density ratios < %g' % args.max_ratio)
-    for run in runs + tests:
-        others = [r for r in runs if r is not run]
-        err, rel = np.concatenate([r.err for r in others]), np.concatenate([r.rel for r in others])
-        ok = np.concatenate([models.ratio[r.n] for r in others]) < args.max_ratio
-        sets = training_set(models, models.selection(args.max_ratio, np.unique(run.n)), err[ok], rel[ok])
-        low = models.ratio[run.n] < args.max_ratio
-        print('  %s: %d injected cores, %d with such density ratios' % (run.name, len(low), low.sum()))
-        for name, cols in SETS.items():
-            x = run.q[:, cols]
-            good = np.isfinite(x).all(1) & low
-            d = np.full(len(low), np.nan)
-            d[good] = np.exp(Regression(*sets[name])(x[good])) / models.D[run.n[good]]
-            report(name + ' um', d)
-        simple = np.sqrt(np.maximum(np.exp(2 * run.q[:, NQ]) - BEAM[250] ** 2, 0)) / 1.22 / models.D[run.n]
-        report('simple formula, 250 um', np.where(low, simple, np.nan))
+def test(models, inj):
+    """Derived / true D of the injected cores, each run with the errors of the others; returns the constant."""
+    ratio = [np.exp(calibrate(models, inj, r)[0](inj.q[inj.run == r])) / inj.D[inj.run == r]
+             for r in range(len(inj.names))]
+    median = np.array([np.median(v) for v in ratio])
+    print('Derived / true D: number of cores, median (16th-84th percentiles), fraction within 20%;')
+    print('each run calibrated and divided by the constant without its own cores')
+    final = [v / np.delete(median, r).mean() for r, v in enumerate(ratio)]
+    for name, v in zip(inj.names, final):
+        report(name, v)
+    report('all runs', np.concatenate(final))
+    report('runs in the images of Aquila', np.concatenate([v for n, v in zip(inj.names, final) if 'Aquila' in n]))
+    print('medians before the division: %s; constant %.3f' % (', '.join('%.2f' % m for m in median), median.mean()))
+    return median.mean()
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('--g0', type=float, help='radiation field (Habing units) of the cloud')
+    ap.add_argument('--g0', type=float, default=33.0, help='radiation field (Habing units) of the cloud (default 33)')
     ap.add_argument('--distance', type=float, default=260.0, help='distance of the cloud in pc (default 260)')
     ap.add_argument('--max-ratio', type=float, default=50.0, help='largest center-to-edge density ratio (default 50)')
     ap.add_argument('--out', help='output file (.npz)')
-    ap.add_argument('--test', action='store_true', help='test the method on the injection runs')
+    ap.add_argument('--test', action='store_true', help='only test the method on the injection runs')
     args = ap.parse_args()
+    if not args.test and not args.out:
+        ap.error('--out is required (or --test)')
+    models, inj = Models(args.g0, args.distance, args.max_ratio), Injections(args.max_ratio)
+    print('%d models, %d injected cores' % (len(models.D), len(inj.D)), flush=True)
+    constant = test(models, inj)
     if args.test:
-        return test(args)
-    if args.g0 is None or not args.out:
-        ap.error('--g0 and --out are required (or --test)')
-    base = Models(None, 260.0)                      # the injected models, at the distance of the injections
-    runs = [Injection(t, f, base) for t, f in ERROR_RUNS]
-    ok = np.concatenate([base.ratio[r.n] for r in runs]) < args.max_ratio
-    models = Models(args.g0, args.distance)
-    pool = models.selection(args.max_ratio)
-    sets = training_set(models, pool, np.concatenate([r.err for r in runs])[ok],
-                        np.concatenate([r.rel for r in runs])[ok])
-    out = dict(g0=args.g0, distance=args.distance, max_ratio=args.max_ratio, names=np.array(list(SETS)))
-    for name, (x, y) in sets.items():
-        g = Regression(x, y)
-        low, high = np.percentile(x, [0.5, 99.5], axis=0)
-        for key, v in dict(cols=SETS[name], mean=g.mean, std=g.std, x=g.x, offset=g.offset, par=g.par,
-                           weights=g.weights, low=low, high=high).items():
-            out['%s:%s' % (name, key)] = np.asarray(v)
-        print('%s um: %d calibration points from %d models' % (name, len(y), len(pool)))
-    np.savez(args.out, **out)
+        return
+    g, x = calibrate(models, inj)
+    low, high = np.percentile(x, [0.5, 99.5], axis=0)
+    np.savez(args.out, g0=args.g0, distance=args.distance, max_ratio=args.max_ratio, names=np.array(QUANTITIES),
+             constant=constant, mean=g.mean, std=g.std, x=g.x, offset=g.offset, par=g.par, weights=g.weights,
+             low=low, high=high)
     print('calibration for G0 = %g, %g pc, density ratios < %g written: %s'
           % (args.g0, args.distance, args.max_ratio, args.out))
 
