@@ -17,6 +17,12 @@ FXT_BST / FXT_ERR > 2, AFWHM / BFWHM < 2, and FOOA / AFWHM > 1.15. The catalogs
 contain also the measurements of sources that are not detected in a band; they
 are unreliable and not used.
 
+The catalog must come from an extraction with the flattening from pixels of similar
+background, which is the default of getsf since version 270101 (in version 261231,
+with "y +1 1 | flatten" in the configuration file), for all wavebands. Older
+extractions contain spurious sources on bright filaments, which are not flagged
+here.
+
 Why the catalog fluxes are not used
 -----------------------------------
 In a getsf catalog, the fluxes at 250 and 350 um come from images of different
@@ -37,24 +43,27 @@ Method for M_FLUX
    350 um give the mass M_T of an isothermal, optically thin source with the
    opacity of hicorrect.py: 10 (nu / 1000 GHz)^2 cm^2 per gram of dust and a
    dust-to-gas mass ratio of 0.01.
-5. M_FLUX = M_T / 0.726.
+5. M_FLUX = M_T / 0.73.
 
 Calibration and accuracy
 ------------------------
 The constants are the means of the medians of (uncorrected mass) / (true mass) in
 injection runs with model cores of density ratios below 350:
-    M_T         0.78, 0.71, 0.71, 0.71, 0.72 (five runs, 525 cores)
-    FXT_ALT03   0.75, 0.83, 1.27, 1.06 for sources that are also measurable at 250
-                and 350 um, and 0.68, 0.53, 0.93, 0.72 for all others (four runs
-                with the present version of hires, 327 and 215 cores)
-M_T depends little on the kind of the model cores, FXT_ALT03 by about 25%.
+    M_T         0.77, 0.71, 0.69, 0.77, 0.71 (537 cores)
+    FXT_ALT03   0.90, 0.75, 0.81, 1.10, 1.05 for sources that are also measurable
+                at 250 and 350 um, and 0.60, 0.68, 0.47, 1.02, 0.74 for all others
+                (535 and 236 cores)
+The five runs are two in a simulated star-forming region (seeds 3001 and 3002) and
+three in the observed images of Aquila (seeds 3003, 3004, and 3005); all but seed
+3002 were extracted with the present flattening of getsf. M_T depends little on
+the kind of the model cores, FXT_ALT03 by about 25%.
 
 Derived / true mass of the cores injected into the observed images of Aquila,
 median (16th-84th percentiles) and fraction of the masses within a factor of 1.5,
 with the constants from the other runs:
-    M_FLUX                                     0.98 (0.77-1.24)   89%   120 cores
-    M_DENS, the same cores                     1.08 (0.74-1.73)   70%   120 cores
-    M_DENS, not measurable at 250 and 350 um   0.93 (0.56-1.58)   55%   199 cores
+    M_FLUX                                     0.98 (0.77-1.21)   89%   131 cores
+    M_DENS, the same cores                     1.05 (0.74-1.65)   67%   131 cores
+    M_DENS, not measurable at 250 and 350 um   0.92 (0.51-1.65)   52%   184 cores
 The constants hold for starless cores only.
 
 Output table
@@ -74,8 +83,6 @@ Output table
                 1: no mass
                 2: detected at 70 um, probably a protostar
                 8: SIGNM03 <= 7: near the detection limit, incomplete sample
-               16: doubtful: possibly a background fluctuation on a bright
-                   filament, see core_sizes.py; needs the option --density
 Values that cannot be derived are written as 0. FXT_ALT03 is the mass for the
 distance given in the getsf configuration; --distance must be the same.
 
@@ -86,8 +93,8 @@ inject_dense_cores.py. The derived and true masses are then compared. Use
 Usage
 -----
     python3 core_masses.py <catalog or its folder> --image250 FILE --image350 FILE
-                           --distance 260 [--density hi.surface.density.r13p5.correct.fits]
-                           [--no-aperture] [--truth FILE] [--out core_masses.txt]
+                           --distance 260 [--no-aperture] [--truth FILE]
+                           [--out core_masses.txt]
 The images are those measured by getsf (MJy/sr, corrected for zero offsets).
 With the package numba the run takes less than half a minute, without it a few
 minutes; the results are the same.
@@ -111,8 +118,8 @@ except ImportError:                                 # the same results, but slow
     def njit(*args, **options):
         return args[0] if args and callable(args[0]) else (lambda f: f)
 
-CONSTANT = 0.726                                    # median of M_T / (true mass)
-CONSTANT_DENS = (0.98, 0.71)                        # median of FXT_ALT03 / (true mass): sources that are measurable at
+CONSTANT = 0.73                                     # median of M_T / (true mass)
+CONSTANT_DENS = (0.92, 0.70)                        # median of FXT_ALT03 / (true mass): sources that are measurable at
                                                     # 250 and 350 um, all other sources
 MSUN, PC_CM = 1.98847e33, 3.0856776e18
 T_RANGE = (5.0, 40.0)                               # accepted temperatures (K)
@@ -423,7 +430,6 @@ def main():
     ap.add_argument('--image250', required=True, help='observed image at 250 um, 18.2 arcsec')
     ap.add_argument('--image350', required=True, help='observed image at 350 um, 24.9 arcsec')
     ap.add_argument('--distance', type=float, required=True, help='distance of the cloud (pc)')
-    ap.add_argument('--density', help='surface density image at 13.5 arcsec used by getsf; needed for flag 16')
     ap.add_argument('--no-aperture', action='store_true', help='no aperture corrections')
     ap.add_argument('--truth', help='truth table of injected cores')
     ap.add_argument('--out', default='core_masses.txt')
@@ -469,15 +475,7 @@ def main():
         mass = np.where(np.isfinite(flux_mass), flux_mass, density_mass)
         star = cat.detected('01', 3.0) & (cat.col('FXP_BST01') < 1e10)
         weak = cat.col('SIGNM03') <= MIN_SIGNIFICANCE
-        doubtful = np.zeros(len(use), bool)
-        if args.density:
-            from core_sizes import MAX_X350, MIN_BRIGHTNESS, SIGNIFICANT, relative_brightness
-            h2 = cat.col('AFWHM03') * cat.col('BFWHM03')
-            x350 = np.sqrt(cat.col('AFWHM05') * cat.col('BFWHM05')
-                           / (np.maximum(h2 - BEAM[160] ** 2, 0) + BEAM[350] ** 2))
-            doubtful = ((x350 > MAX_X350) & (relative_brightness(cat, args.density, args.distance) > MIN_BRIGHTNESS)
-                        & (cat.col('SIGNM03') <= SIGNIFICANT))
-    flag = 1 * ~np.isfinite(mass) + 2 * star + 8 * weak + 16 * doubtful
+    flag = 1 * ~np.isfinite(mass) + 2 * star + 8 * weak
     origin = np.where(np.isfinite(flux_mass), 1, 2)
 
     columns = [cat.col(c) for c in ('NO', 'WCS_ACOOR', 'WCS_DCOOR')]
@@ -499,14 +497,12 @@ def main():
                     ' %6.2f %9.2f %10.3e %5d\n' % (*(c[i] for c in columns), m, origin[i], *rest, flag[i]))
     listed = use | dense
     print('%d sources with masses; flags: %s' % ((listed & np.isfinite(mass)).sum(), ', '.join(
-        '%d: %d' % (v, (listed & (flag & v > 0)).sum()) for v in (1, 2, 8, 16))))
+        '%d: %d' % (v, (listed & (flag & v > 0)).sum()) for v in (1, 2, 8))))
     for number, name in ((1, 'M_FLUX'), (2, 'M_DENS')):
         good = listed & (flag == 0) & (origin == number)
         if good.any():
             print('  without flags, MASS = %s: %d sources, median %.3g Msun (16th-84th percentiles %.3g-%.3g)'
                   % (name, good.sum(), *np.percentile(mass[good], [50, 16, 84])))
-    if not args.density:
-        print('doubtful sources on filaments are not flagged without --density')
     print('table written: %s' % args.out)
     if args.truth:
         compare(args.truth, cat, mass, flux_mass, density_mass)
